@@ -1,0 +1,205 @@
+<!-- AUTOR DO ARQUIVO: @Felipe7771 -->
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SyS404 - Dashboard</title>
+
+    <!-- Fontes de texto -->
+     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet">
+
+    <!-- Incluir Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Inclusão CSS sidebar -->
+    <link href="css/sidebar.css" rel="stylesheet">
+
+    <!-- CSS Customizado -->
+    <link href="css/dashboard.css" rel="stylesheet">
+
+    <!-- Chart.js -- Criação dos Gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="content">
+        <nav></nav>
+        <div class="dashboard">
+            <header>Dashboard</header>
+            <div class="cards">
+
+                <section class="row">
+
+                    <!-- card para o gráfico -->
+                     <!-- • quantidade de demandas abertas;
+                        - • quantidade de demandas em andamento;
+                        - • quantidade de demandas em revisão;
+                        - • quantidade de demandas concluídas;
+                        - • quantidade de demandas canceladas; -->
+                    
+                    <div class="card card-grafico">
+                        <h2>DISTRUIBUIÇÃO DE DEMANDAS</h2>
+                        <canvas id="grafico-demandas"></canvas>
+                    </div>
+
+                    <div class="count-demands">
+
+                        <!-- card para quantidade total de demandas -->
+                        <div class="card">
+                            <div class="card-content">
+                                <h3>TOTAL DE DEMANDAS</h3>
+                                <h1>99</h1>
+                                <span></span>
+                            </div>
+                        </div>
+
+                        <!-- card para quantidade de demandas por prioridade e tipo, sendo um filtro -->
+                        <div class="card">
+                            <div class="card-content">
+                                <h3>QUANTIDADE DE DEMANDAS</h3>
+
+                                <div class="card-itens">
+                                    <div class="card-filters">
+                                        <!-- <p> APENAS TEMPORÁRIOS PARA DEMONSTRAÇÃO -->
+                                        <p>TIPO</p>
+                                        <p>PRIORIDADE</p>
+                                    </div>
+
+                                    <div class="card-info">
+                                        <h1>99</h1>
+                                        <span></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+
+                <section class="row">
+                    <div class="card">
+                        <h2>DEMANDAS CRÍTICAS EM ANDAMENTO</h2>
+
+                        <!-- card para visualização de demanda -->
+                        <div class="card sub-card">
+                            <div class="card-header">CRITICA</div>
+
+                            <div class="card-demand">
+                                <div class="card-image-content">
+                                    <img>
+                                    <p>DOCUMENTAÇÃO</p>
+                                </div>
+                                <div class="card-info">
+                                    <h1>NOME DA DEMANDA</h1>
+                                    <span>EM ANDAMENTO</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- card para visualização de demanda -->
+                        <div class="card sub-card">
+                            <div class="card-header">CRITICA</div>
+
+                            <div class="card-demand">
+                                <div class="card-image-content">
+                                    <img>
+                                    <p>DOCUMENTAÇÃO</p>
+                                </div>
+                                <div class="card-info">
+                                    <h1>NOME DA DEMANDA</h1>
+                                    <span>EM ANDAMENTO</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- card para visualização de demanda -->
+                        <div class="card sub-card">
+                            <div class="card-header">CRITICA</div>
+
+                            <div class="card-demand">
+                                <div class="card-image-content">
+                                    <img>
+                                    <p>DOCUMENTAÇÃO</p>
+                                </div>
+                                <div class="card-info">
+                                    <h1>NOME DA DEMANDA</h1>
+                                    <span>EM ANDAMENTO</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <h2>DEMANDAS PRÓXIMAS DO PRAZO DE ENTREGA</h2>
+
+                        <!-- card para visualização de demanda -->
+                        <div class="card sub-card">
+                            <div class="card-header">CRITICA</div>
+
+                            <div class="card-demand">
+                                <div class="card-image-content">
+                                    <img>
+                                    <p>DOCUMENTAÇÃO</p>
+                                </div>
+                                <div class="card-info">
+                                    <h1>NOME DA DEMANDA</h1>
+                                    <span>EM ANDAMENTO</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- card para visualização de demanda -->
+                        <div class="card sub-card">
+                            <div class="card-header">CRITICA</div>
+
+                            <div class="card-demand">
+                                <div class="card-image-content">
+                                    <img>
+                                    <p>DOCUMENTAÇÃO</p>
+                                </div>
+                                <div class="card-info">
+                                    <h1>NOME DA DEMANDA</h1>
+                                    <span>EM ANDAMENTO</span>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- card para visualização de demanda -->
+                        <div class="card sub-card">
+                            <div class="card-header">CRITICA</div>
+
+                            <div class="card-demand">
+                                <div class="card-image-content">
+                                    <img>
+                                    <p>DOCUMENTAÇÃO</p>
+                                </div>
+                                <div class="card-info">
+                                    <h1>NOME DA DEMANDA</h1>
+                                    <span>EM ANDAMENTO</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- carregamento dos dados do gráfico -->
+    <script src="js/dashboard-graph.js"></script>
+     
+    
+</body>
+</html>
