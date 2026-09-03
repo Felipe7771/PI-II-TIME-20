@@ -1,3 +1,5 @@
+// AUTOR DO ARQUIVO: @Felipe7771
+// =============================
 
 // pegando elemento canvas do gráfico
 const ctx = document.getElementById('grafico-demandas');
@@ -30,11 +32,17 @@ new Chart(ctx, {
         }]
     },
     options: {
+        // maintainAspectRatio: false,
+
         scales: {
             y: {
                 beginAtZero: true, // inicia o eixo y a partir do valor 0
                 grid: {
                     color: "rgb(0, 0, 0, 0.2)" // Cor das linhas de grade do eixo y
+                },
+                ticks: {
+                    // Define o limite máximo de linhas/marcações no eixo Y
+                    maxTicksLimit: 5 
                 }
             },
 

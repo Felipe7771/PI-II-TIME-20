@@ -1,36 +1,53 @@
+/* AUTOR DO ARQUIVO: @Felipe7771 */
+/* ============================= */
+
+* {
+    box-sizing: border-box;
+}
+
 body, html {
+    margin: 0;
     padding: 5px;
     width: 100%;
-    height: 100%;
+    min-height: 100%;
     letter-spacing: 1px;
 }
 /* SideBar + Dashboard = ocupação do body inteiro */
 .content {
     background-color: aqua;
     width: 100%;
-    height: 100vh;
+    min-height: 100vh;
 
     display: flex;
-    gap: 20px;
+    gap: 50px;
 }
 
 nav {
     background-color: red;
+    box-shadow: 0 0 5px #aaaaaa7a;
+    flex: 0 0 auto;
 }
 
-.container {
-    background-color: blue;
-    padding: 0px;
+.dashboard {
+    background-color: #ffffff;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
-.header {
+header {
     background-color: yellow;
     height: 12vh;
+    width: 100%;
     padding: 15px;
 
     display: flex;
     flex-direction: row;
-    align-items: flex-end;
+    align-items: flex-start;
+
+    box-shadow: 0 0 5px #aaaaaa7a;
 
     font-family: "League Spartan", sans-serif;
     font-optical-sizing: auto;
@@ -40,21 +57,136 @@ nav {
 
 }
 
-.card {
-    padding: 100px;
+section {
+    --bs-gutter-x: 0;
+    padding: 10px;
 }
 
-.card h2 {
+.cards {
+    width: 100%;
+    height: 100%;
+}
+
+.card {
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 0 5px #aaaaaa7a;
+    border-radius: 0;
+}
+
+.card h2{
     font-family: "League Spartan", sans-serif;
     font-optical-sizing: auto;
     font-weight: 750;
     font-style: normal;
-    font-size: 2rem;
+    font-size: 1rem;
     text-align: center;
 }
 
-.grafico-demandas {
-    background-color: green;
-    color: rgb(156, 156, 156)
+.card h1{
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 4rem;
+    text-align: center;
+    margin-bottom: -0.2em;
 }
 
+.card-grafico {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.card-grafico canvas {
+    max-width: 100%;
+}
+
+.count-demands {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.count-demands > .card {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-itens {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-around;
+    gap: 40px;
+}
+
+.card-filters {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    background-color: #e9b5b5;
+    padding: 8px 12px;
+}
+
+.card-info {
+    padding: 0 25px;
+}
+
+.list-demands {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.list-demands .card {
+    padding: 0px;
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.sub-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid rgb(255, 255, 255);
+    /* box-shadow: 0 0 5px #aaaaaa7a; */
+    /* background-color: #e9b5b5; */
+}
+
+.card-header {
+    width: 100%;
+    text-align: center;
+    padding: 0px;
+    font-size: 0.8rem;
+    background-color: #e9b5b5;
+    border-radius: 0;
+}
+
+.sub-card h1 {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 1.1rem;
+}   
+
+.card span {
+    color: #000000;
+    opacity: 0.7;
+    font-size: 0.8rem;
+}

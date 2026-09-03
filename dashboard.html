@@ -1,4 +1,5 @@
 <!-- AUTOR DO ARQUIVO: @Felipe7771 -->
+<!-- ============================= -->
 
 <!DOCTYPE html>
 <html lang="pt-br">
@@ -28,7 +29,7 @@
 <body>
 
     <div class="content">
-        <nav></nav>
+        <nav class="col-md-1"></nav>
         <div class="dashboard">
             <header>Dashboard</header>
             <div class="cards">
@@ -42,26 +43,26 @@
                         - • quantidade de demandas concluídas;
                         - • quantidade de demandas canceladas; -->
                     
-                    <div class="card card-grafico">
+                    <div class="card card-grafico col-12 col-md-6">
                         <h2>DISTRUIBUIÇÃO DE DEMANDAS</h2>
                         <canvas id="grafico-demandas"></canvas>
                     </div>
 
-                    <div class="count-demands">
+                    <div class="count-demands col-12 col-md-6">
 
                         <!-- card para quantidade total de demandas -->
                         <div class="card">
+                            <h2>TOTAL DE DEMANDAS</h2>
                             <div class="card-content">
-                                <h3>TOTAL DE DEMANDAS</h3>
                                 <h1>99</h1>
-                                <span></span>
+                                <span>DEMANDAS</span>
                             </div>
                         </div>
 
                         <!-- card para quantidade de demandas por prioridade e tipo, sendo um filtro -->
                         <div class="card">
+                            <h2>QUANTIDADE DE DEMANDAS</h2>
                             <div class="card-content">
-                                <h3>QUANTIDADE DE DEMANDAS</h3>
 
                                 <div class="card-itens">
                                     <div class="card-filters">
@@ -72,7 +73,7 @@
 
                                     <div class="card-info">
                                         <h1>99</h1>
-                                        <span></span>
+                                        <span>DEMANDAS</span>
                                     </div>
                                 </div>
                             </div>
@@ -82,18 +83,16 @@
                 </section>
 
                 <section class="row">
-                    <div class="card">
+                    <div class="card col-12 col-md-12">
                         <h2>DEMANDAS CRÍTICAS EM ANDAMENTO</h2>
 
+                        <div class="list-demands">
+
                         <!-- card para visualização de demanda -->
-                        <div class="card sub-card">
+                        <div class="card sub-card col-12 col-md-4">
                             <div class="card-header">CRITICA</div>
 
                             <div class="card-demand">
-                                <div class="card-image-content">
-                                    <img>
-                                    <p>DOCUMENTAÇÃO</p>
-                                </div>
                                 <div class="card-info">
                                     <h1>NOME DA DEMANDA</h1>
                                     <span>EM ANDAMENTO</span>
@@ -103,14 +102,10 @@
                         </div>
 
                         <!-- card para visualização de demanda -->
-                        <div class="card sub-card">
+                        <div class="card sub-card col-12 col-md-4">
                             <div class="card-header">CRITICA</div>
 
                             <div class="card-demand">
-                                <div class="card-image-content">
-                                    <img>
-                                    <p>DOCUMENTAÇÃO</p>
-                                </div>
                                 <div class="card-info">
                                     <h1>NOME DA DEMANDA</h1>
                                     <span>EM ANDAMENTO</span>
@@ -120,35 +115,34 @@
                         </div>
 
                         <!-- card para visualização de demanda -->
-                        <div class="card sub-card">
+                        <div class="card sub-card col-12 col-md-4">
                             <div class="card-header">CRITICA</div>
 
                             <div class="card-demand">
-                                <div class="card-image-content">
-                                    <img>
-                                    <p>DOCUMENTAÇÃO</p>
-                                </div>
                                 <div class="card-info">
                                     <h1>NOME DA DEMANDA</h1>
                                     <span>EM ANDAMENTO</span>
                                 </div>
                             </div>
 
+                        </div>
                         </div>
                     </div>
+                
+                </section>
+
+                <section class="row">
                     
-                    <div class="card">
+                    <div class="card col-12 col-md-12">
                         <h2>DEMANDAS PRÓXIMAS DO PRAZO DE ENTREGA</h2>
 
+                        <div class="list-demands">
+
                         <!-- card para visualização de demanda -->
-                        <div class="card sub-card">
+                        <div class="card sub-card col-12 col-md-4">
                             <div class="card-header">CRITICA</div>
 
                             <div class="card-demand">
-                                <div class="card-image-content">
-                                    <img>
-                                    <p>DOCUMENTAÇÃO</p>
-                                </div>
                                 <div class="card-info">
                                     <h1>NOME DA DEMANDA</h1>
                                     <span>EM ANDAMENTO</span>
@@ -158,14 +152,10 @@
                         </div>
 
                         <!-- card para visualização de demanda -->
-                        <div class="card sub-card">
+                        <div class="card sub-card col-12 col-md-4">
                             <div class="card-header">CRITICA</div>
 
                             <div class="card-demand">
-                                <div class="card-image-content">
-                                    <img>
-                                    <p>DOCUMENTAÇÃO</p>
-                                </div>
                                 <div class="card-info">
                                     <h1>NOME DA DEMANDA</h1>
                                     <span>EM ANDAMENTO</span>
@@ -175,19 +165,17 @@
                         </div>
 
                         <!-- card para visualização de demanda -->
-                        <div class="card sub-card">
+                        <div class="card sub-card col-12 col-md-4">
                             <div class="card-header">CRITICA</div>
 
                             <div class="card-demand">
-                                <div class="card-image-content">
-                                    <img>
-                                    <p>DOCUMENTAÇÃO</p>
-                                </div>
                                 <div class="card-info">
                                     <h1>NOME DA DEMANDA</h1>
                                     <span>EM ANDAMENTO</span>
                                 </div>
                             </div>
+
+                        </div>
 
                         </div>
                     </div>
