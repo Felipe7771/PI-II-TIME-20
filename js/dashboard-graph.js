@@ -4,14 +4,14 @@
 // pegando elemento canvas do gráfico
 const ctx = document.getElementById('grafico-demandas');
 
-let labelsX = ['Abertas', 'Em Andamento', 'Em Revisão', 'Concluídas', 'Canceladas']; // labels do eixo x
-let data = [12, 19, 3, 5, 2]; // dados do gráfico
+let labelsX = ['ABERTAS', 'EM ANDAMENTO', 'EM REVISÃO', 'CONCLUÍDAS', 'CANCELADAS']; // labels do eixo x
+let data = [12, 24, 3, 5, 2]; // dados do gráfico
 let backgroundColor = [
-    'rgba(255, 99, 132, 1)',
-    'rgba(54, 162, 235, 1)',
-    'rgba(255, 206, 86, 1)',
-    'rgba(75, 192, 192, 1)',
-    'rgba(153, 102, 255, 1)'
+    '#ff2222',
+    '#ff6200',
+    '#ffae00',
+    '#ffd000',
+    '#000000'
 ]; // cores das barras do gráfico
 
 
@@ -37,27 +37,50 @@ new Chart(ctx, {
         scales: {
             y: {
                 beginAtZero: true, // inicia o eixo y a partir do valor 0
+                suggestedMax: Math.max(...data) + 2,
                 grid: {
                     color: "rgb(0, 0, 0, 0.2)" // Cor das linhas de grade do eixo y
                 },
                 ticks: {
                     // Define o limite máximo de linhas/marcações no eixo Y
-                    maxTicksLimit: 5 
+                    maxTicksLimit: 10,
+                    font: {
+                        family: "'Geist', sans-serif",
+                    } 
                 }
             },
 
             x: {
                 grid: {
                     display: false // Oculta as linhas de grade do eixo x
+                },
+                ticks: {
+                    // Define o limite máximo de linhas/marcações no eixo Y
+                    font: {
+                        family: "'Geist', sans-serif",
+                    } 
                 }
             }
         },
 
         plugins: {
             legend: {
-                display: false // Oculta a legenda do dataset
+                display: false
+            },
+            // ===== valores acima das colunas =====
+            datalabels: {
+                anchor: 'end',      // ancora no topo da barra
+                align: 'top',       // posiciona acima
+                color: '#000000',
+                font: {
+                    family: "'League Spartan', sans-serif", // fonte do valor
+                    size: 20,
+                    weight: 'bold'  // valor em negrito
+                },
+                formatter: (value) => value // pode formatar aqui (ex: adicionar "un.")
             }
         }
-    }
+    },
+    plugins: [ChartDataLabels] // registra o plugin nesse gráfico
 
 });
