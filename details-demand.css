@@ -1,0 +1,298 @@
+:root {
+    --title1: #ff2222;
+    --text1: #ffffff;
+    --text2: #000000;
+
+    --critica: #ff2222;
+    --alta: #ff6200;
+    --media: #ffae00;
+    --baixa: #ffffff;
+
+    --font-title: "League Spartan", sans-serif;
+    --font-default-text: "Geist", sans-serif;
+
+    --card: #ffffff;
+    --card-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    --border: 1px solid #e1e1e1;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: var(--font-default-text);
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background-image: url('https://media.discordapp.net/attachments/1541758326038204416/1545480272898949190/sys404_background1.jpg?ex=6a9c4c2a&is=6a9afaaa&hm=3696546ec562f174507beebfd99e3b8b1b037f7512df660232f5a605e7ba088e&=&format=webp&width=1280&height=741');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  padding: 20px;
+  color: var(--text2);
+  display: flex;
+  flex-direction: column;
+}
+
+.page-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-container h1 {
+  font-family: var(--font-title);
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--text2);
+  margin-bottom: 5px;
+}
+
+.page-container h5 {
+  margin-bottom: 15px;
+}
+
+/* Moldura expandida para ocupar 100% da largura */
+.app-layout {
+  display: flex;
+  background-color: var(--card);
+  border: 2px solid var(--title1);
+  box-shadow: var(--card-shadow);
+  width: 100%;
+  flex: 1;
+}
+
+/* Sidebar esticada acompanhando a altura total */
+.sidebar {
+  width: 70px;
+  background-color: var(--card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 0;
+  border-right: var(--border);
+}
+
+.nav-icons {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  align-items: center;
+}
+
+.user-icon {
+  width: 100%;
+  text-align: center;
+  padding-top: 15px;
+  border-top: var(--border);
+}
+
+.icon {
+  font-size: 1.4rem;
+  text-decoration: none;
+}
+
+/* Área de conteúdo esticada */
+.main-content {
+  flex: 1;
+  background-color: #f7f7f7;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.ticket-header {
+  background-color: var(--title1);
+  color: var(--text1);
+  padding: 20px;
+  position: relative;
+}
+
+.ticket-header .header-top a {
+  color: var(--text1);
+  text-decoration: underline;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
+.ticket-header .header-dates {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  font-size: 0.75rem;
+  text-align: right;
+  text-transform: uppercase;
+  font-weight: bold;
+}
+
+.ticket-header .header-dates strong {
+  font-size: 1.3rem;
+  font-weight: 800;
+  display: inline-block;
+  margin-left: 4px;
+}
+
+.ticket-header .header-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.ticket-header .header-title h2 {
+  font-family: var(--font-title);
+  font-size: 2.2rem;
+  color: var(--text1);
+  font-weight: 800;
+  margin: 0;
+}
+
+.ticket-icon {
+  font-size: 2rem;
+}
+
+.ticket-body {
+  display: flex;
+  gap: 15px;
+  flex: 1;
+}
+
+.details-column {
+  flex: 2.5;
+  background-color: var(--card);
+  padding: 25px;
+  border: var(--border);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  display: flex;
+  flex-direction: column;
+}
+
+.demand-info h3 {
+  font-family: var(--font-title);
+  font-size: 1.4rem;
+  color: var(--text2);
+  display: inline-block;
+  margin-right: 15px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.priority-level {
+  color: var(--alta);
+  font-weight: 800;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.status-tag {
+  color: var(--media);
+  font-weight: bold;
+  font-size: 0.85rem;
+  margin: 10px 0;
+  text-transform: uppercase;
+}
+
+.responsible {
+  color: var(--title1);
+  font-size: 0.85rem;
+  font-weight: bold;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--media);
+}
+
+.responsible strong {
+  text-transform: uppercase;
+}
+
+.demand-description {
+  margin-top: 20px;
+  flex: 1;
+}
+
+.demand-description h4 {
+  font-family: var(--font-title);
+  font-size: 1rem;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.demand-description p {
+  color: #555555;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.comments-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.btn-history {
+  background-color: var(--alta);
+  color: var(--text1);
+  border: none;
+  padding: 12px;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 0.9rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  width: 100%;
+}
+
+.comments-box {
+  background-color: #f0f0f0;
+  padding: 20px;
+  border: var(--border);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.comments-box h3 {
+  font-family: var(--font-title);
+  font-size: 1.2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.empty-message {
+  color: #aaaaaa;
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+.comment-input-group {
+  display: flex;
+  background-color: var(--card);
+  border: var(--border);
+}
+
+.comment-input-group input {
+  flex: 1;
+  border: none;
+  padding: 10px;
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.btn-send {
+  background-color: var(--title1);
+  color: var(--text1);
+  border: none;
+  padding: 0 15px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
