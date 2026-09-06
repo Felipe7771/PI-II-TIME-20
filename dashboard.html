@@ -23,10 +23,11 @@
         />
 
         <!-- Incluir Bootstrap CSS -->
-        <link
-            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
-            rel="stylesheet"
-        />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+
+
+        <!-- Icones do Bootstrap -->
+         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 
         <!-- Inclusão CSS sidebar -->
         <link href="css/sidebar.css" rel="stylesheet" />
@@ -154,6 +155,10 @@
                                     <div class="card-header critica">CRITICA</div>
 
                                     <div class="card-demand">
+                                        <div class="type-demand">
+                                            <i class="bi bi-file-earmark-text-fill"></i>
+                                            <span>DOCUMENTO</span>
+                                        </div>
                                         <div class="card-info-demand">
                                             <h1>NOME DA DEMANDA</h1>
                                             <span>EM ANDAMENTO</span>
@@ -164,10 +169,14 @@
                                 <!-- card para visualização de demanda -->
                                 <div class="card sub-card col-12 col-md-4">
                                     <div class="card-header critica">CRITICA</div>
-
+                                    
                                     <div class="card-demand">
+                                        <div class="type-demand">
+                                            <i class="bi bi-exclamation-diamond-fill"></i>
+                                            <span>DEFEITO</span>
+                                        </div>
                                         <div class="card-info-demand">
-                                            <h1>NOME DA DEMANDA</h1>
+                                            <h1>NOME DA DEMANDA EXTREMAMENTE GIGANTE DEMAIS</h1>
                                             <span>EM ANDAMENTO</span>
                                         </div>
                                     </div>
@@ -180,6 +189,10 @@
                                     </div>
 
                                     <div class="card-demand">
+                                        <div class="type-demand">
+                                            <i class="bi bi-gear-wide-connected"></i>
+                                            <span>MELHORIA</span>
+                                        </div>
                                         <div class="card-info-demand">
                                             <h1>NOME DA DEMANDA</h1>
                                             <span>EM ANDAMENTO</span>
@@ -196,21 +209,25 @@
                             <h2>DEMANDAS PRÓXIMAS DO PRAZO DE ENTREGA</h2>
                         </div>
                     </section>
-
+                    
                     <section class="row">
-
+                        
                         <!-- ! CASO NÃO HÁ DEMANDAS ABERTAS, disparar isso -->
                         <!-- <div class="not-near-demands card col-12 col-md-12">
                             <h2>NÃO HÁ DEMANDAS PENDENTES HOJE</h2>
                         </div> -->
-
+                        
                         <div class="near-demands card col-12 col-md-12">
                             <div class="list-demands">
                                 <!-- card para visualização de demanda -->
                                 <div class="card sub-card col-12 col-md-4">
                                     <div class="card-header alta">ALTA</div>
-
+                                    
                                     <div class="card-demand">
+                                        <div class="type-demand">
+                                            <i class="bi bi-list-task"></i>
+                                            <span>TAREFA</span>
+                                        </div>
                                         <div class="card-info-demand">
                                             <h1>NOME DA DEMANDA</h1>
                                             <span>EM ANDAMENTO</span>
@@ -221,20 +238,28 @@
                                 <!-- card para visualização de demanda -->
                                 <div class="card sub-card col-12 col-md-4">
                                     <div class="card-header media">MÉDIA</div>
-
+                                    
                                     <div class="card-demand">
+                                        <div class="type-demand">
+                                            <i class="bi bi-list-task"></i>
+                                            <span>TAREFA</span>
+                                        </div>
                                         <div class="card-info-demand">
                                             <h1>NOME DA DEMANDA</h1>
                                             <span>EM ANDAMENTO</span>
                                         </div>
                                     </div>
                                 </div>
-
+                                
                                 <!-- card para visualização de demanda -->
                                 <div class="card sub-card col-12 col-md-4">
                                     <div class="card-header baixa">BAIXA</div>
 
                                     <div class="card-demand">
+                                        <div class="type-demand">
+                                            <i class="bi bi-list-task"></i>
+                                            <span>TAREFA</span>
+                                        </div>
                                         <div class="card-info-demand">
                                             <h1>NOME DA DEMANDA</h1>
                                             <span>EM ANDAMENTO</span>
