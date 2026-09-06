@@ -1,0 +1,62 @@
+body {
+  background-image: url('sys404.jpg');
+  background-size: cover;         
+  background-position: center;      
+  background-repeat: no-repeat;    
+  background-attachment: fixed;  
+  min-height: 100vh;              
+  margin: 0;
+
+    display: flex;
+    justify-content: center; 
+    align-items: center;
+}
+
+.form-container {
+    width: 100%;
+    max-width: 400px;      
+    background-color: white;
+    border-radius: 12px;
+   
+}
+
+html, body{
+    height: 100%;
+}
+
+.login {
+    background-image: url('sys404login.png');
+    background-size: cover;
+    background-position: center;
+    padding: 45px 20px 30px;
+    text-align: center;
+    color: #ffffff;
+}
+
+.login h1 {
+    font-size: 3.2rem;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: -1px;
+}
+
+.login p {
+    font-size: 1.1rem;
+    margin: 5px 0 0;
+    opacity: 0.9;
+}
+h2{
+    color: #e29e66;       
+    font-size: 2rem;       
+    font-weight: 700;      
+    text-align: left;     
+    margin-top: 0;        
+    margin-bottom: 20px;  
+}
+.btn {
+    background-color: #ff2a2a;
+    color: #ffffff;                           
+    font-weight: 700;
+    font-size: 1rem;
+    border-radius: 4px;         
+}
