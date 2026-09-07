@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Demandas</title>
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet">
+    
+</head>
+<body>
+
+    <div class="cabecalho">
+        <h1>Cadastro de Demanda</h1>
+    </div>
+
+    <div class="formulario">
+        <form>
+            <div id="nome">
+                <label>Nome: <span class="obrigatorio">*</span></label>
+                <input id="style-nome" type="text" placeholder="Nome da demanda...">
+            </div>
+
+
+            <div id="projeto-prazo">
+                <div class="grupo-prazo largura-maior">
+                <label id="projeto">Projeto vinculado: <span class="obrigatorio">*</span></label>
+                        <select class="opcao">
+                            <option value="" disabled selected>Pojetos...</option>
+                            <option value="suporte">Suporte Técnico</option>
+                            <option value="manutencao">Manutenção</option>
+                            <option value="duvida">Dúvida</option>
+                        </select>
+                </div>
+                <div class="grupo-prazo largura-menor">
+                    <label>Prazo:</label> 
+                    <input class="data-demanda" type="date">
+                </div>
+            </div>
+
+
+                
+            <div id="trio-opcao">
+                <div class="campo-grupo">
+                    <label>Tipo de Demanda: <span class="obrigatorio">*</span></label>
+                        <select class="opcao2">
+                            <option value="" disabled selected>Tipo de Demanda...</option>
+                            <option value="Tarefa">Tarefa</option>
+                            <option value="Defeito">Defeito</option>
+                            <option value="Melhoria">Melhoria</option>
+                            <option value="Documentação">Documentação</option>
+                        </select>
+                </div>
+
+                <div class="campo-grupo">
+                    <label>Status: <span class="obrigatorio">*</span></label>
+                        <select class="opcao3">
+                            <option value="" disabled selected>Aberta</option>
+                            <option value="manutencao">Em Desenvolvimento</option>
+                            <option value="duvida">Encerrado</option>
+                        </select>
+                </div>
+                <div class="campo-grupo">
+                    <label>Prioridades: <span class="obrigatorio">*</span></label>
+                        <select class="opcao4">
+                            <option value="" disabled selected>Prioridades...</option>
+                            <option value="baixa">Baixa</option>
+                            <option value="media">Média</option>
+                            <option value="alta">Alta</option>
+                            <option value="critica">Crítica</option>
+                        </select>
+                </div>
+            </div>
+
+
+
+
+
+            <div class="campo-descrição">
+                <label class="demanda">Descrição da Demanda</label>
+                <textarea id="demanda">Aprofundamento do conteúdo da demanda...</textarea>
+            </div>
+
+            <button type="submit" id="botao">Criar Demanda</button>
+        </form>
+    </div>
+</body>
+</html>
