@@ -1,0 +1,459 @@
+/* AUTOR DO ARQUIVO: @Felipe7771 */
+/* ============================= */
+
+/* Cores basicas para o sistema */
+:root {
+    --title1: #ff2222;
+    --text1: #ffffff;
+    --text2: #000000;
+
+    --critica: #ff2222;
+    --alta: #ff6200;
+    --media: #ffae00;
+    --baixa: #ffffff;
+
+    --null-background: #e1e1e1b5;
+    --null-text: #5f5f5f;
+
+    --font-title: "League Spartan", sans-serif;
+    --font-default-text: "Geist", sans-serif;
+
+    --card: #ffffff;
+    --card-shadow: 0 0 10px #00000071;
+
+    --border: 2px solid #e1e1e1;
+
+    --font-optical-sizing: auto;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body,
+html {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+    letter-spacing: 1px;
+
+    overflow-x: hidden;
+}
+
+body {
+    background-image: url('../img/sys404_background1.jpg');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+
+}
+
+/* SideBar + Dashboard = ocupação do body inteiro */
+.content {
+    width: 100%;
+    height: 100vh;
+    padding: 5px;
+
+    display: flex;
+    gap: 50px;
+    overflow: hidden;
+}
+
+nav {
+    background-color: red;
+    box-shadow: var(--card-shadow);
+    flex: 0 0 auto;
+    height: 100%;
+}
+
+.dashboard {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+header {
+    background-color: var(--card);
+    height: 15vh;
+    max-width: 100%;
+    padding: 15px;
+
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+
+    box-shadow: var(--card-shadow);
+
+    color: var(--title1);
+
+    font-family: var(--font-title);
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 2.8rem;
+
+}
+
+section {
+    --bs-gutter-x: 0;
+    padding: 10px;
+    max-width: 100%;
+    min-width: 100%;
+}
+
+.cards {
+    width: 100%;
+    height: 100%;
+}
+
+.card {
+    padding: 20px;
+    height: 100%;
+    box-shadow: var(--card-shadow);
+    border-radius: 0;
+    border: 0px solid;
+}
+
+.card h2 {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 1.4rem;
+    text-align: center;
+}
+
+.card h1 {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 4rem;
+    text-align: center;
+    margin-bottom: -0.2em;
+
+    color: var(--title1);
+}
+
+.card.filter {
+    display: flex;
+    flex-direction: column;
+}
+
+.card-grafico {
+    min-height: 350px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.card-grafico canvas {
+    max-width: 100%;
+}
+
+.count-demands {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+    padding-left: 0;
+}
+
+.count-demands>.card {
+    flex: 1 1 0;
+    min-height: 0;
+}
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: auto;
+    /* Empurra o elemento para o meio do espaço restante */
+    margin-bottom: auto;
+}
+
+#all-demands h1 {
+    font-size: 7.5vw;
+}
+
+.card-itens {
+    display: flex;
+    width: 100%;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 40px;
+}
+
+.card-filters {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    /* background-color: #e9b5b5; */
+    padding: 8px 12px;
+    gap: 10px;
+}
+
+.card-filters select {
+
+    /* TIRAR A SETINHA NATIVA DO SELECT */
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+
+    text-align: center;
+    font-family: var(--font-default-text);
+
+    border-radius: 50px;
+    padding: 0.2em 2em;
+
+    font-size: 1vw;
+
+    /* seta customizada em SVG, cor branca aqui: */
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+}
+
+.select-tipo {
+    color: var(--text1);
+    background-color: var(--media);
+    border-width: 0;
+
+}
+
+.select-prioridade {
+    color: var(--text1);
+    background-color: var(--critica);
+    border-width: 0;
+
+}
+
+.card-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    padding: 0 25px;
+}
+
+.card-info h1 {
+    font-size: 4.5vw;
+}
+
+/*  ==========================================
+CARTÕES DE DEMANDAS 
+    ==========================================
+*/
+
+.text-critic-demands {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 5px;
+    margin-top: 1.5em;
+}
+
+.text-near-demands {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 5px;
+    margin-top: 1.5em;
+}
+
+.critic-demands {
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.not-critic-demands,
+.not-near-demands {
+    background-color: var(--null-background);
+    box-shadow: none;
+    padding: 1.5vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    h2 {
+        font-family: var(--title1);
+        color: var(--null-text)
+    }
+}
+
+.near-demands {
+    padding: 0;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.list-demands {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 20px;
+    width: 100%;
+}
+
+.list-demands .sub-card {
+    padding: 0px;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.sub-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 10px;
+    border: 0px solid;
+    border-radius: 0;
+    min-height: 9em;
+    /* box-shadow: 0 0 5px #aaaaaa7a; */
+    /* background-color: #e9b5b5; */
+}
+
+.card-header {
+    width: 100%;
+    text-align: center;
+    padding: 0px;
+    font-size: 0.8rem;
+
+    /* forçar remoção do border-radius do bootstrap */
+    --bs-card-inner-border-radius: 0;
+    --bs-card-border-radius: 0;
+    border-radius: none;
+}
+
+.card-header.critica {
+    background-color: var(--critica);
+    color: var(--text1);
+    font-weight: bold;
+}
+
+.card-header.alta {
+    background-color: var(--alta);
+    color: var(--text1);
+    font-weight: bold;
+}
+
+.card-header.media {
+    background-color: var(--media);
+    color: var(--text1);
+    font-weight: bold;
+}
+
+.card-header.baixa {
+    background-color: var(--baixa);
+    color: var(--text2);
+    font-weight: bold;
+    border: var(--border);
+}
+
+.card-demand {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 0px 20px 10px 20px;
+    gap: 10px;
+    min-height: 90px;
+}
+
+.sub-card h1 {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 1.3rem;
+}
+
+.card span {
+    font-family: var(--font-default-text);
+    font-optical-sizing: auto;
+
+    color: var(--text2);
+    opacity: 0.7;
+    font-size: 0.8rem;
+}
+
+.type-demand {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 7em;
+
+    i {
+        color: var(--title1);
+        font-size: 2em;
+    }
+
+    span {
+        color: var(--title1);
+        font-weight: bold;
+        font-size: 0.8em;
+    }
+}
+
+.card-info-demand {
+    flex: 1 1 0;
+    padding: 20px 5px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+
+    h1 {
+        color: var(--text2);
+        font-size: 1.5em;
+        text-align: left;
+
+
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: normal;
+        word-break: break-word;
+        line-height: 1.2;
+        max-height: calc(1.3rem * 1.2 * 2);
+    }
+
+    span {
+        padding-top: 5px;
+        opacity: 0.4;
+    }
+}
+
+@media (max-width: 1440px) {
+    .type-demand {
+        width: 4em;
+
+        span {
+            font-size: 0.6em;
+            padding-top: 0;
+        }
+    }
+
+    .card-info-demand h1 {
+        font-size: 1em;
+    }
+}
