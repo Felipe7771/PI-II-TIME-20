@@ -43,7 +43,7 @@ body {
   width: 100%;
   height: 100vh;
   display: flex;
-  flex-direction: column;
+  /* flex-direction: column; */
   padding: 10px;
 }
 
@@ -66,9 +66,9 @@ body {
   background-color: var(--card);
   border: 2px solid var(--title1);
   box-shadow: var(--card-shadow);
-  width: 100%;
+  /* width: 100%; */
   height: 100%;
-  flex: 1;
+  /* flex: 1; */
   overflow: hidden;
 }
 
