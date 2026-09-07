@@ -1,0 +1,246 @@
+/* AUTOR DO ARQUIVO: @Felipe7771 */
+/* ============================= */
+
+.nave {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    bottom: 24px;
+    width: 76px;
+    background: #ffffff;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+ 
+    transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    z-index: 100;
+}
+ 
+.nave:hover {
+    width: 250px;
+}
+ 
+
+.nave .sys {
+    padding: 0 20px 20px 20px;
+    margin-bottom: 12px;
+}
+ 
+.nave .sys p {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+ 
+.nave .sys span {
+    font-family: "League Spartan", sans-serif;
+    font-size: 40px;
+    color: #e8432b;
+    white-space: nowrap;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+ 
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition: opacity 0.25s ease 0.05s, max-width 0.25s ease 0.05s;
+}
+ 
+.nave:hover .sys span {
+    opacity: 1;
+    max-width: 160px;
+}
+ 
+.nave .sys img {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    order: -1; 
+}
+ 
+.nave .dash {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 0 20px;
+    align-items: flex-end;
+}
+ 
+.dash a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid #f2ddce;
+    color: #f28c45;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.dash a {
+    display: flex;
+    justify-content: space-around;
+}
+
+.dash span {
+    color: #f28c45;
+}
+
+.dash svg {
+    color: #f28c45;
+}
+ 
+.nave .dash a:last-child {
+    border-bottom: none;
+}
+ 
+.nave .dash svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+}
+ 
+.nave .dash span {
+    font-weight: 600;
+    font-size: 20px;
+    white-space: nowrap;
+ 
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition: opacity 0.25s ease 0.05s, max-width 0.25s ease 0.05s;
+}
+ 
+.nave:hover .dash span {
+    opacity: 1;
+    max-width: 180px;
+}
+ 
+.nave .seq {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 0 20px;
+    border-top: 1px solid #eeeeee;
+}
+ 
+.nave .seq .user {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #e8432b;
+    flex-shrink: 0;
+    position: relative;
+}
+ 
+ 
+.nave .seq h1 {
+    font-size: 20px;
+    font-weight: 700;
+    color: #e8432b;
+    white-space: nowrap;
+ 
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition: opacity 0.25s ease 0.05s, max-width 0.25s ease 0.05s;
+}
+ 
+.nave .seq p {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    color: #9a9a9a;
+    white-space: nowrap;
+ 
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    transition: opacity 0.25s ease 0.05s, max-width 0.25s ease 0.05s;
+}
+ 
+.nave:hover .seq h1,
+.nave:hover .seq p {
+    opacity: 1;
+    max-width: 160px;
+}
+
+/* Ajustar Bootstrp mais tarde para funcionamento dos icones */
+.seq .user::before {
+    content: "";
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+}
+ 
+.seq .user::after {
+    content: "";
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 12px;
+    border-radius: 12px 12px 0 0;
+    background: #fff;
+}
+ 
+.nave .person{
+    position: absolute;
+    right: 20px;
+    bottom: 22px;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background: #e8432b;
+    cursor: pointer;
+ 
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+ 
+.nave:hover .person{
+    opacity: 1;
+    pointer-events: auto;
+}
+ 
+/* Ajustar Bootstrp mais tarde para funcionamento dos icones */
+.nave > .person::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    border-top: 2px solid #fff;
+    border-right: 2px solid #fff;
+    transform: translate(-40%, -50%) rotate(45deg);
+}
+ 
+.nave > .person::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 45%;
+    width: 10px;
+    height: 2px;
+    background: #fff;
+    transform: translate(-35%,-50%);
+}
+
+.cabecalho  {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    text-align: right !important;
+}
