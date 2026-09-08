@@ -1,0 +1,139 @@
+:root {
+  --font-title: "League Spartan", sans-serif;
+  --font-default-text: "Geist", sans-serif;
+}
+
+body {
+  font-family: var(--font-default-text);
+}
+
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-title);
+}
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 80px;
+    height: 100vh;
+    background-color: #f7f7f7;
+    border-right: 1px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 25px;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.03);
+    z-index: 1000;
+}
+
+.nav-icons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 25px;
+}
+
+.nav-icon {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    padding: 8px 0;
+    text-decoration: none;
+}
+
+.nav-icon img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+}
+
+
+.nav-icon:nth-child(4) {
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 25px;
+    width: 60%;
+}
+
+body {
+    margin-left: 80px;
+}
+
+.nav-icon {
+    font-size: 24px;
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.nav-icon:nth-child(4) {
+    border-bottom: 1px solid #e0e0e0;
+    padding-bottom: 25px;
+    width: 60%;
+}
+
+
+.tabela table thead th
+{
+    background-color: rgb(230, 93, 14);
+    background-image: url('img/image_4b82839e.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    margin: 0;
+    padding-bottom: 7px;
+}
+.badge-orange {
+    background-color: #eecf6b;
+}
+
+.badge-red{
+    background-color: rgb(225, 40, 40);
+}
+
+.badge-baixo{
+    background-color: white;
+    color: black;
+}
+
+.badge-urgente{
+    background-color: red;
+}
+
+.badge-normal
+{
+    background-color: gray;
+}
+
+footer.fixed-bottom {
+    background-image: url('img/image_4b82839e.jpg') !important;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-color: transparent !important; 
+    border-top: 2px solid rgba(255, 255, 255, 0.2); 
+}
+.search-container {
+  margin-bottom: 15px;
+  width: 100%;
+}
+
+.search-container input {
+  width: 100%;
+  padding: 10px 15px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  outline: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: border-color 0.2s ease-in-out;
+}
+
+.search-container input:focus {
+  border-color: #ff6600; 
+}
