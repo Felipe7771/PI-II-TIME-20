@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+<link rel="stylesheet" href="css/demandas.css">
+
+     <link rel="preconnect" href="https://fonts.googleapis.com/" />
+        <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap"
+            rel="stylesheet"
+        />
+
+        <link
+            href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Geist:ital,wght@0,100..900;1,100..900&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap"
+            rel="stylesheet"
+        />
+        
+
+</head>
+<body>
+        <style>
+            body{
+                background-image: url('img/sys404_background2.png');
+                background-size: cover;
+                }
+        </style>
+                 <section id="lista" class="container mt-4 mb-5">
+      <h2 class="mb-3">Vizualização de demandas</h2>
+
+<aside class="sidebar">
+    <div class="nav-icons">
+        <a href="dashboard.html" class="nav-icon">🚨</a>
+        <a href="dashboard.html" class="nav-icon">📊</a>
+        <a href="demands.html" class="nav-icon active">📁</a>
+        <a href="#" class="nav-icon">🔲</a>
+        <a href="#" class="nav-icon">👤</a>
+    </div>
+</aside>
+
+    
+
+      <div class="search-container">
+  <input 
+    type="text" 
+    id="searchInput" 
+    onkeyup="filterTable()" 
+    placeholder="Pesquisar por nome, CNPJ, empresa..."
+  >
+</div>
+
+<table id="demandasTable">
+</table>
+
+      
+      <div class="tabela">
+        <table class="table table-striped table-hover align-middle">
+          <thead class="">
+            <tr>
+              <th>Nome</th>
+              <th>Tipo</th>
+              <th>Responsável</th>
+              <th>Status</th>
+              <th>Prazo</th>
+              <th>Prioridade</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <td>Demanda de melhoria</td>
+              <td>Melhoria</td>
+              <td>Eduardo</td>
+              <td>Em Espera</td>
+              <td>70 dias</td>
+              <td>
+                <span class="badge badge-baixo">Baixa</span>
+              </td>
+            </tr>
+
+            <tr>
+              <td>Demanda de defeito</td>
+              <td>Defeito</td>
+              <td>Sérgio</td>
+              <td>Em aberto</td>
+              <td>42 dias</td>
+              <td>
+                <span class="badge badge-orange">Média</span>
+              </td>
+            </tr>
+
+            <tr>
+              <td>Demanda de do</td>
+              <td>Documentação</td>
+              <td>Larissa</td>
+              <td>Em aberto</td>
+              <td>20 dias</td>
+              <td>
+                <span class="badge badge-red">Alto</span>
+              </td>
+            </tr>
+            <tr>
+              <td>Demanda de tarefa</td>
+              <td>Tarefa</td>
+              <td>Edmundo</td>
+              <td>Em aberto</td>
+              <td>55 dias</td>
+              <td>
+                <span class="badge badge-urgente">Crítica</span>
+              </td>
+
+              <tr>
+              <td>Demanda de melhoria</td>
+              <td>Melhoria</td>
+              <td>Vitória</td>
+              <td>Encerrado</td>
+              <td>Entregue</td>
+              <td>
+                <span class="badge badge-normal"></span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+
+            
+    
+</body>
+</html>
