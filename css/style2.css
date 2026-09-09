@@ -1,6 +1,6 @@
 /* Erick Takashi Kitamura*/
 body {
-  background-image: url('img/sys404.jpg');
+  background-image: url('../img/sys404.jpg');
   background-size: cover;         
   background-position: center;      
   background-repeat: no-repeat;    
@@ -26,7 +26,7 @@ html, body{
 }
 
 .login {
-    background-image: url('img/sys404login.png');
+    background-image: url('../img/sys404login.png');
     background-size: cover;
     background-position: center;
     padding: 45px 20px 30px;
