@@ -1,12 +1,18 @@
 /* AUTOR DO ARQUIVO: @Felipe7771 */
 /* ============================= */
 
+
+:root {
+    --nave-gap: 16px;     
+    --nave-width: 6em;
+}
+ 
 .nave {
     position: fixed;
-    top: 24px;
-    left: 24px;
-    bottom: 24px;
-    width: 76px;
+    top: var(--nave-gap);
+    left: var(--nave-gap);
+    bottom: var(--nave-gap);
+    width: var(--nave-width);
     background: #ffffff;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10);
     overflow: hidden;
@@ -19,7 +25,7 @@
 }
  
 .nave:hover {
-    width: 250px;
+    width: 20em;
 }
  
 
@@ -30,7 +36,7 @@
  
 .nave .sys p {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: 10px;
 }
  
@@ -55,8 +61,8 @@
 }
  
 .nave .sys img {
-    width: 40px;
-    height: 40px;
+    width: 60px;
+    height: 60px;
     flex-shrink: 0;
     order: -1; 
 }
@@ -71,18 +77,16 @@
  
 .dash a {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
+    justify-content: space-between;
     gap: 16px;
     padding: 16px 0;
+    width: 100%;
     border-bottom: 1px solid #f2ddce;
     color: #f28c45;
     text-decoration: none;
     cursor: pointer;
-}
-
-.dash a {
-    display: flex;
-    justify-content: space-around;
+    transition: 0.2s;
 }
 
 .dash span {
@@ -99,15 +103,15 @@
  
 .nave .dash svg {
     flex-shrink: 0;
-    width: 20px;
-    height: 20px;
+    width: 30px;
+    height: 30px;
 }
  
 .nave .dash span {
     font-weight: 600;
     font-size: 20px;
     white-space: nowrap;
- 
+    text-align: left;
     opacity: 0;
     max-width: 0;
     overflow: hidden;
@@ -118,6 +122,27 @@
     opacity: 1;
     max-width: 180px;
 }
+
+.nave:hover {
+    span {
+        padding: 0 10px;
+    }
+    svg {
+        margin-right: 10px;
+    }
+}
+
+.nave:hover a:hover {
+    background-color: #f28c45;
+
+    span {
+        color: white;
+        font-weight: bold;
+    }
+    svg {
+        color: white;
+    }
+}
  
 .nave .seq {
     position: relative;
@@ -125,22 +150,28 @@
     align-items: center;
     gap: 12px;
     padding: 16px 20px 0 20px;
-    border-top: 1px solid #eeeeee;
+    border-top: 1px solid #e1e0e0;
 }
  
 .nave .seq .user {
-    width: 40px;
-    height: 40px;
+    width: 50px;
+    height: 50px;
     border-radius: 50%;
     background: #e8432b;
     flex-shrink: 0;
     position: relative;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 25px;
 }
  
  
 .nave .seq h1 {
+    
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 800;
     color: #e8432b;
     white-space: nowrap;
  
@@ -169,78 +200,50 @@
     max-width: 160px;
 }
 
-/* Ajustar Bootstrp mais tarde para funcionamento dos icones */
-.seq .user::before {
-    content: "";
-    position: absolute;
-    top: 10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: #fff;
-}
+
  
-.seq .user::after {
-    content: "";
-    position: absolute;
-    bottom: 6px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 22px;
-    height: 12px;
-    border-radius: 12px 12px 0 0;
-    background: #fff;
-}
- 
-.nave .person{
+.nave .exit{
     position: absolute;
     right: 20px;
     bottom: 22px;
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: #e8432b;
+    width: 40px;
+    height: 40px;
+    /* border-radius: 8px; */
+    background: #e8612bdc;
     cursor: pointer;
+
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 20px;
  
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.2s ease;
 }
  
-.nave:hover .person{
+.nave:hover .exit{
     opacity: 1;
     pointer-events: auto;
 }
- 
-/* Ajustar Bootstrp mais tarde para funcionamento dos icones */
-.nave > .person::before {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 12px;
-    height: 12px;
-    border-top: 2px solid #fff;
-    border-right: 2px solid #fff;
-    transform: translate(-40%, -50%) rotate(45deg);
-}
- 
-.nave > .person::after {
-    content: "";
-    position: absolute;
-    top: 50%;
-    left: 45%;
-    width: 10px;
-    height: 2px;
-    background: #fff;
-    transform: translate(-35%,-50%);
-}
+
 
 .cabecalho  {
     width: 100%;
-    display: flex;
+    /* display: flex;
     justify-content: center;
-    text-align: right !important;
+    text-align: right !important; */
+}
+
+.content-screen {
+    box-sizing: border-box;
+    min-height: calc(100vh - (var(--nave-gap) * 2));
+ 
+    margin: 0
+            var(--nave-gap)
+            var(--nave-gap)
+            calc(var(--nave-gap) * 2 + var(--nave-width));
+ 
+    overflow-x: hidden;
 }
