@@ -1,158 +1,290 @@
+<!-- //AUTOR: YAGO MAROTTA DINIZ// -->
+
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <title>Visualização de Demandas</title>
+    
+    <link rel="stylesheet" href="css/demandas.css">
+    <link rel="stylesheet" href="css/navegation.css" />
 
-<link rel="stylesheet" href="css/demandas.css">
-
-     <link rel="preconnect" href="https://fonts.googleapis.com/" />
-        <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap"
-            rel="stylesheet"
-        />
-
-        <link
-            href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Geist:ital,wght@0,100..900;1,100..900&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap"
-            rel="stylesheet"
-        />
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Geist:ital,wght@0,100..900;1,100..900&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet" />
         
-<link href="css/navegation.css" rel="stylesheet" />
-        <script src="js/navegation.js" defer></script>
+    <script src="js/telademands.js" defer></script>
+
+    <style>
+        body {
+            background-image: url('img/sys404_background2.png');
+            background-size: cover;
+        }
+
+        /* Restauração dos estilos da Tabela */
+        .tabela {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        .tabela table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: rgba(255, 255, 255, 0.85);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .tabela th {
+            background-color: #e65100;
+            color: #ffffff;
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .tabela td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+        }
+
+        .tabela tbody tr:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+
+        /* Ajuste dos inputs do topo */
+        .controles-topo {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .controles-topo input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .controles-topo select {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .btn-add {
+            background-color: #0d6efd;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Estilos do Modal */
+        .custom-modal {
+            display: none;
+            position: fixed;
+            z-index: 9999;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .custom-modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            color: #333;
+        }
+
+        .custom-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+
+        .custom-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid #ddd;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .msg-erro {
+            color: #d9534f;
+            font-size: 12px;
+            margin-top: 3px;
+        }
+    </style>
 </head>
 <body>
-  <div class="nave">
-<div class="sys">
-    <p><span>SYS 404</span><img src="img/sys404_icone.png"></p>
-</div>
-<div class="dash">
-    <a> <span>Dashboard</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart-line-fill" viewBox="0 0 16 16">
-        <path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h1V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7h1z"/>
-        </svg>
-    </a>
-    <a><span>Demandas</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16">
-    <path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7z"/>
-</svg></a>
-    <a><span>Criar Demandas</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-plus" viewBox="0 0 16 16">
-<path fill-rule="evenodd" d="M8 7a.5.5 0 0 1 .5.5V9H10a.5.5 0 0 1 0 1H8.5v1.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V7.5A.5.5 0 0 1 8 7"/>
-<path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/>
-<path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/>
-</svg></a>
-</div>
-<div class="seq">
+    <div class="nave">
+        <div class="sys">
+            <p><span>SYS 404</span><img src="img/sys404_icone.png"></p>
+        </div>
+        <div class="dash">
+            <a><span>Dashboard</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-bar-chart-line-fill" viewBox="0 0 16 16"><path d="M11 2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12h.5a.5.5 0 0 1 0 1H.5a.5.5 0 0 1 0-1H1v-3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3h1V7a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7h1z"/></svg></a>
+            <a><span>Demandas</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-folder2-open" viewBox="0 0 16 16"><path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.311 1.184C7.985 3.648 8.48 4 9 4h4.5A1.5 1.5 0 0 1 15 5.5v.64c.57.265.94.876.856 1.546l-.64 5.124A2.5 2.5 0 0 1 12.733 15H3.266a2.5 2.5 0 0 1-2.481-2.19l-.64-5.124A1.5 1.5 0 0 1 1 6.14zM2 6h12v-.5a.5.5 0 0 0-.5-.5H9c-.964 0-1.71-.629-2.174-1.154C6.374 3.334 5.82 3 5.264 3H2.5a.5.5 0 0 0-.5.5zm-.367 1a.5.5 0 0 0-.496.562l.64 5.124A1.5 1.5 0 0 0 3.266 14h9.468a1.5 1.5 0 0 0 1.489-1.314l.64-5.124A.5.5 0 0 0 14.367 7z"/></svg></a>
+            <a><span>Criar Demandas</span> <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-clipboard-plus" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M8 7a.5.5 0 0 1 .5.5V9H10a.5.5 0 0 1 0 1H8.5v1.5a.5.5 0 0 1-1 0V10H6a.5.5 0 0 1 0-1h1.5V7.5A.5.5 0 0 1 8 7"/><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0z"/></svg></a>
+        </div>
+        <div class="seq">
             <div class="user">
                 <i class="bi bi-person-circle"></i>
             </div>
-        <div class="nome">
-            <h1>Nome</h1>
-            <p>Tipo do Usuário</p>
-        </div>
-        <div class="exit">
-            <i class="bi bi-arrow-bar-left"></i>
+            <div class="nome">
+                <h1>Nome</h1>
+                <p>Tipo do Usuário</p>
+            </div>
+            <div class="exit">
+                <i class="bi bi-arrow-bar-left"></i>
+            </div>
         </div>
     </div>
-</div>
-<div class='content-screen'> <style>
-            body{
-                background-image: url('img/sys404_background2.png');
-                background-size: cover;
-                }
-        </style>
-                 <section id="lista" class="container mt-4 mb-5">
-      <h2 class="mb-3">Vizualização de demandas</h2>
 
+    <div class="content-screen">
+        <section id="lista" class="container mt-4 mb-5">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h2>Visualização de demandas</h2>
+                <button id="btnNovaDemanda" class="btn-add">+ Nova Demanda</button>
+            </div>
 
-      <div class="search-container">
-  <input 
-    type="text" 
-    id="searchInput" 
-    onkeyup="filterTable()" 
-    placeholder="Pesquisar por nome, CNPJ, empresa..."
-  >
-</div>
+            <!-- Controles de Pesquisa e Filtro -->
+            <div class="controles-topo">
+                <input type="text" id="campoPesquisa" placeholder="Pesquisar por nome, responsável, tipo ou prioridade...">
+                
+                <select id="filtroPrioridade">
+                    <option value="Todas">Todas as Prioridades</option>
+                    <option value="Baixa">Baixa</option>
+                    <option value="Média">Média</option>
+                    <option value="Alto">Alto</option>
+                    <option value="Crítica">Crítica</option>
+                </select>
+            </div>
 
-<table id="demandasTable">
-</table>
+            <div class="tabela">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Tipo</th>
+                            <th>Responsável</th>
+                            <th>Status</th>
+                            <th>Prazo</th>
+                            <th>Prioridade</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpoTabela">
+                        <!-- Conteúdo carregado pelo JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
 
-      
-      <div class="tabela">
-        <table class="table table-striped table-hover align-middle">
-          <thead class="">
-            <tr>
-              <th>Nome</th>
-              <th>Tipo</th>
-              <th>Responsável</th>
-              <th>Status</th>
-              <th>Prazo</th>
-              <th>Prioridade</th>
-            </tr>
-          </thead>
+    <!-- Modal para Adicionar / Editar -->
+    <div id="modalDemanda" class="custom-modal">
+        <div class="custom-modal-content">
+            <div class="custom-modal-header">
+                <h3 style="margin:0;">Gerenciar Demanda</h3>
+                <button type="button" id="btnFecharModal" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
+            </div>
+            <form id="formDemanda">
+                <input type="hidden" id="demandaId">
 
-          <tbody>
-            <tr>
-              <td>Demanda de melhoria</td>
-              <td>Melhoria</td>
-              <td>Eduardo</td>
-              <td>Em Espera</td>
-              <td>70 dias</td>
-              <td>
-                <span class="badge badge-baixo">Baixa</span>
-              </td>
-            </tr>
+                <div class="form-group">
+                    <label for="nomeDemanda">Nome da Demanda *</label>
+                    <input type="text" id="nomeDemanda">
+                    <span id="erroNome" class="msg-erro"></span>
+                </div>
 
-            <tr>
-              <td>Demanda de defeito</td>
-              <td>Defeito</td>
-              <td>Sérgio</td>
-              <td>Em aberto</td>
-              <td>42 dias</td>
-              <td>
-                <span class="badge badge-orange">Média</span>
-              </td>
-            </tr>
+                <div class="form-group">
+                    <label for="tipoDemanda">Tipo *</label>
+                    <select id="tipoDemanda">
+                        <option value="">Selecione...</option>
+                        <option value="Melhoria">Melhoria</option>
+                        <option value="Defeito">Defeito</option>
+                        <option value="Documentação">Documentação</option>
+                        <option value="Tarefa">Tarefa</option>
+                    </select>
+                    <span id="erroTipo" class="msg-erro"></span>
+                </div>
 
-            <tr>
-              <td>Demanda de do</td>
-              <td>Documentação</td>
-              <td>Larissa</td>
-              <td>Em aberto</td>
-              <td>20 dias</td>
-              <td>
-                <span class="badge badge-red">Alto</span>
-              </td>
-            </tr>
-            <tr>
-              <td>Demanda de tarefa</td>
-              <td>Tarefa</td>
-              <td>Edmundo</td>
-              <td>Em aberto</td>
-              <td>55 dias</td>
-              <td>
-                <span class="badge badge-urgente">Crítica</span>
-              </td>
+                <div class="form-group">
+                    <label for="responsavelDemanda">Responsável *</label>
+                    <input type="text" id="responsavelDemanda">
+                    <span id="erroResponsavel" class="msg-erro"></span>
+                </div>
 
-              <tr>
-              <td>Demanda de melhoria</td>
-              <td>Melhoria</td>
-              <td>Vitória</td>
-              <td>Encerrado</td>
-              <td>Entregue</td>
-              <td>
-                <span class="badge badge-normal"></span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
+                <div class="form-group">
+                    <label for="statusDemanda">Status *</label>
+                    <select id="statusDemanda">
+                        <option value="Em aberto">Em aberto</option>
+                        <option value="Em Espera">Em Espera</option>
+                        <option value="Encerrado">Encerrado</option>
+                    </select>
+                </div>
 
-  </main>
+                <div class="form-group">
+                    <label for="prazoDemanda">Prazo (em dias) *</label>
+                    <input type="number" id="prazoDemanda" min="1">
+                    <span id="erroPrazo" class="msg-erro"></span>
+                </div>
 
+                <div class="form-group">
+                    <label for="prioridadeDemanda">Prioridade *</label>
+                    <select id="prioridadeDemanda">
+                        <option value="">Selecione...</option>
+                        <option value="Baixa">Baixa</option>
+                        <option value="Média">Média</option>
+                        <option value="Alto">Alto</option>
+                        <option value="Crítica">Crítica</option>
+                    </select>
+                    <span id="erroPrioridade" class="msg-erro"></span>
+                </div>
 
-            
-    
+                <div class="custom-modal-footer">
+                    <button type="button" id="btnCancelar" style="padding: 8px 12px; cursor:pointer;">Cancelar</button>
+                    <button type="submit" class="btn-add">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </body>
-</html></div>
-       
+</html>
