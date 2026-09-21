@@ -113,7 +113,7 @@ section {
     padding: 20px;
     height: 100%;
     box-shadow: var(--card-shadow);
-    border-radius: 0;
+    border-radius: 5px;
     border: 0px solid;
 }
 
@@ -253,6 +253,11 @@ section {
 CARTÕES DE DEMANDAS 
     ==========================================
 */
+.button-card {
+    all: unset;
+    cursor: pointer;
+}
+
 
 .text-critic-demands {
     display: flex;
@@ -367,7 +372,7 @@ CARTÕES DE DEMANDAS
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
-    align-items: flex-start;
+    /* align-items: flex-start; */
     padding: 0px 20px 10px 20px;
     gap: 10px;
     min-height: 90px;
