@@ -36,7 +36,6 @@ body {
   background-repeat: no-repeat;
   background-attachment: fixed;
   color: var(--text2);
-  display: flex;
 }
 
 .page-container {
