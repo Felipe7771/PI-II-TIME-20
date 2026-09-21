@@ -175,64 +175,11 @@
                             <h2>DEMANDAS CRÍTICAS EM ANDAMENTO</h2>
                         </div>
                     </section>
-                    <section class="row">
-
-                        <!-- ! CASO NÃO HÁ DEMANDAS EM ALERTA, disparar isso -->
-                        <!-- <div class="not-critic-demands card col-12 col-md-12">
-                            <h2>NÃO HÁ DEMANDAS CRITICAS PENDENTES</h2>
-                        </div> -->
+                    <section class="row" id="critic-sect">
 
                         <div class="critic-demands card col-12 col-md-12">
-                            <div class="list-demands">
+                            <div class="list-demands" id='critic-demands'>
                                 <!-- card para visualização de demanda -->
-                                <div class="card sub-card col-12 col-md-4">
-                                    <div class="card-header critica">CRITICA</div>
-
-                                    <div class="card-demand">
-                                        <div class="type-demand">
-                                            <i class="bi bi-file-earmark-text-fill"></i>
-                                            <span>DOCUMENTO</span>
-                                        </div>
-                                        <div class="card-info-demand">
-                                            <h1>NOME DA DEMANDA</h1>
-                                            <span>EM ANDAMENTO</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- card para visualização de demanda -->
-                                <div class="card sub-card col-12 col-md-4">
-                                    <div class="card-header critica">CRITICA</div>
-                                    
-                                    <div class="card-demand">
-                                        <div class="type-demand">
-                                            <i class="bi bi-exclamation-diamond-fill"></i>
-                                            <span>DEFEITO</span>
-                                        </div>
-                                        <div class="card-info-demand">
-                                            <h1>NOME DA DEMANDA EXTREMAMENTE GIGANTE DEMAIS</h1>
-                                            <span>EM ANDAMENTO</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- card para visualização de demanda -->
-                                <div class="card sub-card col-12 col-md-4">
-                                    <div class="card-header critica">
-                                        CRITICA
-                                    </div>
-
-                                    <div class="card-demand">
-                                        <div class="type-demand">
-                                            <i class="bi bi-gear-wide-connected"></i>
-                                            <span>MELHORIA</span>
-                                        </div>
-                                        <div class="card-info-demand">
-                                            <h1>NOME DA DEMANDA</h1>
-                                            <span>EM ANDAMENTO</span>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
 
@@ -244,64 +191,14 @@
                         </div>
                     </section>
                     
-                    <section class="row">
-                        
-                        <!-- ! CASO NÃO HÁ DEMANDAS ABERTAS, disparar isso -->
-                        <!-- <div class="not-near-demands card col-12 col-md-12">
-                            <h2>NÃO HÁ DEMANDAS PENDENTES HOJE</h2>
-                        </div> -->
+                    <section class="row" id="near-sect">
                         
                         <div class="near-demands card col-12 col-md-12">
-                            <div class="list-demands">
+                            <div class="list-demands" id='near-demands'>
                                 <!-- card para visualização de demanda -->
-                                <div class="card sub-card col-12 col-md-4">
-                                    <div class="card-header alta">ALTA</div>
-                                    
-                                    <div class="card-demand">
-                                        <div class="type-demand">
-                                            <i class="bi bi-list-task"></i>
-                                            <span>TAREFA</span>
-                                        </div>
-                                        <div class="card-info-demand">
-                                            <h1>NOME DA DEMANDA</h1>
-                                            <span>EM ANDAMENTO</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <!-- card para visualização de demanda -->
-                                <div class="card sub-card col-12 col-md-4">
-                                    <div class="card-header media">MÉDIA</div>
-                                    
-                                    <div class="card-demand">
-                                        <div class="type-demand">
-                                            <i class="bi bi-list-task"></i>
-                                            <span>TAREFA</span>
-                                        </div>
-                                        <div class="card-info-demand">
-                                            <h1>NOME DA DEMANDA</h1>
-                                            <span>EM ANDAMENTO</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                
-                                <!-- card para visualização de demanda -->
-                                <div class="card sub-card col-12 col-md-4">
-                                    <div class="card-header baixa">BAIXA</div>
-
-                                    <div class="card-demand">
-                                        <div class="type-demand">
-                                            <i class="bi bi-list-task"></i>
-                                            <span>TAREFA</span>
-                                        </div>
-                                        <div class="card-info-demand">
-                                            <h1>NOME DA DEMANDA</h1>
-                                            <span>EM ANDAMENTO</span>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
+
                     </section>
                 </div>
             </div>
@@ -309,5 +206,6 @@
 
         <!-- carregamento dos dados do gráfico -->
         <script src="js/dashboard-graph.js" defer></script>
+        <script src="js/dashboard.js" defer></script>
     </body>
 </html>
