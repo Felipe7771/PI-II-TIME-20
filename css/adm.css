@@ -1,0 +1,235 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background-image: url('../img/fundo.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    /* Mantém o fundo fixo ao rolar a página */
+    background-attachment: fixed;
+    padding: 0;
+    margin: 0;
+    font-family: "League Spartan", sans-serif;
+}
+
+.cabecalho {
+    display: flex;
+    margin: 20px auto;
+    padding: 15px 30px;
+    background-color: white;
+    box-shadow: 0 4px 10px rgba(0.0, 0.0, 0.0, 0.15);
+    color: white;
+    width: 75%;
+    height: 120px;
+    flex-direction: row; 
+    justify-content: space-between;
+}
+
+.text-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.cabecalho h1 {
+    margin: 0;
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    padding: 0;
+    font-weight: 750;
+    color: #ff2222;
+}
+
+#texto1 {
+    color: #ff2222;
+    padding: 0%;
+    margin: 0;
+}
+
+.campos {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+input {
+    border-radius: 20px;
+    border: none;
+    background-color: #bbb9b9;
+    height: 35px;
+    width: 250px;
+    padding: 8px 12px 8px 15px;
+}
+
+input::placeholder {
+    color: black
+}
+
+.projetos {
+    display: flex;
+    flex-wrap: wrap; 
+    gap: 20px;       
+    width: 75%;      
+    margin: 20px auto;
+    align-items: flex-start;
+}
+
+.projeto {
+    background-color: rgb(255, 255, 255);
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    flex: 0 0 calc(33.333% - 14px); /* Cálculo para caber exatamente 3 por linha: 100% dividido por 3 = 33.33%, menos o espaço do 'gap' */
+    height: auto;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.faixa-vermelha{
+    width: 100%;
+    height: 15px;
+    background-color: #ff2222;
+}
+
+
+
+#titulo {
+    font-size: 1.5rem;   
+    font-weight: bold;   
+    color: #333;       
+    margin: 5px;     
+}
+
+.painel summary {
+    margin: 5px;
+    font-weight: 600;
+    color: #333;
+    cursor: pointer; /* Mantém a setinha nativa do navegador */
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    list-style: none; /* remove a seta */
+}
+
+/* Cria uma setinha nova e customizada no lado direito com um cinza apagado */
+.painel summary::after {
+    content: "▼"; /* Desenha o triângulo para baixo */
+    font-size: 10px; /* Tamanho delicado para a seta */
+    color: #b0b0b0; /* Um cinza bem apagado e elegante */
+    transition: transform 0.2s; /* faz a seta girar suavemente ao abrir */
+}
+
+/* Faz a setinha virar para cima quando o painel estiver aberto*/
+.painel[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.prioridades {
+    margin: 10px;
+    display: flex;
+    align-items: center;
+    font-size: 15px;
+    gap: 10px;
+    padding-left: 10px;
+}
+
+.prioridades span:first-child {
+    width: 60px; 
+}
+
+.barra {
+    flex: 1;
+    height: 10px;
+    background-color: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+    max-width: 190px; /* Limite de tamanho máximo da barra */
+}
+
+.progresso {
+    height: 100%;
+    border-radius: 5px;
+}
+
+/* Cores e tamanhos proporcionais simulados para cada barra */
+.critica { 
+    width: 10%; 
+    background-color: #ff2222; 
+}
+.alta    { 
+    width: 70%; 
+    background-color: #ff8800; 
+}
+.media   { 
+    width: 20%; 
+    background-color: #ffcc00; 
+}
+.baixa   { 
+    width: 50%; 
+    background-color: #cccccc; 
+}
+
+.valor {
+    font-size: 13px;
+    font-weight: bold;
+    color: #666;
+    width: 20px;
+}
+
+.status{
+    margin: 5px;
+}
+
+.status-texto {
+    font-size: 13px;
+    color: #555;
+    margin: 8px 0 0 10px;
+    line-height: 1.4;
+    font-weight: 500;
+}
+
+.secao-membros {
+    margin-bottom: 10px;
+    padding-left: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.titulo-membros {
+    font-size: 14px;
+    font-weight: bold;
+    color: #333;
+}
+
+.lista-membros {
+    display: flex;
+    align-items: center;
+}
+
+.avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: #ccc;
+    border: 2px solid white; /* Cria uma bordinha branca separando as fotos */
+    margin-left: -8px; /* Efeito de sobreposição das fotos */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    overflow: hidden;
+}
+
+.mais-membros {
+    background-color: #b2bec3;
+    color: #2d3436;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
