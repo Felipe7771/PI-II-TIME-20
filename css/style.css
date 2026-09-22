@@ -12,17 +12,18 @@ body {
     padding: 0;
     margin: 0;
     font-family: "League Spartan", sans-serif;
+    overflow-x: hidden;
 }
 
 
 .cabecalho {
     display: flex;
-    margin: 20px;
+    margin: 20px auto 20px 140px;
     padding: 15px 30px;
     background-color: white;
     box-shadow: 0 4px 10px rgba(0.0, 0.0, 0.0, 0.15);
     color: white;
-    width: 65%;
+    width: 60%;
     height: 90px;
 }
 
@@ -181,3 +182,69 @@ textarea {
     font-size: 1.2rem;
 }
 
+.erro-borda {
+    border: 2px solid #e7191f !important;
+}
+
+.erro-mensagem {
+    color: #e7191f;
+    font-size: 0.85rem;
+    margin-top: 5px;
+    display: block;
+    font-weight: 600;
+}
+
+.popup-oculto {
+    display: none !important;
+}
+
+.popup-ativo {
+    display: flex;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000; /* Garante que fica por cima de tudo */
+}
+
+.popup-conteudo {
+    background-color: white;
+    padding: 40px;
+    border-radius: 8px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.popup-conteudo h2 {
+    color: #e7191f;
+    margin-top: 0;
+    font-family: "League Spartan", sans-serif;
+    font-size: 2.5rem;
+}
+
+.popup-conteudo p {
+    font-size: 1.2rem;
+    color: #333;
+    margin-bottom: 25px;
+    font-family: "League Spartan", sans-serif;
+}
+
+#btn-prosseguir {
+    background-color: #e7191f;
+    color: white;
+    border: none;
+    padding: 12px 35px;
+    font-size: 1.2rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: "League Spartan", sans-serif;
+    font-weight: 700;
+}
+
+#btn-prosseguir:hover {
+    background-color: #cc151a;
+}
