@@ -107,9 +107,10 @@
                 <div class="campo-grupo">
                     <label>Status: <span class="obrigatorio">*</span></label>
                         <select class="opcao3">
-                            <option value="" disabled selected>Aberta</option>
-                            <option value="manutencao">Em Desenvolvimento</option>
-                            <option value="duvida">Encerrado</option>
+                            <option value="" disabled selected>Status...</option>
+                            <option value="aberto">Aberto</option>
+                            <option value="desenvolvimento">Em Desenvolvimento</option>
+                            <option value="Encerrado">Encerrado</option>
                         </select>
                 </div>
                 <div class="campo-grupo">
@@ -130,11 +131,21 @@
 
             <div class="campo-descrição">
                 <label class="demanda">Descrição da Demanda</label>
-                <textarea id="demanda">Aprofundamento do conteúdo da demanda...</textarea>
+                <textarea id="demanda" placeholder="Aprofundamento do conteúdo da demanda..."></textarea>
             </div>
 
             <button type="submit" id="botao">Criar Demanda</button>
         </form>
     </div>
+
+    <div id="popup-sucesso" class="popup-oculto">
+        <div class="popup-conteudo">
+            <h2>Sucesso!</h2>
+            <p>A demanda foi cadastrada com sucesso.</p>
+            <button id="btn-prosseguir">Prosseguir</button>
+        </div>
+    </div>
+
+    <script src="js/create-demand.js"></script>
 </body>
 </html>
