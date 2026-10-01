@@ -94,11 +94,16 @@ header {
     a {
         cursor: pointer;
         font-family: var(--font-default-text);
+        color: var(--text1);
         font-optical-sizing: auto;
         font-weight: 750;
         font-style: normal;
         font-size: 1rem;
         text-decoration: underline;
+    }
+
+    a:visited {
+        color: var(--text1);
     }
 
     h1 {
@@ -231,6 +236,8 @@ section {
     display: flex;
     flex-direction: column;
     justify-content: center;
+
+    gap: 5px;
 
     margin-top: auto;
     /* Empurra o elemento para o meio do espaço restante */
