@@ -1,0 +1,245 @@
+/* AUTOR DO ARQUIVO: @Felipe7771 */
+/* ============================= */
+
+/* Cores basicas para o sistema */
+:root {
+    --title1: #ff2222;
+    --text1: #ffffff;
+    --text2: #000000;
+
+    --critica: #ff2222;
+    --alta: #ff6200;
+    --media: #ffae00;
+    --baixa: #ffffff;
+
+    --null-background: #e1e1e1b5;
+    --null-text: #5f5f5f;
+
+    --font-title: "League Spartan", sans-serif;
+    --font-default-text: "Geist", sans-serif;
+
+    --card: #ffffff;
+    --card-shadow: 0 0 10px #00000071;
+
+    --border: 2px solid #e1e1e1;
+
+    --font-optical-sizing: auto;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body,
+html {
+    margin: 0;
+    letter-spacing: 1px;
+
+    overflow-x: hidden;
+}
+
+body {
+    background-image: url('../img/sys404_background1.jpg');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+
+}
+
+/* SideBar + Dashboard = ocupação do body inteiro */
+.content {
+    /* width: 100%; */
+    /* height: 100vh; */
+    padding: 16px;
+
+    display: flex;
+    gap: 50px;
+    overflow: hidden;
+}
+
+.dashboard {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+header {
+    background-color: var(--critica);
+    height: 15vh;
+    max-width: 100%;
+    padding: 15px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+
+    box-shadow: var(--card-shadow);
+
+    color: var(--text1);
+
+    .group-left {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    a {
+        cursor: pointer;
+        font-family: var(--font-default-text);
+        color: var(--text1);
+        font-optical-sizing: auto;
+        font-weight: 750;
+        font-style: normal;
+        font-size: 1rem;
+        text-decoration: underline;
+    }
+
+    a:visited {
+        color: var(--text1);
+    }
+
+    h1 {
+        font-family: var(--font-title);
+        font-optical-sizing: auto;
+        font-weight: 750;
+        font-style: normal;
+        font-size: 2.4rem;
+    }
+
+    h3 {
+        opacity: 0.8;
+        font-family: var(--font-title);
+        font-optical-sizing: auto;
+        font-weight: 600;
+        font-style: normal;
+        font-size: 1.5rem;
+    }
+
+}
+
+section {
+    --bs-gutter-x: 0;
+    padding: 10px;
+    max-width: 100%;
+    min-width: 100%;
+    
+}
+
+.row {
+    --bs-gutter-x: 0;
+}
+
+.cards.null {
+    width: 100%;
+    height: 100%;
+}
+
+.cards {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 10px 50px;
+
+    gap: 20px;
+}
+
+.card {
+    padding: 20px;
+    height: 100%;
+    box-shadow: var(--card-shadow);
+    border-radius: 5px;
+    border: 0px solid;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+}
+
+.card.null {
+    padding: 100px;
+    height: 100%;
+    box-shadow: var(--card-shadow);
+    border-radius: 5px;
+    border: 0px solid;
+    display: flex;
+    justify-content: center;
+
+    background-color: var(--null-background);
+}
+
+.card.null h2 {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 2.2rem;
+    text-align: center;
+    
+    color: var(--null-text)
+}
+
+.card h2 {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 2rem;
+    text-align: center;
+
+    color: var(--alta);
+}
+
+.card h1 {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: -0.2em;
+
+    color: var(--title1);
+}
+.card h3 {
+    font-family: var(--font-title);
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    font-size: 1rem;
+    text-align: center;
+    margin-bottom: -0.2em;
+
+    color: var(--alta);
+}
+
+.card span {
+    font-family: var(--font-default-text);
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-size: 1rem;
+    margin-bottom: -0.2em;
+}
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 5px;
+
+    margin-top: auto;
+    /* Empurra o elemento para o meio do espaço restante */
+    margin-bottom: auto;
+}
