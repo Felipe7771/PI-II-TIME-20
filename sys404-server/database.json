@@ -1,6 +1,6 @@
 --Desenvolvido por Gabriel Gambaroni
 {
-  "database": "gestao_projetos",
+  "database": "sys404",
   "tables": [
     {
       "name": "projeto",
