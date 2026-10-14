@@ -1,0 +1,72 @@
+--Desenvolvido por Gabriel Gambaroni
+{
+  "database": "gestao_projetos",
+  "tables": [
+    {
+      "name": "projeto",
+      "columns": [
+        { "name": "id_projeto", "type": "INT", "constraint": "PRIMARY KEY" },
+        { "name": "titulo_pro", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
+        { "name": "descricao_pro", "type": "VARCHAR(255)", "constraint": null },
+        { "name": "criado_em", "type": "DATE", "constraint": "NOT NULL" }
+      ]
+    },
+    {
+      "name": "utilizador",
+      "columns": [
+        { "name": "id_utilizador", "type": "INT", "constraint": "PRIMARY KEY" },
+        { "name": "nome_uti", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
+        { "name": "email", "type": "VARCHAR(100)", "constraint": "UNIQUE NOT NULL" },
+        { "name": "senha_uti", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
+        { "name": "cargo", "type": "VARCHAR(100)", "constraint": null },
+        { "name": "ativo", "type": "BOOLEAN", "constraint": "DEFAULT TRUE" }
+      ]
+    },
+    {
+      "name": "desenvolve",
+      "columns": [
+        { "name": "id_projeto", "type": "INT", "constraint": "FOREIGN KEY" },
+        { "name": "id_utilizador", "type": "INT", "constraint": "FOREIGN KEY" }
+      ],
+      "primary_key": ["id_projeto", "id_utilizador"],
+      "foreign_keys": [
+        { "column": "id_projeto", "references": "projeto(id_projeto)", "on_delete": "CASCADE" },
+        { "column": "id_utilizador", "references": "utilizador(id_utilizador)", "on_delete": "CASCADE" }
+      ]
+    },
+    {
+      "name": "demanda",
+      "columns": [
+        { "name": "id_demanda", "type": "INT", "constraint": "PRIMARY KEY" },
+        { "name": "titulo", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
+        { "name": "descricao_dem", "type": "VARCHAR(255)", "constraint": null },
+        { "name": "tipo", "type": "VARCHAR(50)", "constraint": null },
+        { "name": "prioridade", "type": "VARCHAR(50)", "constraint": null },
+        { "name": "status1", "type": "VARCHAR(50)", "constraint": null },
+        { "name": "prazo_finalizacao", "type": "DATETIME", "constraint": null },
+        { "name": "criado_em", "type": "DATE", "constraint": "NOT NULL" },
+        { "name": "atualizado_em", "type": "DATE", "constraint": null },
+        { "name": "id_projeto", "type": "INT", "constraint": "FOREIGN KEY" },
+        { "name": "id_utilizador", "type": "INT", "constraint": "FOREIGN KEY" }
+      ],
+      "foreign_keys": [
+        { "column": "id_projeto", "references": "projeto(id_projeto)", "on_delete": "CASCADE" },
+        { "column": "id_utilizador", "references": "utilizador(id_utilizador)", "on_delete": "SET NULL" }
+      ]
+    },
+    {
+      "name": "historico",
+      "columns": [
+        { "name": "id_historico", "type": "INT", "constraint": "PRIMARY KEY" },
+        { "name": "id_demanda", "type": "INT", "constraint": "FOREIGN KEY" },
+        { "name": "id_utilizador", "type": "INT", "constraint": "FOREIGN KEY" },
+        { "name": "data_historico", "type": "DATETIME", "constraint": "NOT NULL" },
+        { "name": "descricao_historico", "type": "VARCHAR(255)", "constraint": null }
+      ],
+      "foreign_keys": [
+        { "column": "id_demanda", "references": "demanda(id_demanda)", "on_delete": "CASCADE" },
+        { "column": "id_utilizador", "references": "utilizador(id_utilizador)", "on_delete": "SET NULL" }
+      ]
+    }
+  ]
+}
