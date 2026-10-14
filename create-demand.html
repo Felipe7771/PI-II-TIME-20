@@ -78,7 +78,7 @@
                 <div class="grupo-prazo largura-maior">
                 <label id="projeto">Projeto vinculado: <span class="obrigatorio">*</span></label>
                         <select class="opcao">
-                            <option value="" disabled selected>Pojetos...</option>
+                            <option value="" disabled selected>Projetos...</option>
                             <option value="suporte">Suporte Técnico</option>
                             <option value="manutencao">Manutenção</option>
                             <option value="duvida">Dúvida</option>
@@ -107,8 +107,7 @@
                 <div class="campo-grupo">
                     <label>Status: <span class="obrigatorio">*</span></label>
                         <select class="opcao3">
-                            <option value="" disabled selected>Status...</option>
-                            <option value="aberto">Aberto</option>
+                            <option value="" disabled selected>Aberto</option>
                             <option value="desenvolvimento">Em Desenvolvimento</option>
                             <option value="Encerrado">Encerrado</option>
                         </select>
@@ -116,7 +115,7 @@
                 <div class="campo-grupo">
                     <label>Prioridades: <span class="obrigatorio">*</span></label>
                         <select class="opcao4">
-                            <option value="" disabled selected>Prioridades...</option>
+                            <option value="" disabled selected hidden>Prioridades...</option>
                             <option value="baixa">Baixa</option>
                             <option value="media">Média</option>
                             <option value="alta">Alta</option>
@@ -133,6 +132,23 @@
                 <label class="demanda">Descrição da Demanda</label>
                 <textarea id="demanda" placeholder="Aprofundamento do conteúdo da demanda..."></textarea>
             </div>
+
+
+
+            <div id="membros-container">
+                <label>Atribuir Membros a esta demanda:</label>
+                
+                <!-- A div pai precisa de relative para o balão de sugestão flutuar corretamente -->
+                <div class="membros-input-grupo" style="position: relative;">
+                    <input type="text" id="input-busca-membro" placeholder="Adicionar membro..." autocomplete="off">
+                    
+                    <div id="sugestoes-membros" class="sugestoes-ocultas"></div>
+                </div>
+                
+                <div id="lista-membros"></div>
+            </div>
+
+
 
             <button type="submit" id="botao">Criar Demanda</button>
         </form>
