@@ -1,72 +1,135 @@
---Desenvolvido por Gabriel Gambaroni
 {
   "database": "sys404",
-  "tables": [
-    {
-      "name": "projeto",
-      "columns": [
-        { "name": "id_projeto", "type": "INT", "constraint": "PRIMARY KEY" },
-        { "name": "titulo_pro", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
-        { "name": "descricao_pro", "type": "VARCHAR(255)", "constraint": null },
-        { "name": "criado_em", "type": "DATE", "constraint": "NOT NULL" }
-      ]
-    },
-    {
-      "name": "utilizador",
-      "columns": [
-        { "name": "id_utilizador", "type": "INT", "constraint": "PRIMARY KEY" },
-        { "name": "nome_uti", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
-        { "name": "email", "type": "VARCHAR(100)", "constraint": "UNIQUE NOT NULL" },
-        { "name": "senha_uti", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
-        { "name": "cargo", "type": "VARCHAR(100)", "constraint": null },
-        { "name": "ativo", "type": "BOOLEAN", "constraint": "DEFAULT TRUE" }
-      ]
-    },
-    {
-      "name": "desenvolve",
-      "columns": [
-        { "name": "id_projeto", "type": "INT", "constraint": "FOREIGN KEY" },
-        { "name": "id_utilizador", "type": "INT", "constraint": "FOREIGN KEY" }
-      ],
-      "primary_key": ["id_projeto", "id_utilizador"],
-      "foreign_keys": [
-        { "column": "id_projeto", "references": "projeto(id_projeto)", "on_delete": "CASCADE" },
-        { "column": "id_utilizador", "references": "utilizador(id_utilizador)", "on_delete": "CASCADE" }
-      ]
-    },
-    {
-      "name": "demanda",
-      "columns": [
-        { "name": "id_demanda", "type": "INT", "constraint": "PRIMARY KEY" },
-        { "name": "titulo", "type": "VARCHAR(100)", "constraint": "NOT NULL" },
-        { "name": "descricao_dem", "type": "VARCHAR(255)", "constraint": null },
-        { "name": "tipo", "type": "VARCHAR(50)", "constraint": null },
-        { "name": "prioridade", "type": "VARCHAR(50)", "constraint": null },
-        { "name": "status1", "type": "VARCHAR(50)", "constraint": null },
-        { "name": "prazo_finalizacao", "type": "DATETIME", "constraint": null },
-        { "name": "criado_em", "type": "DATE", "constraint": "NOT NULL" },
-        { "name": "atualizado_em", "type": "DATE", "constraint": null },
-        { "name": "id_projeto", "type": "INT", "constraint": "FOREIGN KEY" },
-        { "name": "id_utilizador", "type": "INT", "constraint": "FOREIGN KEY" }
-      ],
-      "foreign_keys": [
-        { "column": "id_projeto", "references": "projeto(id_projeto)", "on_delete": "CASCADE" },
-        { "column": "id_utilizador", "references": "utilizador(id_utilizador)", "on_delete": "SET NULL" }
-      ]
-    },
-    {
-      "name": "historico",
-      "columns": [
-        { "name": "id_historico", "type": "INT", "constraint": "PRIMARY KEY" },
-        { "name": "id_demanda", "type": "INT", "constraint": "FOREIGN KEY" },
-        { "name": "id_utilizador", "type": "INT", "constraint": "FOREIGN KEY" },
-        { "name": "data_historico", "type": "DATETIME", "constraint": "NOT NULL" },
-        { "name": "descricao_historico", "type": "VARCHAR(255)", "constraint": null }
-      ],
-      "foreign_keys": [
-        { "column": "id_demanda", "references": "demanda(id_demanda)", "on_delete": "CASCADE" },
-        { "column": "id_utilizador", "references": "utilizador(id_utilizador)", "on_delete": "SET NULL" }
-      ]
-    }
-  ]
+  "tables": {
+    "Projeto": [
+      {
+        "id_projeto": 1,
+        "titulo_pro": "ProjetoPI1",
+        "descricao_pro": "Descrição generica",
+        "criado_em": "2026-02-01"
+      },
+      {
+        "id_projeto": 2,
+        "titulo_pro": "ProjetoPI2",
+        "descricao_pro": "Descrição generica",
+        "criado_em": "2019-05-03"
+      },
+      {
+        "id_projeto": 3,
+        "titulo_pro": "ProjetoPI3",
+        "descricao_pro": "Descrição generica",
+        "criado_em": "2020-06-04"
+      }
+    ],
+    "Utilizador": [
+      {
+        "id_utilizador": 1,
+        "nome_uti": "Pessoa1",
+        "email": "pessoa1@email.com",
+        "senha_uti": "12345678",
+        "cargo": "cargo1",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 2,
+        "nome_uti": "Pessoa2",
+        "email": "pessoa2@email.com",
+        "senha_uti": "12345679",
+        "cargo": "cargo2",
+        "ativo": false
+      },
+      {
+        "id_utilizador": 3,
+        "nome_uti": "Pessoa3",
+        "email": "pessoa3@email.com",
+        "senha_uti": "12345620",
+        "cargo": "cargo3",
+        "ativo": true
+      }
+    ],
+    "Demanda": [
+      {
+        "id_demanda": 1,
+        "titulo": "Demanda1",
+        "descricao_dem": "Descricão generica",
+        "tipo": "tipo1",
+        "prioridade": "alta",
+        "status1": "ativa",
+        "prazo_finalizacao": "2021-03-02",
+        "criado_em": "2021-02-01",
+        "atualizado_em": "2021-02-03",
+        "id_projeto": 1,
+        "id_utilizador": 1
+      },
+      {
+        "id_demanda": 2,
+        "titulo": "Demanda2",
+        "descricao_dem": "Descricão generica",
+        "tipo": "tipo2",
+        "prioridade": "baixa",
+        "status1": "concluida",
+        "prazo_finalizacao": "2022-03-02",
+        "criado_em": "2022-02-01",
+        "atualizado_em": "2022-02-03",
+        "id_projeto": 2,
+        "id_utilizador": 2
+      },
+      {
+        "id_demanda": 3,
+        "titulo": "Demanda3",
+        "descricao_dem": "Descricão generica",
+        "tipo": "tipo3",
+        "prioridade": "alta",
+        "status1": "abandonada",
+        "prazo_finalizacao": "2020-03-02",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 3,
+        "id_utilizador": 3
+      }
+    ],
+    "Historico": [
+      {
+        "id_projeto": 1,
+        "id_demanda": 1,
+        "id_utilizador": 1,
+        "data_historico": "2026-02-01",
+        "descricao_historico": "descricao generica"
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 2,
+        "id_utilizador": 2,
+        "data_historico": "2023-05-03",
+        "descricao_historico": "descricao generica"
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 3,
+        "id_utilizador": 3,
+        "data_historico": "2022-07-04",
+        "descricao_historico": "descricao generica"
+      }
+    ],
+    "Comentario": [
+      {
+        "id_comentario": 1,
+        "id_utilizador": 1,
+        "data_comentario": "2024-03-02",
+        "texto": "texto genérico"
+      },
+      {
+        "id_comentario": 2,
+        "id_utilizador": 2,
+        "data_comentario": "2025-06-03",
+        "texto": "texto genérico"
+      },
+      {
+        "id_comentario": 3,
+        "id_utilizador": 3,
+        "data_comentario": "2026-03-02",
+        "texto": "texto genérico"
+      }
+    ]
+  }
 }
