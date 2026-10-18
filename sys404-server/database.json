@@ -21,13 +21,31 @@
         "criado_em": "2020-06-04"
       }
     ],
+    "Pertencimento": [
+      {
+        "id_projeto": 1,
+        "id_utilizador":1
+      },
+      {
+        "id_projeto": 2,
+        "id_utilizador":2
+      },
+      {
+        "id_projeto": 1,
+        "id_utilizador":2
+      },
+      {
+        "id_projeto": 3,
+        "id_utilizador":3
+      }
+    ],
     "Utilizador": [
       {
         "id_utilizador": 1,
         "nome_uti": "Pessoa1",
         "email": "pessoa1@email.com",
         "senha_uti": "12345678",
-        "cargo": "cargo1",
+        "cargo": "membro",
         "ativo": true
       },
       {
@@ -35,7 +53,7 @@
         "nome_uti": "Pessoa2",
         "email": "pessoa2@email.com",
         "senha_uti": "12345679",
-        "cargo": "cargo2",
+        "cargo": "lider",
         "ativo": false
       },
       {
@@ -43,7 +61,15 @@
         "nome_uti": "Pessoa3",
         "email": "pessoa3@email.com",
         "senha_uti": "12345620",
-        "cargo": "cargo3",
+        "cargo": "administrador",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 4,
+        "nome_uti": "Pessoa4",
+        "email": "pessoa4@email.com",
+        "senha_uti": "12345620",
+        "cargo": "lider",
         "ativo": true
       }
     ],
@@ -52,12 +78,12 @@
         "id_demanda": 1,
         "titulo": "Demanda1",
         "descricao_dem": "Descricão generica",
-        "tipo": "tipo1",
+        "tipo": "documentacao",
         "prioridade": "alta",
-        "status1": "ativa",
-        "prazo_finalizacao": "2021-03-02",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-10-18",
         "criado_em": "2021-02-01",
-        "atualizado_em": "2021-02-03",
+        "atualizado_em": "2022-02-03",
         "id_projeto": 1,
         "id_utilizador": 1
       },
@@ -65,23 +91,153 @@
         "id_demanda": 2,
         "titulo": "Demanda2",
         "descricao_dem": "Descricão generica",
-        "tipo": "tipo2",
+        "tipo": "defeito",
         "prioridade": "baixa",
-        "status1": "concluida",
-        "prazo_finalizacao": "2022-03-02",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-10-19",
         "criado_em": "2022-02-01",
         "atualizado_em": "2022-02-03",
-        "id_projeto": 2,
+        "id_projeto": 1,
         "id_utilizador": 2
       },
       {
         "id_demanda": 3,
         "titulo": "Demanda3",
         "descricao_dem": "Descricão generica",
-        "tipo": "tipo3",
+        "tipo": "melhoria",
+        "prioridade": "critica",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-20",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 1,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 4,
+        "titulo": "Demanda4",
+        "descricao_dem": "Descricão generica",
+        "tipo": "tarefa",
+        "prioridade": "critica",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-17",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 1,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 5,
+        "titulo": "Demanda5",
+        "descricao_dem": "Descricão generica",
+        "tipo": "tarefa",
+        "prioridade": "critica",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-27",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 1,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 6,
+        "titulo": "Demanda6",
+        "descricao_dem": "Descricão generica",
+        "tipo": "tarefa",
+        "prioridade": "critica",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-21",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 1,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 7,
+        "titulo": "Demanda7",
+        "descricao_dem": "Descricão generica",
+        "tipo": "documentacao",
+        "prioridade": "critica",
+        "status": "cancelado",
+        "prazo_finalizacao": "2026-10-17",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 1,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 8,
+        "titulo": "Demanda8",
+        "descricao_dem": "Descricão generica",
+        "tipo": "melhoria",
+        "prioridade": "baixa",
+        "status": "cancelado",
+        "prazo_finalizacao": "2026-10-17",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2026-10-16",
+        "id_projeto": 1,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 9,
+        "titulo": "Demanda9",
+        "descricao_dem": "Descricão generica",
+        "tipo": "documentacao",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-17",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 1,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 10,
+        "titulo": "Demanda10",
+        "descricao_dem": "Descricão generica",
+        "tipo": "tarefa",
+        "prioridade": "critica",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-17",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 2,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 11,
+        "titulo": "Demanda11",
+        "descricao_dem": "Descricão generica",
+        "tipo": "defeito",
+        "prioridade": "critica",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-17",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 2,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 12,
+        "titulo": "Demanda12",
+        "descricao_dem": "Descricão generica",
+        "tipo": "melhoria",
+        "prioridade": "critica",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-16",
+        "criado_em": "2020-02-01",
+        "atualizado_em": "2020-02-03",
+        "id_projeto": 3,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 13,
+        "titulo": "Demanda13",
+        "descricao_dem": "Descricão generica",
+        "tipo": "defeito",
         "prioridade": "alta",
-        "status1": "abandonada",
-        "prazo_finalizacao": "2020-03-02",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-16",
         "criado_em": "2020-02-01",
         "atualizado_em": "2020-02-03",
         "id_projeto": 3,
@@ -97,8 +253,8 @@
         "descricao_historico": "descricao generica"
       },
       {
-        "id_projeto": 2,
-        "id_demanda": 2,
+        "id_projeto": 1,
+        "id_demanda": 1,
         "id_utilizador": 2,
         "data_historico": "2023-05-03",
         "descricao_historico": "descricao generica"
@@ -115,18 +271,21 @@
       {
         "id_comentario": 1,
         "id_utilizador": 1,
+        "id_demanda": 1,
         "data_comentario": "2024-03-02",
         "texto": "texto genérico"
       },
       {
         "id_comentario": 2,
         "id_utilizador": 2,
+        "id_demanda": 2,
         "data_comentario": "2025-06-03",
         "texto": "texto genérico"
       },
       {
         "id_comentario": 3,
         "id_utilizador": 3,
+        "id_demanda": 3,
         "data_comentario": "2026-03-02",
         "texto": "texto genérico"
       }
