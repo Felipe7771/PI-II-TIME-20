@@ -26,7 +26,7 @@ app.get("/historical/:id_demanda", (req, res) => {
     }
     const demanda = database_json_1.default.tables.Demanda.find(registro => registro.id_demanda === id_demanda);
     if (!demanda) {
-        return res.status(404).json({ mensagem: "Demanda inexistente" });
+        return res.status(401).json({ mensagem: "Demanda inexistente" });
     }
     const nome_demanda = demanda.titulo;
     const data_historico = database_json_1.default.tables.Historico.filter(registro => registro.id_demanda === id_demanda);
