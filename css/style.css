@@ -180,6 +180,19 @@ textarea {
     font-family: "League Spartan", sans-serif;
     font-weight: 800;
     font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#botao:hover {
+    background-color: #cc151a;
+    transform: scale(1.02); 
+}
+
+/* Efeito de "foco" quando o usuário clica em um campo para preencher */
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #ff2222; /* Cria uma borda vermelha externa */
+    outline-offset: 2px; /* Dá um respiro entre o campo e a borda */
 }
 
 .erro-borda {
@@ -247,4 +260,87 @@ textarea {
 
 #btn-prosseguir:hover {
     background-color: #cc151a;
+}
+
+.opcao4 option[value="baixa"] { background-color: #ffffff; color: #000000; }
+.opcao4 option[value="media"] { background-color: #ffae00; color: #ffffff; }
+.opcao4 option[value="alta"] { background-color: #ff6200; color: #ffffff; }
+.opcao4 option[value="critica"] { background-color: #ff2222; color: #ffffff; }
+.opcao4 option[value=""] { background-color: #e7191f; color: #ffffff; } /* Cor padrão */
+
+/* O JS vai aplicar essas classes no select principal quando o usuário clicar */
+.bg-baixa { 
+    background-color: #ffffff !important; 
+    color: #000000 !important; 
+    border: 1px solid #ccc !important; /* Adiciona uma bordinha cinza para não sumir no fundo branco */
+}
+.bg-media { 
+    background-color: #ffae00 !important; 
+    color: #ffffff !important; 
+}
+.bg-alta { 
+    background-color: #ff6200 !important; 
+    color: #ffffff !important; 
+}
+.bg-critica { 
+    background-color: #ff2222 !important; 
+    color: #ffffff !important; 
+}
+
+#input-busca-membro {
+    width: 40%;
+    background-color: transparent; 
+    border: 2px solid #ccc;
+    color: #333; /* Cor do texto quando a pessoa digitar */
+    transition: all 0.3s ease;
+}
+
+#input-busca-membro::placeholder {
+    color: #666; 
+    opacity: 1;
+}
+
+/* O QUE ACONTECE QUANDO O USUÁRIO CLICA PARA DIGITAR (FOCUS) */
+#input-busca-membro:focus {
+    background-color: #ffffff; /* Fica branco para destacar a digitação */
+    color: #000000; /* O texto digitado fica preto e bem visível */
+    outline: 2px solid #ff2222; /* Borda vermelha de destaque */
+    border-color: transparent;
+}
+
+#sugestoes-membros {
+    position: absolute;
+    top: 100%; /* Gruda logo abaixo do input */
+    left: 0;
+    width: 100%;
+    background-color: white;
+    border: 1px solid #000000;
+    border-radius: 4px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    max-height: 150px;
+    overflow-y: auto; /* Adiciona barra de rolagem se tiver muitos membros */
+    z-index: 10;
+}
+
+.sugestoes-ocultas {
+    display: none;
+}
+
+.sugestao-item {
+    padding: 12px 20px;
+    color: #333;
+    cursor: pointer;
+    font-weight: 600;
+    font-family: "League Spartan", sans-serif;
+    border-bottom: 1px solid #eee;
+    transition: background-color 0.2s;
+}
+
+.sugestao-item:last-child {
+    border-bottom: none;
+}
+
+.sugestao-item:hover {
+    background-color: #ff914d;
+    color: white;
 }

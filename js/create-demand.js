@@ -1,3 +1,13 @@
+window.addEventListener('DOMContentLoaded', () => {
+    const campoData = document.querySelector('.data-demanda');
+    const dataAtual = new Date();
+    // Ajusta o fuso horário para não dar problema de dia anterior
+    dataAtual.setMinutes(dataAtual.getMinutes() - dataAtual.getTimezoneOffset());
+    const hojeFormatado = dataAtual.toISOString().split('T')[0];
+    
+    campoData.setAttribute('min', hojeFormatado);
+});
+
 document.querySelector('form').addEventListener('submit', function(event) {
     event.preventDefault();
 
@@ -73,8 +83,7 @@ document.querySelector('form').addEventListener('submit', function(event) {
     popup.classList.add('popup-ativo');
 }); // Fim do evento de submit do formulário
 
-// Evento para o botão "Prosseguir" do Popup
-    document.getElementById('btn-prosseguir').addEventListener('click', function() {
+document.getElementById('btn-prosseguir').addEventListener('click', function() {
     const popup = document.getElementById('popup-sucesso');
     
     // Esconde o popup
@@ -83,4 +92,154 @@ document.querySelector('form').addEventListener('submit', function(event) {
     
     // Limpa todos os campos do formulário para a tela voltar zerada
     document.querySelector('form').reset();
+
+    // REMOVE A COR DO CAMPO DE PRIORIDADE VOLTANDO AO PADRÃO
+    document.querySelector('.opcao4').classList.remove('bg-baixa', 'bg-media', 'bg-alta', 'bg-critica');
+});
+
+const selectPrioridade = document.querySelector('.opcao4');
+
+selectPrioridade.addEventListener('change', function() {
+    // 1. Remove qualquer classe de cor antiga que tenha sido aplicada antes
+    this.classList.remove('bg-baixa', 'bg-media', 'bg-alta', 'bg-critica');
+    
+    // 2. Verifica qual valor foi selecionado e adiciona a classe correspondente
+    const valorEscolhido = this.value;
+    
+    if (valorEscolhido === 'baixa') {
+        this.classList.add('bg-baixa');
+    } else if (valorEscolhido === 'media') {
+        this.classList.add('bg-media');
+    } else if (valorEscolhido === 'alta') {
+        this.classList.add('bg-alta');
+    } else if (valorEscolhido === 'critica') {
+        this.classList.add('bg-critica');
+    }
+});
+
+document.querySelectorAll('input, select, textarea').forEach(campo => {
+    campo.addEventListener('input', function() {
+        // Remove a borda vermelha de erro do próprio campo
+        this.classList.remove('erro-borda');
+        
+        // Verifica se o elemento logo abaixo é a mensagem de erro e a remove
+        const mensagemErro = this.nextElementSibling;
+        if (mensagemErro && mensagemErro.classList.contains('erro-mensagem')) {
+            mensagemErro.remove();
+        }
+    });
+});
+
+document.getElementById('btn-prosseguir').addEventListener('click', function() {
+    const popup = document.getElementById('popup-sucesso');
+    
+    // Esconde o popup
+    popup.classList.remove('popup-ativo');
+    popup.classList.add('popup-oculto');
+    
+    // Limpa todos os campos do formulário para a tela voltar zerada
+    document.querySelector('form').reset();
+
+    // ADICIONE ESTAS DUAS LINHAS AQUI PARA LIMPAR OS MEMBROS TAMBÉM:
+    membrosSelecionados = [];
+    document.getElementById('lista-membros').innerHTML = '';
+});
+
+// =========================================================================
+// COLE O NOVO CÓDIGO DE ATRIBUIÇÃO A PARTIR DAQUI (BEM NO FINAL DO ARQUIVO)
+// =========================================================================
+
+const inputBuscaMembro = document.getElementById('input-busca-membro');
+const caixaSugestoes = document.getElementById('sugestoes-membros');
+const listaMembros = document.getElementById('lista-membros');
+
+// 1. Simulando o futuro Banco de Dados (API)
+const bancoDeDadosSimulado = [
+    { id: '1', nome: 'Vitor Leme' },
+    { id: '2', nome: 'Felipe' },
+    { id: '3', nome: 'Yago' },
+    { id: '4', nome: 'Maria Aparecida' },
+    { id: '5', nome: 'Maria Clara' },
+    { id: '6', nome: 'João Vitor' },
+    { id: '7', nome: 'Carlos Eduardo' }
+];
+
+let membrosSelecionados = [];
+
+// 2. Ouvinte que roda toda vez que o utilizador digita uma letra no input
+inputBuscaMembro.addEventListener('input', function() {
+    const termoBusca = this.value.toLowerCase().trim();
+    
+    if (termoBusca === '') {
+        caixaSugestoes.innerHTML = '';
+        caixaSugestoes.classList.add('sugestoes-ocultas');
+        return;
+    }
+
+    const resultadosEncontrados = bancoDeDadosSimulado.filter(membro => 
+        membro.nome.toLowerCase().includes(termoBusca)
+    );
+
+    renderizarSugestoes(resultadosEncontrados);
+});
+
+// 3. Função para desenhar as opções encontradas na tela
+function renderizarSugestoes(resultados) {
+    caixaSugestoes.innerHTML = ''; 
+
+    if (resultados.length === 0) {
+        caixaSugestoes.innerHTML = '<div class="sugestao-item" style="cursor: default;">Nenhum membro encontrado...</div>';
+        caixaSugestoes.classList.remove('sugestoes-ocultas');
+        return;
+    }
+
+    resultados.forEach(membro => {
+        const divOpcao = document.createElement('div');
+        divOpcao.classList.add('sugestao-item');
+        divOpcao.textContent = membro.nome;
+        
+        divOpcao.addEventListener('click', function() {
+            adicionarMembroNaTela(membro.id, membro.nome);
+        });
+
+        caixaSugestoes.appendChild(divOpcao);
+    });
+
+    caixaSugestoes.classList.remove('sugestoes-ocultas');
+}
+
+// 4. Função que cria a bolinha vermelha e salva o membro
+function adicionarMembroNaTela(idMembro, nomeMembro) {
+    if (membrosSelecionados.some(membro => membro.valor === idMembro)) {
+        alert('Este membro já foi adicionado à demanda!');
+        limparBusca();
+        return;
+    }
+
+    membrosSelecionados.push({ valor: idMembro, nome: nomeMembro });
+
+    const badge = document.createElement('div');
+    badge.classList.add('membro-badge');
+    badge.innerHTML = `${nomeMembro} <span data-valor="${idMembro}">✖</span>`;
+
+    listaMembros.appendChild(badge);
+    limparBusca();
+
+    badge.querySelector('span').addEventListener('click', function() {
+        const valorParaRemover = this.getAttribute('data-valor');
+        membrosSelecionados = membrosSelecionados.filter(m => m.valor !== valorParaRemover);
+        badge.remove();
+    });
+}
+
+function limparBusca() {
+    inputBuscaMembro.value = '';
+    caixaSugestoes.classList.add('sugestoes-ocultas');
+}
+
+// 5. UX: Fechar o balão de sugestões se o utilizador clicar fora dele
+document.addEventListener('click', function(event) {
+    if (!inputBuscaMembro.contains(event.target) && !caixaSugestoes.contains(event.target)) {
+        caixaSugestoes.classList.add('sugestoes-ocultas');
+    }
 });
