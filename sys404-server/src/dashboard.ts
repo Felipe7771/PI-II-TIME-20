@@ -93,13 +93,14 @@ app.get("/dashboard/:id", (req: Request, res: Response) => {
     // administrativo: analise quantidade de demandas, criticas e próximas de todos os projetos
 
     const id = Number(req.params.id);
-    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
+    if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
 
+    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
     if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
     const cargo = user.cargo;
 
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(404).json({mensagem: "Cargo inválido"});}
+    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
     let toJson = {}
 
@@ -132,16 +133,18 @@ app.get("/dashanalysis", (req: Request, res: Response) => {
     const {tipo, prioridade} = req.query;
     const id = Number(req.query.id);
 
+    if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
+
     const tipoFiltro        = typeof tipo === "string" && tipo !== "" ? tipo : undefined;
     const prioridadeFiltro  = typeof prioridade === "string" && prioridade !== "" ? prioridade : undefined;
 
-    if (!tipoFiltro && !prioridadeFiltro) { res.status(404).json({mensagem: "Filtros inválidos."}); }
+    if (!tipoFiltro && !prioridadeFiltro) { res.status(400).json({mensagem: "Filtros inválidos."}); }
 
     const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
     if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
     const cargo = user.cargo;
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(404).json({mensagem: "Cargo inválido"});}
+    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
     let demandas = data.tables.Demanda;
 

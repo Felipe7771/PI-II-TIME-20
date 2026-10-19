@@ -53,13 +53,16 @@ app.get("/dashboard/:id", (req, res) => {
     // lider: analise quantidade de demandas, criticas e próximas a partir dos projetos que está
     // administrativo: analise quantidade de demandas, criticas e próximas de todos os projetos
     const id = Number(req.params.id);
+    if (!id) {
+        return res.status(401).json({ mensagem: "Ausencia de ID" });
+    }
     const user = database_json_1.default.tables.Utilizador.find(registro => registro.id_utilizador === id);
     if (!user) {
         return res.status(404).json({ mensagem: "Utilizador inexistente" });
     }
     const cargo = user.cargo;
     if (!CargosValidos.includes(cargo)) {
-        return res.status(404).json({ mensagem: "Cargo inválido" });
+        return res.status(400).json({ mensagem: "Cargo inválido" });
     }
     let toJson = {};
     switch (cargo) {
@@ -84,10 +87,13 @@ app.get("/dashboard/:id", (req, res) => {
 app.get("/dashanalysis", (req, res) => {
     const { tipo, prioridade } = req.query;
     const id = Number(req.query.id);
+    if (!id) {
+        return res.status(401).json({ mensagem: "Ausencia de ID" });
+    }
     const tipoFiltro = typeof tipo === "string" && tipo !== "" ? tipo : undefined;
     const prioridadeFiltro = typeof prioridade === "string" && prioridade !== "" ? prioridade : undefined;
     if (!tipoFiltro && !prioridadeFiltro) {
-        res.status(404).json({ mensagem: "Filtros inválidos." });
+        res.status(400).json({ mensagem: "Filtros inválidos." });
     }
     const user = database_json_1.default.tables.Utilizador.find(registro => registro.id_utilizador === id);
     if (!user) {
@@ -95,7 +101,7 @@ app.get("/dashanalysis", (req, res) => {
     }
     const cargo = user.cargo;
     if (!CargosValidos.includes(cargo)) {
-        return res.status(404).json({ mensagem: "Cargo inválido" });
+        return res.status(400).json({ mensagem: "Cargo inválido" });
     }
     let demandas = database_json_1.default.tables.Demanda;
     // Administrador já inclui todos as Demandas, não eh necessário estar no switch para filtrar
