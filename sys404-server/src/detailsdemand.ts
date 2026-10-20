@@ -1,5 +1,6 @@
 //Gabriel Gambaroni
 import express from 'express';
+import data from '../database.json'.
 
 const app = express();
 const PORT = 3000;
