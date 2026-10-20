@@ -253,8 +253,8 @@
         "descricao_historico": "descricao generica"
       },
       {
-        "id_projeto": 2,
-        "id_demanda": 2,
+        "id_projeto": 1,
+        "id_demanda": 1,
         "id_utilizador": 2,
         "data_historico": "2023-05-03",
         "descricao_historico": "descricao generica"
