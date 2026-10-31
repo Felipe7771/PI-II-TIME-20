@@ -4,290 +4,2566 @@
     "Projeto": [
       {
         "id_projeto": 1,
-        "titulo_pro": "ProjetoPI1",
-        "descricao_pro": "Descrição generica",
-        "criado_em": "2026-02-01"
+        "titulo_pro": "Sistema de Gestão Acadêmica",
+        "descricao_pro": "Plataforma para matrícula, notas, frequência e emissão de documentos escolares.",
+        "criado_em": "2025-02-10"
       },
       {
         "id_projeto": 2,
-        "titulo_pro": "ProjetoPI2",
-        "descricao_pro": "Descrição generica",
-        "criado_em": "2019-05-03"
+        "titulo_pro": "App de Delivery Local",
+        "descricao_pro": "Aplicativo móvel para pedidos de restaurantes e comércios do bairro, com rastreio de entregas.",
+        "criado_em": "2025-05-05"
       },
       {
         "id_projeto": 3,
-        "titulo_pro": "ProjetoPI3",
-        "descricao_pro": "Descrição generica",
-        "criado_em": "2020-06-04"
+        "titulo_pro": "Portal de Transparência",
+        "descricao_pro": "Portal público com consulta a contratos, despesas e licitações municipais.",
+        "criado_em": "2025-08-18"
+      },
+      {
+        "id_projeto": 4,
+        "titulo_pro": "Plataforma EAD",
+        "descricao_pro": "Ambiente virtual de aprendizagem com videoaulas, fóruns e avaliações online.",
+        "criado_em": "2025-11-03"
+      },
+      {
+        "id_projeto": 5,
+        "titulo_pro": "ERP Financeiro",
+        "descricao_pro": "Módulos de contas a pagar, contas a receber, conciliação bancária e relatórios.",
+        "criado_em": "2026-01-12"
+      },
+      {
+        "id_projeto": 6,
+        "titulo_pro": "Chatbot de Atendimento",
+        "descricao_pro": "Assistente virtual para triagem e resposta automática de chamados de suporte.",
+        "criado_em": "2026-04-20"
       }
     ],
     "Pertencimento": [
       {
         "id_projeto": 1,
-        "id_utilizador":1
-      },
-      {
-        "id_projeto": 2,
-        "id_utilizador":2
+        "id_utilizador": 1
       },
       {
         "id_projeto": 1,
-        "id_utilizador":2
+        "id_utilizador": 2
+      },
+      {
+        "id_projeto": 1,
+        "id_utilizador": 10
+      },
+      {
+        "id_projeto": 1,
+        "id_utilizador": 11
+      },
+      {
+        "id_projeto": 1,
+        "id_utilizador": 12
+      },
+      {
+        "id_projeto": 1,
+        "id_utilizador": 14
+      },
+      {
+        "id_projeto": 2,
+        "id_utilizador": 2
+      },
+      {
+        "id_projeto": 2,
+        "id_utilizador": 8
+      },
+      {
+        "id_projeto": 2,
+        "id_utilizador": 12
+      },
+      {
+        "id_projeto": 2,
+        "id_utilizador": 15
       },
       {
         "id_projeto": 3,
-        "id_utilizador":3
+        "id_utilizador": 3
+      },
+      {
+        "id_projeto": 3,
+        "id_utilizador": 4
+      },
+      {
+        "id_projeto": 3,
+        "id_utilizador": 11
+      },
+      {
+        "id_projeto": 3,
+        "id_utilizador": 12
+      },
+      {
+        "id_projeto": 3,
+        "id_utilizador": 13
+      },
+      {
+        "id_projeto": 3,
+        "id_utilizador": 15
+      },
+      {
+        "id_projeto": 4,
+        "id_utilizador": 1
+      },
+      {
+        "id_projeto": 4,
+        "id_utilizador": 3
+      },
+      {
+        "id_projeto": 4,
+        "id_utilizador": 5
+      },
+      {
+        "id_projeto": 4,
+        "id_utilizador": 7
+      },
+      {
+        "id_projeto": 4,
+        "id_utilizador": 9
+      },
+      {
+        "id_projeto": 4,
+        "id_utilizador": 10
+      },
+      {
+        "id_projeto": 4,
+        "id_utilizador": 13
+      },
+      {
+        "id_projeto": 5,
+        "id_utilizador": 2
+      },
+      {
+        "id_projeto": 5,
+        "id_utilizador": 5
+      },
+      {
+        "id_projeto": 5,
+        "id_utilizador": 7
+      },
+      {
+        "id_projeto": 5,
+        "id_utilizador": 8
+      },
+      {
+        "id_projeto": 6,
+        "id_utilizador": 2
+      },
+      {
+        "id_projeto": 6,
+        "id_utilizador": 7
+      },
+      {
+        "id_projeto": 6,
+        "id_utilizador": 10
+      },
+      {
+        "id_projeto": 6,
+        "id_utilizador": 11
+      },
+      {
+        "id_projeto": 6,
+        "id_utilizador": 15
       }
     ],
     "Utilizador": [
       {
         "id_utilizador": 1,
-        "nome_uti": "Pessoa1",
-        "email": "pessoa1@email.com",
-        "senha_uti": "12345678",
+        "nome_uti": "Ana Beatriz Souza",
+        "email": "ana.souza@email.com",
+        "senha_uti": "Senha#2026",
         "cargo": "membro",
         "ativo": true
       },
       {
         "id_utilizador": 2,
-        "nome_uti": "Pessoa2",
-        "email": "pessoa2@email.com",
-        "senha_uti": "12345679",
+        "nome_uti": "Carlos Eduardo Lima",
+        "email": "carlos.lima@email.com",
+        "senha_uti": "Dev@Pass01",
         "cargo": "lider",
-        "ativo": false
+        "ativo": true
       },
       {
         "id_utilizador": 3,
-        "nome_uti": "Pessoa3",
-        "email": "pessoa3@email.com",
-        "senha_uti": "12345620",
+        "nome_uti": "Mariana Oliveira",
+        "email": "mariana.oliveira@email.com",
+        "senha_uti": "Qa#Teste99",
         "cargo": "administrador",
         "ativo": true
       },
       {
         "id_utilizador": 4,
-        "nome_uti": "Pessoa4",
-        "email": "pessoa4@email.com",
-        "senha_uti": "12345620",
+        "nome_uti": "Rafael Almeida",
+        "email": "rafael.almeida@email.com",
+        "senha_uti": "Admin@2026",
+        "cargo": "membro",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 5,
+        "nome_uti": "Juliana Ferreira",
+        "email": "juliana.ferreira@email.com",
+        "senha_uti": "Lider!4321",
         "cargo": "lider",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 6,
+        "nome_uti": "Lucas Pereira",
+        "email": "lucas.pereira@email.com",
+        "senha_uti": "Test@1234",
+        "cargo": "membro",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 7,
+        "nome_uti": "Fernanda Costa",
+        "email": "fernanda.costa@email.com",
+        "senha_uti": "Senha#2026",
+        "cargo": "membro",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 8,
+        "nome_uti": "Gabriel Santos",
+        "email": "gabriel.santos@email.com",
+        "senha_uti": "Dev@Pass01",
+        "cargo": "lider",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 9,
+        "nome_uti": "Patrícia Ribeiro",
+        "email": "patricia.ribeiro@email.com",
+        "senha_uti": "Qa#Teste99",
+        "cargo": "membro",
+        "ativo": false
+      },
+      {
+        "id_utilizador": 10,
+        "nome_uti": "Thiago Martins",
+        "email": "thiago.martins@email.com",
+        "senha_uti": "Admin@2026",
+        "cargo": "membro",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 11,
+        "nome_uti": "Camila Rocha",
+        "email": "camila.rocha@email.com",
+        "senha_uti": "Lider!4321",
+        "cargo": "administrador",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 12,
+        "nome_uti": "Diego Carvalho",
+        "email": "diego.carvalho@email.com",
+        "senha_uti": "Test@1234",
+        "cargo": "membro",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 13,
+        "nome_uti": "Larissa Araújo",
+        "email": "larissa.araujo@email.com",
+        "senha_uti": "Senha#2026",
+        "cargo": "membro",
+        "ativo": true
+      },
+      {
+        "id_utilizador": 14,
+        "nome_uti": "Bruno Gomes",
+        "email": "bruno.gomes@email.com",
+        "senha_uti": "Dev@Pass01",
+        "cargo": "lider",
+        "ativo": false
+      },
+      {
+        "id_utilizador": 15,
+        "nome_uti": "Isabela Nunes",
+        "email": "isabela.nunes@email.com",
+        "senha_uti": "Qa#Teste99",
+        "cargo": "membro",
         "ativo": true
       }
     ],
     "Demanda": [
       {
         "id_demanda": 1,
-        "titulo": "Demanda1",
-        "descricao_dem": "Descricão generica",
+        "titulo": "Escrever guia de instalação",
+        "descricao_dem": "Escrever guia de instalação. Demanda do projeto Sistema de Gestão Acadêmica com tipo documentacao e prioridade media.",
         "tipo": "documentacao",
-        "prioridade": "alta",
-        "status": "revisao",
-        "prazo_finalizacao": "2026-10-18",
-        "criado_em": "2021-02-01",
-        "atualizado_em": "2022-02-03",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-15",
+        "criado_em": "2025-09-04",
+        "atualizado_em": "2025-09-17",
+        "id_projeto": 1,
+        "id_utilizador": 11
+      },
+      {
+        "id_demanda": 2,
+        "titulo": "Documentar API de pagamentos",
+        "descricao_dem": "Documentar API de pagamentos. Demanda do projeto Sistema de Gestão Acadêmica com tipo documentacao e prioridade media.",
+        "tipo": "documentacao",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-08",
+        "criado_em": "2026-05-06",
+        "atualizado_em": "2026-05-08",
         "id_projeto": 1,
         "id_utilizador": 1
       },
       {
-        "id_demanda": 2,
-        "titulo": "Demanda2",
-        "descricao_dem": "Descricão generica",
-        "tipo": "defeito",
-        "prioridade": "baixa",
-        "status": "concluido",
-        "prazo_finalizacao": "2026-10-19",
-        "criado_em": "2022-02-01",
-        "atualizado_em": "2022-02-03",
+        "id_demanda": 3,
+        "titulo": "Notificações em tempo real",
+        "descricao_dem": "Notificações em tempo real. Demanda do projeto Sistema de Gestão Acadêmica com tipo melhoria e prioridade alta.",
+        "tipo": "melhoria",
+        "prioridade": "alta",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-11-29",
+        "criado_em": "2025-12-01",
+        "atualizado_em": "2025-12-10",
         "id_projeto": 1,
         "id_utilizador": 2
       },
       {
-        "id_demanda": 3,
-        "titulo": "Demanda3",
-        "descricao_dem": "Descricão generica",
-        "tipo": "melhoria",
-        "prioridade": "critica",
-        "status": "andamento",
-        "prazo_finalizacao": "2026-10-20",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
-        "id_projeto": 1,
-        "id_utilizador": 3
-      },
-      {
         "id_demanda": 4,
-        "titulo": "Demanda4",
-        "descricao_dem": "Descricão generica",
+        "titulo": "Configurar pipeline de CI/CD",
+        "descricao_dem": "Configurar pipeline de CI/CD. Demanda do projeto Sistema de Gestão Acadêmica com tipo tarefa e prioridade baixa.",
         "tipo": "tarefa",
-        "prioridade": "critica",
+        "prioridade": "baixa",
         "status": "andamento",
-        "prazo_finalizacao": "2026-10-17",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
+        "prazo_finalizacao": "2026-10-31",
+        "criado_em": "2025-06-18",
+        "atualizado_em": "2025-07-02",
         "id_projeto": 1,
-        "id_utilizador": 3
+        "id_utilizador": 11
       },
       {
         "id_demanda": 5,
-        "titulo": "Demanda5",
-        "descricao_dem": "Descricão generica",
-        "tipo": "tarefa",
-        "prioridade": "critica",
-        "status": "andamento",
-        "prazo_finalizacao": "2026-10-27",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
+        "titulo": "Adicionar exportação em PDF",
+        "descricao_dem": "Adicionar exportação em PDF. Demanda do projeto Sistema de Gestão Acadêmica com tipo melhoria e prioridade baixa.",
+        "tipo": "melhoria",
+        "prioridade": "baixa",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-12-06",
+        "criado_em": "2026-08-10",
+        "atualizado_em": "2026-08-10",
         "id_projeto": 1,
-        "id_utilizador": 3
+        "id_utilizador": 12
       },
       {
         "id_demanda": 6,
-        "titulo": "Demanda6",
-        "descricao_dem": "Descricão generica",
-        "tipo": "tarefa",
-        "prioridade": "critica",
-        "status": "andamento",
-        "prazo_finalizacao": "2026-10-21",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
+        "titulo": "Timeout na listagem de notificações",
+        "descricao_dem": "Timeout na listagem de notificações. Demanda do projeto Sistema de Gestão Acadêmica com tipo defeito e prioridade baixa.",
+        "tipo": "defeito",
+        "prioridade": "baixa",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-10-30",
+        "criado_em": "2026-06-11",
+        "atualizado_em": "2026-07-04",
         "id_projeto": 1,
-        "id_utilizador": 3
+        "id_utilizador": 11
       },
       {
         "id_demanda": 7,
-        "titulo": "Demanda7",
-        "descricao_dem": "Descricão generica",
-        "tipo": "documentacao",
-        "prioridade": "critica",
-        "status": "cancelado",
-        "prazo_finalizacao": "2026-10-17",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
+        "titulo": "Criar seeds de dados de teste",
+        "descricao_dem": "Criar seeds de dados de teste. Demanda do projeto Sistema de Gestão Acadêmica com tipo tarefa e prioridade baixa.",
+        "tipo": "tarefa",
+        "prioridade": "baixa",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-09-03",
+        "criado_em": "2026-07-24",
+        "atualizado_em": "2026-08-07",
         "id_projeto": 1,
-        "id_utilizador": 3
+        "id_utilizador": 1
       },
       {
         "id_demanda": 8,
-        "titulo": "Demanda8",
-        "descricao_dem": "Descricão generica",
-        "tipo": "melhoria",
-        "prioridade": "baixa",
-        "status": "cancelado",
-        "prazo_finalizacao": "2026-10-17",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2026-10-16",
-        "id_projeto": 1,
-        "id_utilizador": 3
-      },
-      {
-        "id_demanda": 9,
-        "titulo": "Demanda9",
-        "descricao_dem": "Descricão generica",
-        "tipo": "documentacao",
-        "prioridade": "media",
-        "status": "andamento",
-        "prazo_finalizacao": "2026-10-17",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
-        "id_projeto": 1,
-        "id_utilizador": 3
-      },
-      {
-        "id_demanda": 10,
-        "titulo": "Demanda10",
-        "descricao_dem": "Descricão generica",
-        "tipo": "tarefa",
-        "prioridade": "critica",
-        "status": "andamento",
-        "prazo_finalizacao": "2026-10-17",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
-        "id_projeto": 2,
-        "id_utilizador": 3
-      },
-      {
-        "id_demanda": 11,
-        "titulo": "Demanda11",
-        "descricao_dem": "Descricão generica",
-        "tipo": "defeito",
-        "prioridade": "critica",
-        "status": "andamento",
-        "prazo_finalizacao": "2026-10-17",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
-        "id_projeto": 2,
-        "id_utilizador": 3
-      },
-      {
-        "id_demanda": 12,
-        "titulo": "Demanda12",
-        "descricao_dem": "Descricão generica",
-        "tipo": "melhoria",
-        "prioridade": "critica",
-        "status": "andamento",
-        "prazo_finalizacao": "2026-10-16",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
-        "id_projeto": 3,
-        "id_utilizador": 3
-      },
-      {
-        "id_demanda": 13,
-        "titulo": "Demanda13",
-        "descricao_dem": "Descricão generica",
+        "titulo": "Erro 500 ao salvar notificações",
+        "descricao_dem": "Erro 500 ao salvar notificações. Demanda do projeto Sistema de Gestão Acadêmica com tipo defeito e prioridade alta.",
         "tipo": "defeito",
         "prioridade": "alta",
         "status": "andamento",
-        "prazo_finalizacao": "2026-10-16",
-        "criado_em": "2020-02-01",
-        "atualizado_em": "2020-02-03",
+        "prazo_finalizacao": "2026-11-01",
+        "criado_em": "2026-07-01",
+        "atualizado_em": "2026-07-13",
+        "id_projeto": 1,
+        "id_utilizador": 11
+      },
+      {
+        "id_demanda": 9,
+        "titulo": "Melhorar tempo de carregamento do dashboard",
+        "descricao_dem": "Melhorar tempo de carregamento do dashboard. Demanda do projeto Sistema de Gestão Acadêmica com tipo melhoria e prioridade alta.",
+        "tipo": "melhoria",
+        "prioridade": "alta",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-01",
+        "criado_em": "2026-06-03",
+        "atualizado_em": "2026-06-10",
+        "id_projeto": 1,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 10,
+        "titulo": "Criar seeds de dados de teste",
+        "descricao_dem": "Criar seeds de dados de teste. Demanda do projeto Sistema de Gestão Acadêmica com tipo tarefa e prioridade media.",
+        "tipo": "tarefa",
+        "prioridade": "media",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-11-18",
+        "criado_em": "2026-04-26",
+        "atualizado_em": "2026-05-19",
+        "id_projeto": 1,
+        "id_utilizador": 11
+      },
+      {
+        "id_demanda": 11,
+        "titulo": "Escrever guia de instalação",
+        "descricao_dem": "Escrever guia de instalação. Demanda do projeto App de Delivery Local com tipo documentacao e prioridade alta.",
+        "tipo": "documentacao",
+        "prioridade": "alta",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-11-30",
+        "criado_em": "2026-08-03",
+        "atualizado_em": "2026-08-03",
+        "id_projeto": 2,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 12,
+        "titulo": "Criar dicionário de dados",
+        "descricao_dem": "Criar dicionário de dados. Demanda do projeto App de Delivery Local com tipo documentacao e prioridade media.",
+        "tipo": "documentacao",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-04",
+        "criado_em": "2025-05-30",
+        "atualizado_em": "2025-06-07",
+        "id_projeto": 2,
+        "id_utilizador": 8
+      },
+      {
+        "id_demanda": 13,
+        "titulo": "Configurar pipeline de CI/CD",
+        "descricao_dem": "Configurar pipeline de CI/CD. Demanda do projeto App de Delivery Local com tipo tarefa e prioridade media.",
+        "tipo": "tarefa",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-12-08",
+        "criado_em": "2025-11-02",
+        "atualizado_em": "2025-11-07",
+        "id_projeto": 2,
+        "id_utilizador": 15
+      },
+      {
+        "id_demanda": 14,
+        "titulo": "Tela quebra em dispositivos móveis",
+        "descricao_dem": "Tela quebra em dispositivos móveis. Demanda do projeto App de Delivery Local com tipo defeito e prioridade alta.",
+        "tipo": "defeito",
+        "prioridade": "alta",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-12",
+        "criado_em": "2026-03-26",
+        "atualizado_em": "2026-04-09",
+        "id_projeto": 2,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 15,
+        "titulo": "Escrever guia de instalação",
+        "descricao_dem": "Escrever guia de instalação. Demanda do projeto App de Delivery Local com tipo documentacao e prioridade media.",
+        "tipo": "documentacao",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-27",
+        "criado_em": "2025-12-30",
+        "atualizado_em": "2026-01-13",
+        "id_projeto": 2,
+        "id_utilizador": 2
+      },
+      {
+        "id_demanda": 16,
+        "titulo": "Configurar backup automático",
+        "descricao_dem": "Configurar backup automático. Demanda do projeto App de Delivery Local com tipo tarefa e prioridade baixa.",
+        "tipo": "tarefa",
+        "prioridade": "baixa",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-06-22",
+        "criado_em": "2026-05-23",
+        "atualizado_em": "2026-06-11",
+        "id_projeto": 2,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 17,
+        "titulo": "Refinar mensagens de validação dos formulários",
+        "descricao_dem": "Refinar mensagens de validação dos formulários. Demanda do projeto App de Delivery Local com tipo melhoria e prioridade media.",
+        "tipo": "melhoria",
+        "prioridade": "media",
+        "status": "concluido",
+        "prazo_finalizacao": "2025-09-17",
+        "criado_em": "2025-09-01",
+        "atualizado_em": "2025-09-25",
+        "id_projeto": 2,
+        "id_utilizador": 2
+      },
+      {
+        "id_demanda": 18,
+        "titulo": "Melhorar tempo de carregamento do dashboard",
+        "descricao_dem": "Melhorar tempo de carregamento do dashboard. Demanda do projeto App de Delivery Local com tipo melhoria e prioridade media.",
+        "tipo": "melhoria",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-03",
+        "criado_em": "2025-05-24",
+        "atualizado_em": "2025-05-26",
+        "id_projeto": 2,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 19,
+        "titulo": "Revisar documentação de arquitetura",
+        "descricao_dem": "Revisar documentação de arquitetura. Demanda do projeto App de Delivery Local com tipo documentacao e prioridade media.",
+        "tipo": "documentacao",
+        "prioridade": "media",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-10-22",
+        "criado_em": "2025-08-04",
+        "atualizado_em": "2025-08-20",
+        "id_projeto": 2,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 20,
+        "titulo": "Atualizar dependências do projeto",
+        "descricao_dem": "Atualizar dependências do projeto. Demanda do projeto App de Delivery Local com tipo tarefa e prioridade media.",
+        "tipo": "tarefa",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-12-05",
+        "criado_em": "2025-07-07",
+        "atualizado_em": "2025-07-10",
+        "id_projeto": 2,
+        "id_utilizador": 15
+      },
+      {
+        "id_demanda": 21,
+        "titulo": "Filtro de busca retorna resultados duplicados",
+        "descricao_dem": "Filtro de busca retorna resultados duplicados. Demanda do projeto App de Delivery Local com tipo defeito e prioridade media.",
+        "tipo": "defeito",
+        "prioridade": "media",
+        "status": "cancelado",
+        "prazo_finalizacao": "2025-11-16",
+        "criado_em": "2025-10-17",
+        "atualizado_em": "2025-11-05",
+        "id_projeto": 2,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 22,
+        "titulo": "Erro 500 ao salvar usuários",
+        "descricao_dem": "Erro 500 ao salvar usuários. Demanda do projeto Portal de Transparência com tipo defeito e prioridade alta.",
+        "tipo": "defeito",
+        "prioridade": "alta",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-16",
+        "criado_em": "2025-12-18",
+        "atualizado_em": "2025-12-28",
         "id_projeto": 3,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 23,
+        "titulo": "Preparar ambiente de homologação",
+        "descricao_dem": "Preparar ambiente de homologação. Demanda do projeto Portal de Transparência com tipo tarefa e prioridade alta.",
+        "tipo": "tarefa",
+        "prioridade": "alta",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-07-15",
+        "criado_em": "2026-06-06",
+        "atualizado_em": "2026-06-24",
+        "id_projeto": 3,
+        "id_utilizador": 13
+      },
+      {
+        "id_demanda": 24,
+        "titulo": "Revisar permissões de acesso",
+        "descricao_dem": "Revisar permissões de acesso. Demanda do projeto Portal de Transparência com tipo tarefa e prioridade alta.",
+        "tipo": "tarefa",
+        "prioridade": "alta",
+        "status": "concluido",
+        "prazo_finalizacao": "2025-10-22",
+        "criado_em": "2025-10-01",
+        "atualizado_em": "2025-10-31",
+        "id_projeto": 3,
+        "id_utilizador": 11
+      },
+      {
+        "id_demanda": 25,
+        "titulo": "Timeout na listagem de relatórios",
+        "descricao_dem": "Timeout na listagem de relatórios. Demanda do projeto Portal de Transparência com tipo defeito e prioridade media.",
+        "tipo": "defeito",
+        "prioridade": "media",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-06-27",
+        "criado_em": "2026-06-04",
+        "atualizado_em": "2026-06-21",
+        "id_projeto": 3,
+        "id_utilizador": 15
+      },
+      {
+        "id_demanda": 26,
+        "titulo": "Configurar backup automático",
+        "descricao_dem": "Configurar backup automático. Demanda do projeto Portal de Transparência com tipo tarefa e prioridade media.",
+        "tipo": "tarefa",
+        "prioridade": "media",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-10-22",
+        "criado_em": "2026-08-16",
+        "atualizado_em": "2026-09-05",
+        "id_projeto": 3,
+        "id_utilizador": 11
+      },
+      {
+        "id_demanda": 27,
+        "titulo": "Adicionar paginação em perfil",
+        "descricao_dem": "Adicionar paginação em perfil. Demanda do projeto Portal de Transparência com tipo melhoria e prioridade media.",
+        "tipo": "melhoria",
+        "prioridade": "media",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-06-27",
+        "criado_em": "2026-06-09",
+        "atualizado_em": "2026-07-06",
+        "id_projeto": 3,
+        "id_utilizador": 4
+      },
+      {
+        "id_demanda": 28,
+        "titulo": "Falha ao enviar e-mail de confirmação",
+        "descricao_dem": "Falha ao enviar e-mail de confirmação. Demanda do projeto Portal de Transparência com tipo defeito e prioridade alta.",
+        "tipo": "defeito",
+        "prioridade": "alta",
+        "status": "cancelado",
+        "prazo_finalizacao": "2026-10-13",
+        "criado_em": "2026-09-05",
+        "atualizado_em": "2026-09-23",
+        "id_projeto": 3,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 29,
+        "titulo": "Erro 500 ao salvar perfil",
+        "descricao_dem": "Erro 500 ao salvar perfil. Demanda do projeto Portal de Transparência com tipo defeito e prioridade media.",
+        "tipo": "defeito",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-21",
+        "criado_em": "2025-09-11",
+        "atualizado_em": "2025-09-20",
+        "id_projeto": 3,
+        "id_utilizador": 12
+      },
+      {
+        "id_demanda": 30,
+        "titulo": "Migrar banco para nova instância",
+        "descricao_dem": "Migrar banco para nova instância. Demanda do projeto Plataforma EAD com tipo tarefa e prioridade critica.",
+        "tipo": "tarefa",
+        "prioridade": "critica",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-02-28",
+        "criado_em": "2026-02-10",
+        "atualizado_em": "2026-03-02",
+        "id_projeto": 4,
         "id_utilizador": 3
+      },
+      {
+        "id_demanda": 31,
+        "titulo": "Refinar mensagens de validação dos formulários",
+        "descricao_dem": "Refinar mensagens de validação dos formulários. Demanda do projeto Plataforma EAD com tipo melhoria e prioridade baixa.",
+        "tipo": "melhoria",
+        "prioridade": "baixa",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-11-14",
+        "criado_em": "2026-05-01",
+        "atualizado_em": "2026-05-01",
+        "id_projeto": 4,
+        "id_utilizador": 1
+      },
+      {
+        "id_demanda": 32,
+        "titulo": "Configurar pipeline de CI/CD",
+        "descricao_dem": "Configurar pipeline de CI/CD. Demanda do projeto Plataforma EAD com tipo tarefa e prioridade baixa.",
+        "tipo": "tarefa",
+        "prioridade": "baixa",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-12-08",
+        "criado_em": "2026-03-14",
+        "atualizado_em": "2026-03-18",
+        "id_projeto": 4,
+        "id_utilizador": 13
+      },
+      {
+        "id_demanda": 33,
+        "titulo": "Criar dicionário de dados",
+        "descricao_dem": "Criar dicionário de dados. Demanda do projeto Plataforma EAD com tipo documentacao e prioridade media.",
+        "tipo": "documentacao",
+        "prioridade": "media",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-11-28",
+        "criado_em": "2026-04-14",
+        "atualizado_em": "2026-04-22",
+        "id_projeto": 4,
+        "id_utilizador": 5
+      },
+      {
+        "id_demanda": 34,
+        "titulo": "Botão de exportar não responde",
+        "descricao_dem": "Botão de exportar não responde. Demanda do projeto Plataforma EAD com tipo defeito e prioridade critica.",
+        "tipo": "defeito",
+        "prioridade": "critica",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-07-29",
+        "criado_em": "2026-06-17",
+        "atualizado_em": "2026-07-02",
+        "id_projeto": 4,
+        "id_utilizador": 5
+      },
+      {
+        "id_demanda": 35,
+        "titulo": "Falha ao enviar e-mail de confirmação",
+        "descricao_dem": "Falha ao enviar e-mail de confirmação. Demanda do projeto Plataforma EAD com tipo defeito e prioridade media.",
+        "tipo": "defeito",
+        "prioridade": "media",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-12-02",
+        "criado_em": "2026-03-22",
+        "atualizado_em": "2026-04-04",
+        "id_projeto": 4,
+        "id_utilizador": 1
+      },
+      {
+        "id_demanda": 36,
+        "titulo": "Adicionar paginação em pagamentos",
+        "descricao_dem": "Adicionar paginação em pagamentos. Demanda do projeto Plataforma EAD com tipo melhoria e prioridade alta.",
+        "tipo": "melhoria",
+        "prioridade": "alta",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-12-04",
+        "criado_em": "2026-09-17",
+        "atualizado_em": "2026-09-28",
+        "id_projeto": 4,
+        "id_utilizador": 3
+      },
+      {
+        "id_demanda": 37,
+        "titulo": "Migrar banco para nova instância",
+        "descricao_dem": "Migrar banco para nova instância. Demanda do projeto Plataforma EAD com tipo tarefa e prioridade media.",
+        "tipo": "tarefa",
+        "prioridade": "media",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-05-13",
+        "criado_em": "2026-04-02",
+        "atualizado_em": "2026-04-22",
+        "id_projeto": 4,
+        "id_utilizador": 10
+      },
+      {
+        "id_demanda": 38,
+        "titulo": "Atualizar dependências do projeto",
+        "descricao_dem": "Atualizar dependências do projeto. Demanda do projeto ERP Financeiro com tipo tarefa e prioridade alta.",
+        "tipo": "tarefa",
+        "prioridade": "alta",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-10-31",
+        "criado_em": "2026-07-28",
+        "atualizado_em": "2026-07-29",
+        "id_projeto": 5,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 39,
+        "titulo": "Timeout na listagem de usuários",
+        "descricao_dem": "Timeout na listagem de usuários. Demanda do projeto ERP Financeiro com tipo defeito e prioridade media.",
+        "tipo": "defeito",
+        "prioridade": "media",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-07-05",
+        "criado_em": "2026-06-13",
+        "atualizado_em": "2026-07-09",
+        "id_projeto": 5,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 40,
+        "titulo": "Refinar mensagens de validação dos formulários",
+        "descricao_dem": "Refinar mensagens de validação dos formulários. Demanda do projeto ERP Financeiro com tipo melhoria e prioridade alta.",
+        "tipo": "melhoria",
+        "prioridade": "alta",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-11-13",
+        "criado_em": "2026-10-04",
+        "atualizado_em": "2026-10-21",
+        "id_projeto": 5,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 41,
+        "titulo": "Atualizar manual do usuário",
+        "descricao_dem": "Atualizar manual do usuário. Demanda do projeto ERP Financeiro com tipo documentacao e prioridade critica.",
+        "tipo": "documentacao",
+        "prioridade": "critica",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-11-06",
+        "criado_em": "2026-08-18",
+        "atualizado_em": "2026-08-27",
+        "id_projeto": 5,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 42,
+        "titulo": "Configurar backup automático",
+        "descricao_dem": "Configurar backup automático. Demanda do projeto ERP Financeiro com tipo tarefa e prioridade baixa.",
+        "tipo": "tarefa",
+        "prioridade": "baixa",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-10-22",
+        "criado_em": "2026-09-08",
+        "atualizado_em": "2026-10-01",
+        "id_projeto": 5,
+        "id_utilizador": 5
+      },
+      {
+        "id_demanda": 43,
+        "titulo": "Erro 500 ao salvar pedidos",
+        "descricao_dem": "Erro 500 ao salvar pedidos. Demanda do projeto ERP Financeiro com tipo defeito e prioridade media.",
+        "tipo": "defeito",
+        "prioridade": "media",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-12-05",
+        "criado_em": "2026-05-14",
+        "atualizado_em": "2026-05-14",
+        "id_projeto": 5,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 44,
+        "titulo": "Notificações em tempo real",
+        "descricao_dem": "Notificações em tempo real. Demanda do projeto ERP Financeiro com tipo melhoria e prioridade media.",
+        "tipo": "melhoria",
+        "prioridade": "media",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-08-10",
+        "criado_em": "2026-07-29",
+        "atualizado_em": "2026-08-23",
+        "id_projeto": 5,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 45,
+        "titulo": "Implementar modo escuro",
+        "descricao_dem": "Implementar modo escuro. Demanda do projeto ERP Financeiro com tipo melhoria e prioridade alta.",
+        "tipo": "melhoria",
+        "prioridade": "alta",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-11-16",
+        "criado_em": "2026-10-09",
+        "atualizado_em": "2026-10-29",
+        "id_projeto": 5,
+        "id_utilizador": 8
+      },
+      {
+        "id_demanda": 46,
+        "titulo": "Tela quebra em dispositivos móveis",
+        "descricao_dem": "Tela quebra em dispositivos móveis. Demanda do projeto Chatbot de Atendimento com tipo defeito e prioridade baixa.",
+        "tipo": "defeito",
+        "prioridade": "baixa",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-10-29",
+        "criado_em": "2026-07-22",
+        "atualizado_em": "2026-08-12",
+        "id_projeto": 6,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 47,
+        "titulo": "Escrever guia de instalação",
+        "descricao_dem": "Escrever guia de instalação. Demanda do projeto Chatbot de Atendimento com tipo documentacao e prioridade critica.",
+        "tipo": "documentacao",
+        "prioridade": "critica",
+        "status": "concluido",
+        "prazo_finalizacao": "2026-06-30",
+        "criado_em": "2026-06-18",
+        "atualizado_em": "2026-07-21",
+        "id_projeto": 6,
+        "id_utilizador": 11
+      },
+      {
+        "id_demanda": 48,
+        "titulo": "Filtro de busca retorna resultados duplicados",
+        "descricao_dem": "Filtro de busca retorna resultados duplicados. Demanda do projeto Chatbot de Atendimento com tipo defeito e prioridade alta.",
+        "tipo": "defeito",
+        "prioridade": "alta",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-19",
+        "criado_em": "2026-05-21",
+        "atualizado_em": "2026-05-28",
+        "id_projeto": 6,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 49,
+        "titulo": "Adicionar exportação em PDF",
+        "descricao_dem": "Adicionar exportação em PDF. Demanda do projeto Chatbot de Atendimento com tipo melhoria e prioridade baixa.",
+        "tipo": "melhoria",
+        "prioridade": "baixa",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-12-03",
+        "criado_em": "2026-09-04",
+        "atualizado_em": "2026-09-17",
+        "id_projeto": 6,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 50,
+        "titulo": "Revisar documentação de arquitetura",
+        "descricao_dem": "Revisar documentação de arquitetura. Demanda do projeto Chatbot de Atendimento com tipo documentacao e prioridade media.",
+        "tipo": "documentacao",
+        "prioridade": "media",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-10-18",
+        "criado_em": "2026-07-17",
+        "atualizado_em": "2026-07-17",
+        "id_projeto": 6,
+        "id_utilizador": 11
+      },
+      {
+        "id_demanda": 51,
+        "titulo": "Erro 500 ao salvar cadastros",
+        "descricao_dem": "Erro 500 ao salvar cadastros. Demanda do projeto Chatbot de Atendimento com tipo defeito e prioridade baixa.",
+        "tipo": "defeito",
+        "prioridade": "baixa",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-12-01",
+        "criado_em": "2026-08-19",
+        "atualizado_em": "2026-08-19",
+        "id_projeto": 6,
+        "id_utilizador": 10
+      },
+      {
+        "id_demanda": 52,
+        "titulo": "Refinar mensagens de validação dos formulários",
+        "descricao_dem": "Refinar mensagens de validação dos formulários. Demanda do projeto Chatbot de Atendimento com tipo melhoria e prioridade baixa.",
+        "tipo": "melhoria",
+        "prioridade": "baixa",
+        "status": "cancelado",
+        "prazo_finalizacao": "2026-08-02",
+        "criado_em": "2026-07-10",
+        "atualizado_em": "2026-07-18",
+        "id_projeto": 6,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 53,
+        "titulo": "Erro 500 ao salvar cadastros",
+        "descricao_dem": "Erro 500 ao salvar cadastros. Demanda do projeto Chatbot de Atendimento com tipo defeito e prioridade media.",
+        "tipo": "defeito",
+        "prioridade": "media",
+        "status": "revisao",
+        "prazo_finalizacao": "2026-10-30",
+        "criado_em": "2026-06-24",
+        "atualizado_em": "2026-07-06",
+        "id_projeto": 6,
+        "id_utilizador": 15
+      },
+      {
+        "id_demanda": 54,
+        "titulo": "Filtro de busca retorna resultados duplicados",
+        "descricao_dem": "Filtro de busca retorna resultados duplicados. Demanda do projeto Chatbot de Atendimento com tipo defeito e prioridade alta.",
+        "tipo": "defeito",
+        "prioridade": "alta",
+        "status": "andamento",
+        "prazo_finalizacao": "2026-11-08",
+        "criado_em": "2026-06-16",
+        "atualizado_em": "2026-06-30",
+        "id_projeto": 6,
+        "id_utilizador": 7
+      },
+      {
+        "id_demanda": 55,
+        "titulo": "Criar dicionário de dados",
+        "descricao_dem": "Criar dicionário de dados. Demanda do projeto Chatbot de Atendimento com tipo documentacao e prioridade critica.",
+        "tipo": "documentacao",
+        "prioridade": "critica",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-11-22",
+        "criado_em": "2026-05-14",
+        "atualizado_em": "2026-05-14",
+        "id_projeto": 6,
+        "id_utilizador": 7
       }
     ],
     "Historico": [
       {
         "id_projeto": 1,
         "id_demanda": 1,
-        "id_utilizador": 1,
-        "data_historico": "2026-02-01",
-        "descricao_historico": "descricao generica"
+        "id_utilizador": 11,
+        "data_historico": "2025-09-04",
+        "descricao_historico": "Demanda criada e registrada no projeto."
       },
       {
         "id_projeto": 1,
         "id_demanda": 1,
         "id_utilizador": 2,
-        "data_historico": "2023-05-03",
-        "descricao_historico": "descricao generica"
+        "data_historico": "2025-09-17",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 2,
+        "id_utilizador": 1,
+        "data_historico": "2026-05-06",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 2,
+        "id_utilizador": 12,
+        "data_historico": "2026-05-08",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 3,
+        "id_utilizador": 2,
+        "data_historico": "2025-12-01",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 3,
+        "id_utilizador": 2,
+        "data_historico": "2025-12-09",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 3,
+        "id_utilizador": 12,
+        "data_historico": "2025-12-10",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 4,
+        "id_utilizador": 11,
+        "data_historico": "2025-06-18",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 4,
+        "id_utilizador": 2,
+        "data_historico": "2025-07-02",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 5,
+        "id_utilizador": 12,
+        "data_historico": "2026-08-10",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 6,
+        "id_utilizador": 11,
+        "data_historico": "2026-06-11",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 6,
+        "id_utilizador": 12,
+        "data_historico": "2026-06-20",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 6,
+        "id_utilizador": 11,
+        "data_historico": "2026-07-04",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 7,
+        "id_utilizador": 1,
+        "data_historico": "2026-07-24",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 7,
+        "id_utilizador": 1,
+        "data_historico": "2026-07-27",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 7,
+        "id_utilizador": 2,
+        "data_historico": "2026-08-06",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 7,
+        "id_utilizador": 10,
+        "data_historico": "2026-08-07",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 8,
+        "id_utilizador": 11,
+        "data_historico": "2026-07-01",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 8,
+        "id_utilizador": 1,
+        "data_historico": "2026-07-13",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 9,
+        "id_utilizador": 12,
+        "data_historico": "2026-06-03",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 9,
+        "id_utilizador": 10,
+        "data_historico": "2026-06-10",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 10,
+        "id_utilizador": 11,
+        "data_historico": "2026-04-26",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 10,
+        "id_utilizador": 10,
+        "data_historico": "2026-05-07",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 1,
+        "id_demanda": 10,
+        "id_utilizador": 11,
+        "data_historico": "2026-05-19",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 11,
+        "id_utilizador": 12,
+        "data_historico": "2026-08-03",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 12,
+        "id_utilizador": 8,
+        "data_historico": "2025-05-30",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 12,
+        "id_utilizador": 8,
+        "data_historico": "2025-06-07",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 13,
+        "id_utilizador": 15,
+        "data_historico": "2025-11-02",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 13,
+        "id_utilizador": 2,
+        "data_historico": "2025-11-07",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 14,
+        "id_utilizador": 12,
+        "data_historico": "2026-03-26",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 14,
+        "id_utilizador": 12,
+        "data_historico": "2026-04-09",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 15,
+        "id_utilizador": 2,
+        "data_historico": "2025-12-30",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 15,
+        "id_utilizador": 15,
+        "data_historico": "2026-01-13",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 16,
+        "id_utilizador": 12,
+        "data_historico": "2026-05-23",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 16,
+        "id_utilizador": 8,
+        "data_historico": "2026-06-01",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 16,
+        "id_utilizador": 12,
+        "data_historico": "2026-06-03",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 16,
+        "id_utilizador": 8,
+        "data_historico": "2026-06-11",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 17,
+        "id_utilizador": 2,
+        "data_historico": "2025-09-01",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 17,
+        "id_utilizador": 15,
+        "data_historico": "2025-09-13",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 17,
+        "id_utilizador": 15,
+        "data_historico": "2025-09-19",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 17,
+        "id_utilizador": 2,
+        "data_historico": "2025-09-25",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 18,
+        "id_utilizador": 12,
+        "data_historico": "2025-05-24",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 18,
+        "id_utilizador": 12,
+        "data_historico": "2025-05-26",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 19,
+        "id_utilizador": 12,
+        "data_historico": "2025-08-04",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 19,
+        "id_utilizador": 2,
+        "data_historico": "2025-08-10",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 19,
+        "id_utilizador": 15,
+        "data_historico": "2025-08-20",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 20,
+        "id_utilizador": 15,
+        "data_historico": "2025-07-07",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 20,
+        "id_utilizador": 8,
+        "data_historico": "2025-07-10",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 21,
+        "id_utilizador": 12,
+        "data_historico": "2025-10-17",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 21,
+        "id_utilizador": 12,
+        "data_historico": "2025-10-28",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 2,
+        "id_demanda": 21,
+        "id_utilizador": 8,
+        "data_historico": "2025-11-05",
+        "descricao_historico": "Demanda cancelada por mudança de prioridade do projeto."
       },
       {
         "id_projeto": 3,
-        "id_demanda": 3,
+        "id_demanda": 22,
+        "id_utilizador": 12,
+        "data_historico": "2025-12-18",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 22,
         "id_utilizador": 3,
-        "data_historico": "2022-07-04",
-        "descricao_historico": "descricao generica"
+        "data_historico": "2025-12-28",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 23,
+        "id_utilizador": 13,
+        "data_historico": "2026-06-06",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 23,
+        "id_utilizador": 11,
+        "data_historico": "2026-06-16",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 23,
+        "id_utilizador": 3,
+        "data_historico": "2026-06-23",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 23,
+        "id_utilizador": 4,
+        "data_historico": "2026-06-24",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 24,
+        "id_utilizador": 11,
+        "data_historico": "2025-10-01",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 24,
+        "id_utilizador": 4,
+        "data_historico": "2025-10-12",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 24,
+        "id_utilizador": 12,
+        "data_historico": "2025-10-20",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 24,
+        "id_utilizador": 15,
+        "data_historico": "2025-10-31",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 25,
+        "id_utilizador": 15,
+        "data_historico": "2026-06-04",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 25,
+        "id_utilizador": 13,
+        "data_historico": "2026-06-07",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 25,
+        "id_utilizador": 12,
+        "data_historico": "2026-06-19",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 25,
+        "id_utilizador": 4,
+        "data_historico": "2026-06-21",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 26,
+        "id_utilizador": 11,
+        "data_historico": "2026-08-16",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 26,
+        "id_utilizador": 4,
+        "data_historico": "2026-08-26",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 26,
+        "id_utilizador": 4,
+        "data_historico": "2026-09-05",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 27,
+        "id_utilizador": 4,
+        "data_historico": "2026-06-09",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 27,
+        "id_utilizador": 3,
+        "data_historico": "2026-06-22",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 27,
+        "id_utilizador": 15,
+        "data_historico": "2026-06-30",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 27,
+        "id_utilizador": 13,
+        "data_historico": "2026-07-06",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 28,
+        "id_utilizador": 12,
+        "data_historico": "2026-09-05",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 28,
+        "id_utilizador": 4,
+        "data_historico": "2026-09-18",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 28,
+        "id_utilizador": 3,
+        "data_historico": "2026-09-23",
+        "descricao_historico": "Demanda cancelada por mudança de prioridade do projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 29,
+        "id_utilizador": 12,
+        "data_historico": "2025-09-11",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 3,
+        "id_demanda": 29,
+        "id_utilizador": 4,
+        "data_historico": "2025-09-20",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 30,
+        "id_utilizador": 3,
+        "data_historico": "2026-02-10",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 30,
+        "id_utilizador": 7,
+        "data_historico": "2026-02-11",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 30,
+        "id_utilizador": 10,
+        "data_historico": "2026-02-25",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 30,
+        "id_utilizador": 1,
+        "data_historico": "2026-03-02",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 31,
+        "id_utilizador": 1,
+        "data_historico": "2026-05-01",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 32,
+        "id_utilizador": 13,
+        "data_historico": "2026-03-14",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 32,
+        "id_utilizador": 1,
+        "data_historico": "2026-03-18",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 33,
+        "id_utilizador": 5,
+        "data_historico": "2026-04-14",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 33,
+        "id_utilizador": 13,
+        "data_historico": "2026-04-21",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 33,
+        "id_utilizador": 7,
+        "data_historico": "2026-04-22",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 34,
+        "id_utilizador": 5,
+        "data_historico": "2026-06-17",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 34,
+        "id_utilizador": 10,
+        "data_historico": "2026-06-26",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 34,
+        "id_utilizador": 13,
+        "data_historico": "2026-06-29",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 34,
+        "id_utilizador": 7,
+        "data_historico": "2026-07-02",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 35,
+        "id_utilizador": 1,
+        "data_historico": "2026-03-22",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 35,
+        "id_utilizador": 7,
+        "data_historico": "2026-04-04",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 36,
+        "id_utilizador": 3,
+        "data_historico": "2026-09-17",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 36,
+        "id_utilizador": 1,
+        "data_historico": "2026-09-28",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 37,
+        "id_utilizador": 10,
+        "data_historico": "2026-04-02",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 37,
+        "id_utilizador": 13,
+        "data_historico": "2026-04-03",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 37,
+        "id_utilizador": 3,
+        "data_historico": "2026-04-12",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 4,
+        "id_demanda": 37,
+        "id_utilizador": 7,
+        "data_historico": "2026-04-22",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 38,
+        "id_utilizador": 7,
+        "data_historico": "2026-07-28",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 38,
+        "id_utilizador": 2,
+        "data_historico": "2026-07-29",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 39,
+        "id_utilizador": 7,
+        "data_historico": "2026-06-13",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 39,
+        "id_utilizador": 5,
+        "data_historico": "2026-06-27",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 39,
+        "id_utilizador": 5,
+        "data_historico": "2026-07-05",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 39,
+        "id_utilizador": 5,
+        "data_historico": "2026-07-09",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 40,
+        "id_utilizador": 7,
+        "data_historico": "2026-10-04",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 40,
+        "id_utilizador": 2,
+        "data_historico": "2026-10-15",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 40,
+        "id_utilizador": 7,
+        "data_historico": "2026-10-21",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 41,
+        "id_utilizador": 7,
+        "data_historico": "2026-08-18",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 41,
+        "id_utilizador": 5,
+        "data_historico": "2026-08-20",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 41,
+        "id_utilizador": 8,
+        "data_historico": "2026-08-27",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 42,
+        "id_utilizador": 5,
+        "data_historico": "2026-09-08",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 42,
+        "id_utilizador": 5,
+        "data_historico": "2026-09-21",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 42,
+        "id_utilizador": 7,
+        "data_historico": "2026-09-24",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 42,
+        "id_utilizador": 5,
+        "data_historico": "2026-10-01",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 43,
+        "id_utilizador": 7,
+        "data_historico": "2026-05-14",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 44,
+        "id_utilizador": 7,
+        "data_historico": "2026-07-29",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 44,
+        "id_utilizador": 7,
+        "data_historico": "2026-08-09",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 44,
+        "id_utilizador": 2,
+        "data_historico": "2026-08-19",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 44,
+        "id_utilizador": 2,
+        "data_historico": "2026-08-23",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 45,
+        "id_utilizador": 8,
+        "data_historico": "2026-10-09",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 45,
+        "id_utilizador": 8,
+        "data_historico": "2026-10-15",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 45,
+        "id_utilizador": 5,
+        "data_historico": "2026-10-18",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 5,
+        "id_demanda": 45,
+        "id_utilizador": 5,
+        "data_historico": "2026-10-29",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 46,
+        "id_utilizador": 7,
+        "data_historico": "2026-07-22",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 46,
+        "id_utilizador": 10,
+        "data_historico": "2026-08-05",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 46,
+        "id_utilizador": 7,
+        "data_historico": "2026-08-12",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 47,
+        "id_utilizador": 11,
+        "data_historico": "2026-06-18",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 47,
+        "id_utilizador": 2,
+        "data_historico": "2026-07-01",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 47,
+        "id_utilizador": 10,
+        "data_historico": "2026-07-12",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 47,
+        "id_utilizador": 15,
+        "data_historico": "2026-07-21",
+        "descricao_historico": "Status alterado para concluído após aprovação."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 48,
+        "id_utilizador": 7,
+        "data_historico": "2026-05-21",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 48,
+        "id_utilizador": 10,
+        "data_historico": "2026-05-28",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 49,
+        "id_utilizador": 7,
+        "data_historico": "2026-09-04",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 49,
+        "id_utilizador": 15,
+        "data_historico": "2026-09-17",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 50,
+        "id_utilizador": 11,
+        "data_historico": "2026-07-17",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 51,
+        "id_utilizador": 10,
+        "data_historico": "2026-08-19",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 52,
+        "id_utilizador": 7,
+        "data_historico": "2026-07-10",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 52,
+        "id_utilizador": 7,
+        "data_historico": "2026-07-13",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 52,
+        "id_utilizador": 10,
+        "data_historico": "2026-07-18",
+        "descricao_historico": "Demanda cancelada por mudança de prioridade do projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 53,
+        "id_utilizador": 15,
+        "data_historico": "2026-06-24",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 53,
+        "id_utilizador": 10,
+        "data_historico": "2026-06-25",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 53,
+        "id_utilizador": 2,
+        "data_historico": "2026-07-06",
+        "descricao_historico": "Status alterado de andamento para revisão."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 54,
+        "id_utilizador": 7,
+        "data_historico": "2026-06-16",
+        "descricao_historico": "Demanda criada e registrada no projeto."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 54,
+        "id_utilizador": 10,
+        "data_historico": "2026-06-30",
+        "descricao_historico": "Status alterado de aberto para andamento."
+      },
+      {
+        "id_projeto": 6,
+        "id_demanda": 55,
+        "id_utilizador": 7,
+        "data_historico": "2026-05-14",
+        "descricao_historico": "Demanda criada e registrada no projeto."
       }
     ],
     "Comentario": [
       {
         "id_comentario": 1,
-        "id_utilizador": 1,
+        "id_utilizador": 10,
         "id_demanda": 1,
-        "data_comentario": "2024-03-02",
-        "texto": "texto genérico"
+        "data_comentario": "2025-09-08",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
       },
       {
         "id_comentario": 2,
         "id_utilizador": 2,
-        "id_demanda": 2,
-        "data_comentario": "2025-06-03",
-        "texto": "texto genérico"
+        "id_demanda": 1,
+        "data_comentario": "2025-09-08",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
       },
       {
         "id_comentario": 3,
+        "id_utilizador": 2,
+        "id_demanda": 4,
+        "data_comentario": "2025-06-30",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 4,
+        "id_utilizador": 2,
+        "id_demanda": 4,
+        "data_comentario": "2025-06-25",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 5,
+        "id_utilizador": 10,
+        "id_demanda": 6,
+        "data_comentario": "2026-06-19",
+        "texto": "Consegui reproduzir o problema no ambiente de homologação."
+      },
+      {
+        "id_comentario": 6,
+        "id_utilizador": 10,
+        "id_demanda": 6,
+        "data_comentario": "2026-06-25",
+        "texto": "Esta demanda está bloqueada por outra tarefa em andamento."
+      },
+      {
+        "id_comentario": 7,
+        "id_utilizador": 12,
+        "id_demanda": 7,
+        "data_comentario": "2026-08-07",
+        "texto": "Iniciei a análise, devo ter retorno até amanhã."
+      },
+      {
+        "id_comentario": 8,
+        "id_utilizador": 12,
+        "id_demanda": 7,
+        "data_comentario": "2026-07-25",
+        "texto": "Pode ser fechada após o deploy em produção."
+      },
+      {
+        "id_comentario": 9,
+        "id_utilizador": 2,
+        "id_demanda": 7,
+        "data_comentario": "2026-07-24",
+        "texto": "Iniciei a análise, devo ter retorno até amanhã."
+      },
+      {
+        "id_comentario": 10,
+        "id_utilizador": 10,
+        "id_demanda": 9,
+        "data_comentario": "2026-06-10",
+        "texto": "Consegui reproduzir o problema no ambiente de homologação."
+      },
+      {
+        "id_comentario": 11,
+        "id_utilizador": 8,
+        "id_demanda": 11,
+        "data_comentario": "2026-08-03",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 12,
+        "id_utilizador": 12,
+        "id_demanda": 11,
+        "data_comentario": "2026-08-03",
+        "texto": "Revisão concluída, apenas pequenos ajustes de estilo."
+      },
+      {
+        "id_comentario": 13,
+        "id_utilizador": 8,
+        "id_demanda": 12,
+        "data_comentario": "2025-05-30",
+        "texto": "Pode ser fechada após o deploy em produção."
+      },
+      {
+        "id_comentario": 14,
+        "id_utilizador": 12,
+        "id_demanda": 13,
+        "data_comentario": "2025-11-03",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 15,
+        "id_utilizador": 2,
+        "id_demanda": 13,
+        "data_comentario": "2025-11-03",
+        "texto": "Revisão concluída, apenas pequenos ajustes de estilo."
+      },
+      {
+        "id_comentario": 16,
+        "id_utilizador": 2,
+        "id_demanda": 16,
+        "data_comentario": "2026-05-29",
+        "texto": "Pull request aberto para revisão."
+      },
+      {
+        "id_comentario": 17,
+        "id_utilizador": 12,
+        "id_demanda": 17,
+        "data_comentario": "2025-09-22",
+        "texto": "Pull request aberto para revisão."
+      },
+      {
+        "id_comentario": 18,
+        "id_utilizador": 15,
+        "id_demanda": 17,
+        "data_comentario": "2025-09-18",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 19,
+        "id_utilizador": 15,
+        "id_demanda": 18,
+        "data_comentario": "2025-05-24",
+        "texto": "Consegui reproduzir o problema no ambiente de homologação."
+      },
+      {
+        "id_comentario": 20,
+        "id_utilizador": 8,
+        "id_demanda": 18,
+        "data_comentario": "2025-05-25",
+        "texto": "Pull request aberto para revisão."
+      },
+      {
+        "id_comentario": 21,
+        "id_utilizador": 12,
+        "id_demanda": 20,
+        "data_comentario": "2025-07-09",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 22,
+        "id_utilizador": 2,
+        "id_demanda": 20,
+        "data_comentario": "2025-07-09",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 23,
+        "id_utilizador": 8,
+        "id_demanda": 21,
+        "data_comentario": "2025-10-23",
+        "texto": "Faltam critérios de aceite, vou complementar."
+      },
+      {
+        "id_comentario": 24,
+        "id_utilizador": 8,
+        "id_demanda": 21,
+        "data_comentario": "2025-10-30",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 25,
         "id_utilizador": 3,
-        "id_demanda": 3,
-        "data_comentario": "2026-03-02",
-        "texto": "texto genérico"
+        "id_demanda": 22,
+        "data_comentario": "2025-12-25",
+        "texto": "Revisão concluída, apenas pequenos ajustes de estilo."
+      },
+      {
+        "id_comentario": 26,
+        "id_utilizador": 4,
+        "id_demanda": 23,
+        "data_comentario": "2026-06-16",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 27,
+        "id_utilizador": 15,
+        "id_demanda": 23,
+        "data_comentario": "2026-06-21",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 28,
+        "id_utilizador": 12,
+        "id_demanda": 24,
+        "data_comentario": "2025-10-18",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 29,
+        "id_utilizador": 11,
+        "id_demanda": 25,
+        "data_comentario": "2026-06-20",
+        "texto": "Consegui reproduzir o problema no ambiente de homologação."
+      },
+      {
+        "id_comentario": 30,
+        "id_utilizador": 11,
+        "id_demanda": 25,
+        "data_comentario": "2026-06-07",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 31,
+        "id_utilizador": 3,
+        "id_demanda": 26,
+        "data_comentario": "2026-08-26",
+        "texto": "Pull request aberto para revisão."
+      },
+      {
+        "id_comentario": 32,
+        "id_utilizador": 11,
+        "id_demanda": 28,
+        "data_comentario": "2026-09-13",
+        "texto": "Revisão concluída, apenas pequenos ajustes de estilo."
+      },
+      {
+        "id_comentario": 33,
+        "id_utilizador": 4,
+        "id_demanda": 28,
+        "data_comentario": "2026-09-06",
+        "texto": "Pode ser fechada após o deploy em produção."
+      },
+      {
+        "id_comentario": 34,
+        "id_utilizador": 4,
+        "id_demanda": 29,
+        "data_comentario": "2025-09-13",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 35,
+        "id_utilizador": 4,
+        "id_demanda": 29,
+        "data_comentario": "2025-09-12",
+        "texto": "Iniciei a análise, devo ter retorno até amanhã."
+      },
+      {
+        "id_comentario": 36,
+        "id_utilizador": 12,
+        "id_demanda": 29,
+        "data_comentario": "2025-09-15",
+        "texto": "Faltam critérios de aceite, vou complementar."
+      },
+      {
+        "id_comentario": 37,
+        "id_utilizador": 10,
+        "id_demanda": 30,
+        "data_comentario": "2026-02-17",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 38,
+        "id_utilizador": 13,
+        "id_demanda": 32,
+        "data_comentario": "2026-03-14",
+        "texto": "Faltam critérios de aceite, vou complementar."
+      },
+      {
+        "id_comentario": 39,
+        "id_utilizador": 5,
+        "id_demanda": 32,
+        "data_comentario": "2026-03-15",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 40,
+        "id_utilizador": 1,
+        "id_demanda": 32,
+        "data_comentario": "2026-03-18",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 41,
+        "id_utilizador": 13,
+        "id_demanda": 33,
+        "data_comentario": "2026-04-22",
+        "texto": "Esta demanda está bloqueada por outra tarefa em andamento."
+      },
+      {
+        "id_comentario": 42,
+        "id_utilizador": 10,
+        "id_demanda": 33,
+        "data_comentario": "2026-04-21",
+        "texto": "Precisamos alinhar o escopo com o cliente antes de continuar."
+      },
+      {
+        "id_comentario": 43,
+        "id_utilizador": 1,
+        "id_demanda": 34,
+        "data_comentario": "2026-06-27",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 44,
+        "id_utilizador": 7,
+        "id_demanda": 35,
+        "data_comentario": "2026-03-25",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 45,
+        "id_utilizador": 3,
+        "id_demanda": 35,
+        "data_comentario": "2026-03-23",
+        "texto": "Faltam critérios de aceite, vou complementar."
+      },
+      {
+        "id_comentario": 46,
+        "id_utilizador": 13,
+        "id_demanda": 35,
+        "data_comentario": "2026-03-26",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 47,
+        "id_utilizador": 7,
+        "id_demanda": 36,
+        "data_comentario": "2026-09-18",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 48,
+        "id_utilizador": 10,
+        "id_demanda": 37,
+        "data_comentario": "2026-04-14",
+        "texto": "Faltam critérios de aceite, vou complementar."
+      },
+      {
+        "id_comentario": 49,
+        "id_utilizador": 5,
+        "id_demanda": 37,
+        "data_comentario": "2026-04-20",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 50,
+        "id_utilizador": 1,
+        "id_demanda": 37,
+        "data_comentario": "2026-04-05",
+        "texto": "Precisamos alinhar o escopo com o cliente antes de continuar."
+      },
+      {
+        "id_comentario": 51,
+        "id_utilizador": 2,
+        "id_demanda": 38,
+        "data_comentario": "2026-07-29",
+        "texto": "Precisamos alinhar o escopo com o cliente antes de continuar."
+      },
+      {
+        "id_comentario": 52,
+        "id_utilizador": 5,
+        "id_demanda": 39,
+        "data_comentario": "2026-06-15",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 53,
+        "id_utilizador": 7,
+        "id_demanda": 39,
+        "data_comentario": "2026-07-07",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 54,
+        "id_utilizador": 7,
+        "id_demanda": 40,
+        "data_comentario": "2026-10-06",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 55,
+        "id_utilizador": 2,
+        "id_demanda": 41,
+        "data_comentario": "2026-08-20",
+        "texto": "Consegui reproduzir o problema no ambiente de homologação."
+      },
+      {
+        "id_comentario": 56,
+        "id_utilizador": 7,
+        "id_demanda": 41,
+        "data_comentario": "2026-08-18",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 57,
+        "id_utilizador": 7,
+        "id_demanda": 41,
+        "data_comentario": "2026-08-25",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 58,
+        "id_utilizador": 2,
+        "id_demanda": 43,
+        "data_comentario": "2026-05-14",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 59,
+        "id_utilizador": 7,
+        "id_demanda": 43,
+        "data_comentario": "2026-05-14",
+        "texto": "Revisão concluída, apenas pequenos ajustes de estilo."
+      },
+      {
+        "id_comentario": 60,
+        "id_utilizador": 2,
+        "id_demanda": 45,
+        "data_comentario": "2026-10-16",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 61,
+        "id_utilizador": 15,
+        "id_demanda": 46,
+        "data_comentario": "2026-08-11",
+        "texto": "Pode ser fechada após o deploy em produção."
+      },
+      {
+        "id_comentario": 62,
+        "id_utilizador": 15,
+        "id_demanda": 46,
+        "data_comentario": "2026-08-09",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 63,
+        "id_utilizador": 10,
+        "id_demanda": 47,
+        "data_comentario": "2026-06-21",
+        "texto": "Pode ser fechada após o deploy em produção."
+      },
+      {
+        "id_comentario": 64,
+        "id_utilizador": 2,
+        "id_demanda": 47,
+        "data_comentario": "2026-07-05",
+        "texto": "Revisão concluída, apenas pequenos ajustes de estilo."
+      },
+      {
+        "id_comentario": 65,
+        "id_utilizador": 7,
+        "id_demanda": 48,
+        "data_comentario": "2026-05-28",
+        "texto": "Iniciei a análise, devo ter retorno até amanhã."
+      },
+      {
+        "id_comentario": 66,
+        "id_utilizador": 7,
+        "id_demanda": 49,
+        "data_comentario": "2026-09-17",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 67,
+        "id_utilizador": 15,
+        "id_demanda": 49,
+        "data_comentario": "2026-09-11",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 68,
+        "id_utilizador": 15,
+        "id_demanda": 50,
+        "data_comentario": "2026-07-17",
+        "texto": "Pull request aberto para revisão."
+      },
+      {
+        "id_comentario": 69,
+        "id_utilizador": 7,
+        "id_demanda": 51,
+        "data_comentario": "2026-08-19",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 70,
+        "id_utilizador": 2,
+        "id_demanda": 52,
+        "data_comentario": "2026-07-11",
+        "texto": "Iniciei a análise, devo ter retorno até amanhã."
+      },
+      {
+        "id_comentario": 71,
+        "id_utilizador": 7,
+        "id_demanda": 52,
+        "data_comentario": "2026-07-10",
+        "texto": "Sugiro aumentar a prioridade, pois impacta vários usuários."
+      },
+      {
+        "id_comentario": 72,
+        "id_utilizador": 7,
+        "id_demanda": 53,
+        "data_comentario": "2026-07-06",
+        "texto": "Testado e funcionando conforme esperado."
+      },
+      {
+        "id_comentario": 73,
+        "id_utilizador": 11,
+        "id_demanda": 53,
+        "data_comentario": "2026-07-05",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 74,
+        "id_utilizador": 10,
+        "id_demanda": 53,
+        "data_comentario": "2026-06-26",
+        "texto": "Adicionei mais detalhes na descrição para facilitar o entendimento."
+      },
+      {
+        "id_comentario": 75,
+        "id_utilizador": 15,
+        "id_demanda": 54,
+        "data_comentario": "2026-06-23",
+        "texto": "Ajuste aplicado, aguardando validação do QA."
+      },
+      {
+        "id_comentario": 76,
+        "id_utilizador": 10,
+        "id_demanda": 55,
+        "data_comentario": "2026-05-14",
+        "texto": "Pull request aberto para revisão."
       }
     ]
   }

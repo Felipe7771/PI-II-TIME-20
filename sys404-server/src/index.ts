@@ -264,6 +264,28 @@ app.get("/historical/:id_demanda", (req: Request, res: Response) => {
     return res.status(200).json({nome_demanda, historico});
 });
 
+// Felipe Capelletti Andrea
+// NAVEGADOR
+app.get("/sidebar/:id", (req: Request, res: Response) => {
+
+    const id = Number(req.params.id);
+    if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
+
+    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
+    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+
+    const cargo = user.cargo;
+
+    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+
+    // para membro, identificar qual projeto está
+    // para demais, será vazio por inutilidade
+    let id_projeto;
+    if (cargo === "membro") id_projeto = data.tables.Pertencimento.find(registro => registro.id_utilizador === id)?.id_projeto;
+
+    return res.status(200).json({id, nome: user.nome_uti, cargo, id_projeto});
+});
+
 // Yago Marotta Diniz
 // DEMANDAS
 
