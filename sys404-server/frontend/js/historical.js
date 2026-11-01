@@ -2,28 +2,88 @@
 // =============================
 
 // NOME DA DEMANDA
-const name_demand = document.querySelector("#name_demand");
+const nome_demanda = document.querySelector("#name_demand");
 
 // DIV CENTRAL PARA O HISÓRICO
 const cards = document.querySelector("#cards");
 
+const conteudo = document.querySelector("#carregado");
+const carregamento = document.querySelector("#aguardando");
 
-// PACOTE DE HISTÓRICO IDEAL NO RETORNO DO BANCO DE DADOS
-const pacote = {
-        
-    "nome_demanda": "Este Sprint Crítica",
-    "historico": [
-        {id: 1, responsavel: "jorge", data: new Date("2026-10-01T00:00:00"), alteracao: "ALTERADO STATUS DA DEMANDA PARA CANCELADO"},
-        {id: 2, responsavel: "Simpson", data: new Date("2026-09-30T00:00:00"), alteracao: "ALTERADO STATUS DA DEMANDA PARA EM ANDAMENTO"},
-        {id: 3, responsavel: "Hemilton", data: new Date("2026-09-28T00:00:00"), alteracao: "CRIAÇÃO DE DEMANDA"},
-    ]
+const h1_data_filtro = document.querySelector("#data_filtro");
+const numero_demandas = document.querySelector("#numero_demandas");
+
+const erro401 = document.querySelector("#erro401");
+const erro404 = document.querySelector("#erro404");
+const erro500 = document.querySelector("#erro500");
+
+async function carregarHistorico() {
+
+    const parametros = new URLSearchParams(window.location.search);
+    const id_demanda = Number(parametros.get("id_demanda"));
+
+    if (!id_demanda) {
+        carregamento.style.display = "none";
+
+        console.log(`historico: Página sem parametros passados`);
+        erro404.style.display = "block";
+        return;
+    }
+
+    const api = `http://localhost:3000/historical/${id_demanda}`;
+
+    try {
+
+        const resposta = await fetch(api);
+        const dados    = await resposta.json();
+
+        if (!resposta.ok) {
+
+            carregamento.style.display = "none";
+
+            switch (resposta.status) {
+                case 401:
+                    erro401.style.display = "block";
+                    break;
+
+                case 404:
+                    erro404.style.display = "block";
+                    break;
+
+                default:
+                    erro500.style.display = "block";
+                    break;
+            }
+
+            console.log(`historico: (erro: ${resposta.status}): ${dados.mensagem}`);
+            return;
+        }
+
+        // atribuir nome da demanda
+        nome_demanda.innerText = dados.nome_demanda;
+
+        let historico = dados.historico;
+
+        // Quando vier o Banco de dados, o proprio sql fará a ordenação por data
+        // Enquanto isso, ficará como responsável a parte do Javascript
+        historico = [...historico].sort((altera1, altera2) => 
+            new Date(altera2.data) - new Date(altera1.data)
+        );
+
+        // EXIBIÇÃO
+        if (historico.length !== 0) historico.forEach(alteracao => visualizarHistorico(cards, alteracao));
+        else visualizarVazioDemanda(cards, "null", "SEM HISTÓRICO DE ALTERAÇÕES");
+
+        carregamento.style.display = "none";
+        conteudo.style.display = "block";
+
+    } catch (erro) {
+        carregamento.style.display = "none"
+        erro500.style.display = "flex";
+        console.log(`historico: (FALHA NO SERVIDOR): ${erro.message}`);
+
+    }
 }
-// atribuir nome da demanda
-name_demand.innerText = pacote.nome_demanda;
-
-// EXIBIÇÃO
-if (pacote.historico.length !== 0) pacote.historico.forEach(historico => visualizarHistorico(cards, historico));
-else visualizarVazioDemanda(cards, "null", "SEM HISTÓRICO DE ALTERAÇÕES");
 
 /**
  * Criação de card de histórico na tela
@@ -44,7 +104,8 @@ function visualizarHistorico(divbase, historico) {
     h3.innerText = "ATUALIZADO EM";
 
     const h2 = document.createElement("h2");
-    h2.innerText = historico.data.toLocaleDateString('pt-BR');
+    const data_alteracao = new Date(historico.data);
+    h2.innerText = data_alteracao.toLocaleDateString('pt-BR');
 
     const content = document.createElement("div");
     content.id = "all-demands";
@@ -87,3 +148,5 @@ function visualizarVazioDemanda(divbase, classNotHistorical, text) {
     card.appendChild(title)
     divbase.appendChild(card);
 }
+
+window.addEventListener("DOMContentLoaded", carregarHistorico);
