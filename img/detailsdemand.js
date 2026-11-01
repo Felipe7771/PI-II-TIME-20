@@ -7,7 +7,7 @@ const PORT = 3000;
 app.use(express.json());
 
 // Simulação de base de dados em memória estruturada 
-let db = {
+let database.json = {
   projetos: [
     { id_projeto: 1, titulo_pro: "Sistema de Gestão", descricao_pro: "Portal interno", criado_em: "2026-10-01" }
   ],
@@ -32,7 +32,7 @@ app.get('/api/projetos', (req, res) => {
 
 app.post('/api/projetos', (req, res) => {
   const novoProjeto = { id_projeto: db.projetos.length + 1, ...req.body };
-  db.projetos.push(novoProjeto);
+  database.json.projetos.push(novoProjeto);
   res.status(201).json(novoProjeto);
 });
 
@@ -43,7 +43,7 @@ app.get('/api/utilizadores', (req, res) => {
 
 app.post('/api/utilizadores', (req, res) => {
   const novoUtilizador = { id_utilizador: db.utilizadores.length + 1, ativo: true, ...req.body };
-  db.utilizadores.push(novoUtilizador);
+  database.json.utilizadores.push(novoUtilizador);
   res.status(201).json(novoUtilizador);
 });
 
@@ -54,7 +54,7 @@ app.get('/api/demandas', (req, res) => {
 
 app.post('/api/demandas', (req, res) => {
   const novaDemanda = { id_demanda: db.demandas.length + 1, ...req.body };
-  db.demandas.push(novaDemanda);
+  database.json.demandas.push(novaDemanda);
   res.status(201).json(novaDemanda);
 });
 
@@ -65,7 +65,7 @@ app.get('/api/historico', (req, res) => {
 
 app.post('/api/historico', (req, res) => {
   const novoHistorico = { id_historico: db.historico.length + 1, data_historico: new Date().toISOString(), ...req.body };
-  db.historico.push(novoHistorico);
+  database.json.historico.push(novoHistorico);
   res.status(201).json(novoHistorico);
 });
 
