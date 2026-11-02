@@ -1,6 +1,5 @@
-/* Autor Gabriel Thomaz Gambaroni */
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. Capturar o ID da demanda a partir da URL (ex: detalhes.html?id_demanda=1)
+    // 1. Capturar o ID da demanda a partir da URL
     const parametros = new URLSearchParams(window.location.search);
     const idDemanda = parametros.get("id_demanda") || parametros.get("ra");
 
@@ -11,11 +10,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const tituloDemanda = document.querySelector(".titulo-demanda");
     const descricaoDemanda = document.querySelector(".descricao-demanda");
     const statusTag = document.querySelector(".status-tag");
+    const btnHistorico = document.querySelector("#btn-historico");
 
-    // 2. Carregar dados da demanda e comentários ao iniciar a página
+    // 2. Carregar dados da demanda e histórico ao iniciar a página
     if (idDemanda) {
         carregarDetalhesDemanda(idDemanda);
-        carregarComentarios(idDemanda);
+        carregarHistoricoDemanda(idDemanda);
     } else {
         console.warn("Nenhum ID de demanda encontrado na URL.");
     }
@@ -28,7 +28,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const demanda = await resposta.json();
 
-            // Preenche a tela com os dados do banco
             if (tituloDemanda) tituloDemanda.textContent = demanda.titulo;
             if (descricaoDemanda) descricaoDemanda.textContent = demanda.descricao_dem;
             if (statusTag && demanda.status1) {
@@ -39,25 +38,25 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function carregarComentarios(id) {
+    async function carregarHistoricoDemanda(id) {
         try {
-            const resposta = await fetch(`http://localhost:3000/api/demandas/${id}/comentarios`);
+            const resposta = await fetch(`http://localhost:3000/api/demandas/${id}/historico`);
             if (!resposta.ok) return;
 
-            const comentarios = await resposta.json();
+            const historicoList = await resposta.json();
 
-            if (comentarios.length > 0 && containerLista) {
+            if (historicoList.length > 0 && containerLista) {
                 const mensagemVazia = containerLista.querySelector(".empty-message");
                 if (mensagemVazia) mensagemVazia.remove();
 
-                comentarios.forEach(c => renderizarComentarioNaTela(c.texto));
+                historicoList.forEach(h => renderizarComentarioNaTela(h.descricao_historico));
             }
         } catch (error) {
-            console.error("Erro ao listar comentários:", error);
+            console.error("Erro ao listar histórico:", error);
         }
     }
 
-    // --- VALIDAÇÃO E REGISTRO DE COMENTÁRIOS (POST) ---
+    // --- VALIDAÇÃO E REGISTRO DE HISTÓRICO (POST) ---
     const camposComErro = [inputComentario];
 
     function mostrarErro(campo, mensagem) {
@@ -82,7 +81,9 @@ document.addEventListener("DOMContentLoaded", () => {
             if (campo) {
                 campo.classList.remove("is-invalid");
                 const elementoErro = campo.parentElement.querySelector(".invalid-feedback");
-                if (elementoErro) elementoErro.innerText = "";
+                if (elementoErro) {
+                    elementoErro.innerText = "";
+                }
             }
         });
     }
@@ -95,13 +96,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const valor = inputComentario.value.trim();
 
         if (valor === "") {
-            mostrarErro(inputComentario, "O comentário é obrigatório e não pode ficar vazio.");
+            mostrarErro(inputComentario, "O registro é obrigatório e não pode ficar vazio.");
             formularioValido = false;
         } else if (valor.length < 3) {
-            mostrarErro(inputComentario, "O comentário deve conter no mínimo 3 caracteres.");
+            mostrarErro(inputComentario, "Deve conter no mínimo 3 caracteres.");
             formularioValido = false;
         } else if (valor.length > 250) {
-            mostrarErro(inputComentario, "O comentário não pode exceder 250 caracteres.");
+            mostrarErro(inputComentario, "Não pode exceder 250 caracteres.");
             formularioValido = false;
         }
 
@@ -131,22 +132,20 @@ document.addEventListener("DOMContentLoaded", () => {
             const texto = inputComentario.value.trim();
 
             try {
-                // Envia o novo comentário para a rota da API
-                const resposta = await fetch(`http://localhost:3000/api/demandas/${idDemanda}/comentarios`, {
+                // Envia para a rota de histórico mapeando para descricao_historico
+                const resposta = await fetch(`http://localhost:3000/api/demandas/${idDemanda}/historico`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ texto })
+                    body: JSON.stringify({ descricao_historico: texto })
                 });
 
                 if (!resposta.ok) {
-                    throw new Error("Erro ao salvar o comentário no servidor.");
+                    throw new Error("Erro ao salvar o registro no servidor.");
                 }
 
-                // Remove a mensagem de "Nenhum comentário ainda" se existir
                 const mensagemVazia = containerLista ? containerLista.querySelector(".empty-message") : null;
                 if (mensagemVazia) mensagemVazia.remove();
 
-                // Adiciona visualmente na tela
                 renderizarComentarioNaTela(texto);
 
                 inputComentario.value = "";
@@ -154,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             } catch (error) {
                 console.error("Erro no envio:", error);
-                alert("Não foi possível registrar o comentário.");
+                alert("Não foi possível registrar.");
             }
         }
     }
@@ -171,6 +170,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         inputComentario.addEventListener("keypress", (e) => {
             if (e.key === "Enter") processarEnvio(e);
+        });
+    }
+
+    // Redirecionamento correto para o histórico usando a variável idDemanda
+    if (btnHistorico && idDemanda) {
+        btnHistorico.addEventListener("click", () => {
+            window.location.href = `historical.html?id_demanda=${idDemanda}`;
         });
     }
 });
