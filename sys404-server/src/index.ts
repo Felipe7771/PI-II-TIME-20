@@ -463,42 +463,47 @@ app.listen(PORT, () => {
 
 // --- ROTAS PARA PROJETO ---
 app.get('/api/projetos', (req, res) => {
-  res.json(data.projetos);
+  res.json(data.tables.Projeto);
 });
 
 app.post('/api/projetos', (req, res) => {
-  const novoProjeto = { id_projeto: data.projetos.length + 1, ...req.body };
-  data.projetos.push(novoProjeto);
+  const novoProjeto = { id_projeto: data.tables.Projeto.length + 1, ...req.body };
+  data.tables.Projeto.push(novoProjeto);
   res.status(201).json(novoProjeto);
 });
 
 // --- ROTAS PARA UTILIZADOR ---
 app.get('/api/utilizadores', (req, res) => {
-  res.json(data.utilizadores);
+  res.json(data.tables.Utilizador);
 });
 
 app.post('/api/utilizadores', (req, res) => {
-  const novoUtilizador = { id_utilizador: data.utilizadores.length + 1, ativo: true, ...req.body };
-  data.utilizadores.push(novoUtilizador);
+  const novoUtilizador = { id_utilizador: data.tables.Utilizador.length + 1, ativo: true, ...req.body };
+  data.tables.Utilizador.push(novoUtilizador);
   res.status(201).json(novoUtilizador);
 });
 
 // --- ROTAS PARA DEMANDA ---
 app.get('/api/demandas', (req, res) => {
-  res.json(data.demandas);
+  res.json(data.tables.Demanda);
 });
 
 app.post('/api/demandas', (req, res) => {
-  const novaDemanda = { id_demanda: data.demandas.length + 1, ...req.body };
-  data.demandas.push(novaDemanda);
+  const novaDemanda = { id_demanda: data.tables.Demanda.length + 1, ...req.body };
+  data.tables.Demanda.push(novaDemanda);
   res.status(201).json(novaDemanda);
 });
 
 // --- ROTAS PARA HISTÓRICO ---
 app.get('/api/historico', (req, res) => {
-  res.json(data.historico);
+  res.json(data.tables.Historico);
 });
 
+app.post('/api/historico', (req, res) => {
+  const novoHistorico = { id_historico: data.tables.Historico.length + 1, data_historico: new Date().toISOString(), ...req.body };
+  data.tables.Historico.push(novoHistorico);
+  res.status(201).json(novoHistorico);
+});
 // Vitor Leme Corrêa
 // CRIAÇÃO DE DEMANDA
 
