@@ -421,7 +421,7 @@ app.listen(PORT, () => {
 // DETALHES DEMANDA
 
 // Simulação de base de dados em memória estruturada 
-let db = {
+ data = {
   projetos: [
     { id_projeto: 1, titulo_pro: "Sistema de Gestão", descricao_pro: "Portal interno", criado_em: "2026-10-01" }
   ],
@@ -441,54 +441,41 @@ let db = {
 
 // --- ROTAS PARA PROJETO ---
 app.get('/api/projetos', (req, res) => {
-  res.json(db.projetos);
+  res.json(data.projetos);
 });
 
 app.post('/api/projetos', (req, res) => {
-  const novoProjeto = { id_projeto: db.projetos.length + 1, ...req.body };
-  db.projetos.push(novoProjeto);
+  const novoProjeto = { id_projeto: data.projetos.length + 1, ...req.body };
+  data.projetos.push(novoProjeto);
   res.status(201).json(novoProjeto);
 });
 
 // --- ROTAS PARA UTILIZADOR ---
 app.get('/api/utilizadores', (req, res) => {
-  res.json(db.utilizadores);
+  res.json(data.utilizadores);
 });
 
 app.post('/api/utilizadores', (req, res) => {
-  const novoUtilizador = { id_utilizador: db.utilizadores.length + 1, ativo: true, ...req.body };
-  db.utilizadores.push(novoUtilizador);
+  const novoUtilizador = { id_utilizador: data.utilizadores.length + 1, ativo: true, ...req.body };
+  data.utilizadores.push(novoUtilizador);
   res.status(201).json(novoUtilizador);
 });
 
 // --- ROTAS PARA DEMANDA ---
 app.get('/api/demandas', (req, res) => {
-  res.json(db.demandas);
+  res.json(data.demandas);
 });
 
 app.post('/api/demandas', (req, res) => {
-  const novaDemanda = { id_demanda: db.demandas.length + 1, ...req.body };
-  db.demandas.push(novaDemanda);
+  const novaDemanda = { id_demanda: data.demandas.length + 1, ...req.body };
+  data.demandas.push(novaDemanda);
   res.status(201).json(novaDemanda);
 });
 
 // --- ROTAS PARA HISTÓRICO ---
 app.get('/api/historico', (req, res) => {
-  res.json(db.historico);
+  res.json(data.historico);
 });
-
-app.post('/api/historico', (req, res) => {
-  const novoHistorico = { id_historico: db.historico.length + 1, data_historico: new Date().toISOString(), ...req.body };
-  db.historico.push(novoHistorico);
-  res.status(201).json(novoHistorico);
-});
-
-app.listen(PORT, () => {
-  console.log(`API a correr em http://localhost:${PORT}`);
-});
-
-// Vitor Leme Corrêa
-// CRIAÇÃO DE DEMANDA
 
 // Vitor Leme Corrêa
 // PROJETOS
