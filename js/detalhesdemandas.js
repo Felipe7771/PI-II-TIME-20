@@ -1,5 +1,43 @@
 /* Autor Gabriel Thomaz Gambaroni */
+import data from '../database.json';
+
 document.addEventListener("DOMContentLoaded", () => {
+    // 1. Capturar parâmetros da URL (ex: ?ra=123 ou ?id_demanda=123)
+    const parametros = new URLSearchParams(window.location.search);
+    const ra = parametros.get("ra") || parametros.get("id_demanda");
+
+    // 2. Função assíncrona para buscar os dados da demanda usando fetch
+    async function carregarDemandaDaApi() {
+        if (!ra) {
+            console.warn("Nenhum identificador encontrado na URL.");
+            return;
+        }
+
+        try {
+            const url = `http://localhost:3000/api/demandas/${ra}`;
+            const resposta = await fetch(url);
+
+            // Verificação de erro solicitada
+            if (!resposta.ok) {
+                throw new Error(`Erro HTTP! Status: ${resposta.status}`);
+            }
+
+            const dadosDemanda = await resposta.json();
+            
+            // Exemplo: preencher elementos da tela com os dados vindos da API
+            const tituloDemanda = document.querySelector(".titulo-demanda");
+            if (tituloDemanda && dadosDemanda.titulo) {
+                tituloDemanda.textContent = dadosDemanda.titulo;
+            }
+
+        } catch (error) {
+            console.error("Erro ao carregar os dados:", error);
+        }
+    }
+
+    // Executa a busca ao carregar a página
+    carregarDemandaDaApi();
+
     // Mapeamento dos campos de formulário do comentário
     const formComentario = document.querySelector(".comment-input-group");
     const inputComentario = document.querySelector(".comment-input-group input");
@@ -9,7 +47,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Lista de campos com validação 
     const camposComErro = [inputComentario];
 
-    // Exibição e limpeza de erros-
+    // Exibição e limpeza de erros
     function mostrarErro(campo, mensagem) {
         if (!campo) return;
         campo.classList.add("is-invalid");
@@ -66,38 +104,55 @@ document.addEventListener("DOMContentLoaded", () => {
         return formularioValido;
     }
 
-    // Execução do envio(com processo de validade)-
-    function processarEnvio(e) {
+    // Execução do envio (com processo de validade)
+    async function processarEnvio(e) {
         if (e) e.preventDefault(); // Impede o envio do formulário se existir dados inválidos
 
         if (validarFormulario()) {
             const texto = inputComentario.value.trim();
 
-            // Remove a mensagem de "Nenhum comentário ainda"
-            const mensagemVazia = containerLista ? containerLista.querySelector(".empty-message") : null;
-            if (mensagemVazia) mensagemVazia.remove();
+            try {
+                // Opcional: Enviar o comentário via fetch POST para a API
+                const urlPost = "http://localhost:3000/api/comentarios";
+                const resposta = await fetch(urlPost, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ texto, id_demanda: ra })
+                });
 
-            // Adiciona o comentário à interface
-            const novoComentario = document.createElement("p");
-            novoComentario.style.fontSize = "0.85rem";
-            novoComentario.style.color = "#222222";
-            novoComentario.style.marginBottom = "8px";
-            novoComentario.style.padding = "6px 10px";
-            novoComentario.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
-            novoComentario.style.borderRadius = "4px";
-            novoComentario.style.border = "1px solid rgba(0,0,0,0.1)";
-            novoComentario.textContent = texto;
+                if (!resposta.ok) {
+                    throw new Error("Erro ao salvar o comentário no servidor.");
+                }
 
-            if (containerLista) {
-                containerLista.appendChild(novoComentario);
+                // Remove a mensagem de "Nenhum comentário ainda"
+                const mensagemVazia = containerLista ? containerLista.querySelector(".empty-message") : null;
+                if (mensagemVazia) mensagemVazia.remove();
+
+                // Adiciona o comentário à interface
+                const novoComentario = document.createElement("p");
+                novoComentario.style.fontSize = "0.85rem";
+                novoComentario.style.color = "#222222";
+                novoComentario.style.marginBottom = "8px";
+                novoComentario.style.padding = "6px 10px";
+                novoComentario.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
+                novoComentario.style.borderRadius = "4px";
+                novoComentario.style.border = "1px solid rgba(0,0,0,0.1)";
+                novoComentario.textContent = texto;
+
+                if (containerLista) {
+                    containerLista.appendChild(novoComentario);
+                }
+
+                inputComentario.value = "";
+                limparErros();
+
+            } catch (error) {
+                console.error("Erro ao enviar comentário:", error);
             }
-
-            inputComentario.value = "";
-            limparErros();
         }
     }
 
-    // Eventos do usuario
+    // Eventos do usuário
     if (btnEnviar) {
         btnEnviar.addEventListener("click", processarEnvio);
     }
