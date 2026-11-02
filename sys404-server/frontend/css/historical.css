@@ -243,3 +243,63 @@ section {
     /* Empurra o elemento para o meio do espaço restante */
     margin-bottom: auto;
 }
+
+#aguardando {
+    h2 {
+        font-family: "League Spartan", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 750;
+        font-style: normal;
+        font-size: 1.4rem;
+        text-align: center;
+    }
+}
+
+.waiting-demands {
+    background-color: var(--null-background);
+    box-shadow: none;
+    padding: 1.5vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    h2 {
+        font-family: var(--title1);
+        color: var(--null-text)
+    }
+}
+
+#carregado {
+    display: none;
+}
+
+.error-demands {
+    background-color: var(--null-background);
+    box-shadow: none;
+    padding: 1.5vw;
+    align-items: center;
+    justify-content: center;
+}
+
+#erro400, #erro401, #erro404, #erro500 {
+    display: none;
+    flex-direction: column;
+
+    h2 {
+        font-family: "League Spartan", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 750;
+        font-style: normal;
+        font-size: 1.5rem;
+        text-align: center;
+    }
+
+    p {         
+        font-family: "Geist", sans-serif;;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 1rem;
+        text-align: center;
+    }
+}
