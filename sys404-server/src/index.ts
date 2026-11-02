@@ -478,14 +478,14 @@ app.get('/api/utilizadores', (req, res) => {
 });
 
 app.post('/api/utilizadores', (req, res) => {
-  const novoUtilizador = { id_utilizador: db.utilizadores.length + 1, ativo: true, ...req.body };
+  const novoUtilizador = { id_utilizador: data.utilizadores.length + 1, ativo: true, ...req.body };
   data.utilizadores.push(novoUtilizador);
   res.status(201).json(novoUtilizador);
 });
 
 // --- ROTAS PARA DEMANDA ---
 app.get('/api/demandas', (req, res) => {
-  res.json(db.demandas);
+  res.json(data.demandas);
 });
 
 app.post('/api/demandas', (req, res) => {
@@ -497,16 +497,6 @@ app.post('/api/demandas', (req, res) => {
 // --- ROTAS PARA HISTÓRICO ---
 app.get('/api/historico', (req, res) => {
   res.json(data.historico);
-});
-
-app.post('/api/historico', (req, res) => {
-  const novoHistorico = { id_historico: data.historico.length + 1, data_historico: new Date().toISOString(), ...req.body };
-  data.historico.push(novoHistorico);
-  res.status(201).json(novoHistorico);
-});
-
-app.listen(PORT, () => {
-  console.log(`API a correr em http://localhost:${PORT}`);
 });
 
 // Vitor Leme Corrêa
