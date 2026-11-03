@@ -465,12 +465,14 @@ app.post('/api/utilizadores', (req, res) => {
 });
 
 // --- ROTAS PARA DEMANDA ---
-app.get('/api/demandas', (req, res) => {
+app.get('/api/demandas/:id', (req, res) => {
   res.json(data.tables.Demanda);
+const id = Number(req.params.id);
 });
 
-app.post('/api/demandas', (req, res) => {
+app.post('/api/demandas/:id', (req, res) => {
   const novaDemanda = { id_demanda: data.tables.Demanda.length + 1, ...req.body };
+  const id = Number(req.params.id);
   data.tables.Demanda.push(novaDemanda);
   res.status(201).json(novaDemanda);
 });
