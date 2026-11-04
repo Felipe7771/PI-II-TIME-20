@@ -112,3 +112,63 @@ app.post("/demandas", (req: Request, res: Response): any => {
 app.listen(PORT, () => {
     console.log(`Servidor ativado e a rodar na porta ${PORT}`);
 });
+
+// POST /projetos -> Criar novo projeto
+app.post("/projetos", (req: Request, res: Response): any => {
+    try {
+        const db = readDB();
+        const { titulo_pro, descricao_pro } = req.body;
+
+        if (!titulo_pro || !descricao_pro) {
+            return res.status(400).json({ erro: "Campos obrigatórios ausentes: titulo_pro e descricao_pro." });
+        }
+
+        const projetos = db.tables.Projeto;
+        const novoId = projetos.length > 0 ? Math.max(...projetos.map((p: any) => p.id_projeto)) + 1 : 1;
+        const hoje = new Date().toISOString().split('T')[0];
+
+        const novoProjeto = {
+            id_projeto: novoId,
+            titulo_pro,
+            descricao_pro,
+            criado_em: hoje,
+            status_pro: "ativo" // Nasce automaticamente como ativo
+        };
+
+        db.tables.Projeto.push(novoProjeto);
+        writeDB(db);
+
+        return res.status(201).json(novoProjeto);
+    } catch (error) {
+        return res.status(500).json({ erro: "Erro interno ao criar projeto." });
+    }
+});
+
+// PUT /projetos/:id/finalizar -> "Deletar" (Mudar status para finalizado)
+app.put("/projetos/:id/finalizar", (req: Request, res: Response): any => {
+    try {
+        const db = readDB();
+        const id = parseInt(req.params.id as string);
+
+        const projeto = db.tables.Projeto.find((p: any) => p.id_projeto === id);
+        
+        if (!projeto) {
+            return res.status(404).json({ erro: "Projeto não encontrado." });
+        }
+
+        if (projeto.status_pro === "finalizado") {
+            return res.status(400).json({ erro: "Este projeto já está finalizado." });
+        }
+
+        // Altera apenas o status em vez de apagar
+        projeto.status_pro = "finalizado";
+        writeDB(db);
+
+        return res.status(200).json({ 
+            mensagem: "Projeto finalizado com sucesso.",
+            projeto: projeto 
+        });
+    } catch (error) {
+        return res.status(500).json({ erro: "Erro interno ao finalizar projeto." });
+    }
+});

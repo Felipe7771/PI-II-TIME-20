@@ -6,19 +6,22 @@
         "id_projeto": 1,
         "titulo_pro": "ProjetoPI1",
         "descricao_pro": "Descrição generica",
-        "criado_em": "2026-02-01"
+        "criado_em": "2026-02-01",
+        "status_pro": "ativo"
       },
       {
         "id_projeto": 2,
         "titulo_pro": "ProjetoPI2",
         "descricao_pro": "Descrição generica",
-        "criado_em": "2019-05-03"
+        "criado_em": "2019-05-03",
+        "status_pro": "ativo"
       },
       {
         "id_projeto": 3,
         "titulo_pro": "ProjetoPI3",
         "descricao_pro": "Descrição generica",
-        "criado_em": "2020-06-04"
+        "criado_em": "2020-06-04",
+        "status_pro": "ativo"
       }
     ],
     "Utilizador": [
