@@ -243,3 +243,56 @@ document.addEventListener('click', function(event) {
         caixaSugestoes.classList.add('sugestoes-ocultas');
     }
 });
+
+const inputPrazo = document.getElementById('prazo_finalizacao');
+const mensagemErro = document.getElementById('mensagem_erro_data');
+
+let listaFeriados = [];
+
+async function buscarFeriados() {
+    const anoAtual = new Date().getFullYear();
+    try {
+        const resposta = await fetch(`https://brasilapi.com.br/api/feriados/v1/${anoAtual}`);
+        if (resposta.ok) {
+            listaFeriados = await resposta.json();
+        }
+    } catch (erro) {
+        console.log("Erro ao carregar feriados:", erro);
+    }
+}
+
+buscarFeriados();
+
+inputPrazo.addEventListener('change', function(evento) {
+    const dataEscolhida = evento.target.value; 
+    
+    // Sempre que o utilizador clica numa data nova, esconde o erro antigo primeiro
+    mensagemErro.style.display = 'none';
+    mensagemErro.textContent = '';
+
+    if (!dataEscolhida) return;
+
+    const dataObj = new Date(dataEscolhida + 'T00:00:00');
+    const diaDaSemana = dataObj.getDay(); 
+
+    //Bloquear Finais de Semana
+    if (diaDaSemana === 0 || diaDaSemana === 6) {
+        exibirErroNaTela("Não é possível selecionar finais de semana. Escolha um dia útil.");
+        evento.target.value = ''; // Limpa o calendário
+        return;
+    }
+
+    //Bloquear Feriados
+    const feriado = listaFeriados.find(f => f.date === dataEscolhida);
+    if (feriado) {
+        exibirErroNaTela(`Data inválida: ${feriado.name} é feriado nacional.`);
+        evento.target.value = ''; // Limpa o calendário
+        return;
+    }
+});
+
+// Função auxiliar para mostrar o erro sem usar alert()
+function exibirErroNaTela(texto) {
+    mensagemErro.textContent = texto;
+    mensagemErro.style.display = 'block'; // Mostra a mensagem vermelha na tela
+}
