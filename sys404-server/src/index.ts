@@ -440,53 +440,81 @@ app.listen(PORT, () => {
 });
 
 // Gabriel Thomaz Gambaroni
-// DETALHES DEMANDA
+// DETALHES DEMANDA & HISTÓRICO
 
-// --- ROTAS PARA PROJETO ---
-app.get('/api/projetos', (req, res) => {
-  res.json(data.tables.Projeto);
+// --- ROTA PARA BUSCAR DETALHES DA DEMANDA POR ID ---
+app.get('/api/demandas/:id', (req: Request, res: Response): void => {
+    try {
+        const id = Number(req.params.id);
+        const data = readDatabase();
+        const demandas = data.tables.Demanda || [];
+        
+        const demanda = demandas.find(d => d.id_demanda === id);
+
+        if (!demanda) {
+            res.status(404).json({ erro: "Demanda não encontrada." });
+            return;
+        }
+
+        res.json(demanda);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
+    }
 });
 
-app.post('/api/projetos', (req, res) => {
-  const novoProjeto = { id_projeto: data.tables.Projeto.length + 1, ...req.body };
-  data.tables.Projeto.push(novoProjeto);
-  res.status(201).json(novoProjeto);
+// --- ROTAS PARA HISTÓRICO / COMENTÁRIOS DA DEMANDA ---
+
+// 1. Listar histórico de uma demanda específica
+app.get('/api/demandas/:id/historico', (req: Request, res: Response): void => {
+    try {
+        const id = Number(req.params.id);
+        const data = readDatabase();
+        const historicos = data.tables.Historico || [];
+        
+        // Filtra os registos pertencentes a esta demanda
+        const historicoDemanda = historicos.filter(h => h.id_demanda === id);
+        
+        res.json(historicoDemanda);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao listar o histórico." });
+    }
 });
 
-// --- ROTAS PARA UTILIZADOR ---
-app.get('/api/utilizadores', (req, res) => {
-  res.json(data.tables.Utilizador);
+// 2. Inserir novo registo no histórico/comentários da demanda
+app.post('/api/demandas/:id/historico', (req: Request, res: Response): void => {
+    try {
+        const id = Number(req.params.id);
+        const data = readDatabase();
+
+        if (!data.tables.Historico) {
+            data.tables.Historico = [];
+        }
+
+        const historicos = data.tables.Historico;
+        const novoId = historicos.length > 0
+            ? Math.max(...historicos.map(h => h.id_historico || 0)) + 1
+            : 1;
+
+        const novoHistorico = {
+            id_historico: novoId,
+            id_demanda: id,
+            descricao_historico: req.body.descricao_historico || req.body.texto || "",
+            data_historico: new Date().toISOString(),
+            ...req.body
+        };
+
+        historicos.push(novoHistorico);
+        data.tables.Historico = historicos;
+
+        // Salva as alterações de forma permanente no ficheiro database.json
+        writeDatabase(data);
+
+        res.status(201).json(novoHistorico);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao criar registo no histórico." });
+    }
 });
 
-app.post('/api/utilizadores', (req, res) => {
-  const novoUtilizador = { id_utilizador: data.tables.Utilizador.length + 1, ativo: true, ...req.body };
-  data.tables.Utilizador.push(novoUtilizador);
-  res.status(201).json(novoUtilizador);
-});
-
-// --- ROTAS PARA DEMANDA ---
-app.get('/api/demandas/:id', (req, res) => {
-  res.json(data.tables.Demanda);
-const id = Number(req.params.id);
-});
-
-app.post('/api/demandas/:id', (req, res) => {
-  const novaDemanda = { id_demanda: data.tables.Demanda.length + 1, ...req.body };
-  const id = Number(req.params.id);
-  data.tables.Demanda.push(novaDemanda);
-  res.status(201).json(novaDemanda);
-});
-
-// --- ROTAS PARA HISTÓRICO ---
-app.get('/api/historico', (req, res) => {
-  res.json(data.tables.Historico);
-});
-
-app.post('/api/historico', (req, res) => {
-  const novoHistorico = { id_historico: data.tables.Historico.length + 1, data_historico: new Date().toISOString(), ...req.body };
-  data.tables.Historico.push(novoHistorico);
-  res.status(201).json(novoHistorico);
-});
 // Vitor Leme Corrêa
 // CRIAÇÃO DE DEMANDA
 
