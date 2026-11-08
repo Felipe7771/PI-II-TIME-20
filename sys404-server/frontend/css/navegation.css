@@ -198,6 +198,10 @@
 .nave:hover .seq p {
     opacity: 1;
     max-width: 160px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; 
 }
 
 

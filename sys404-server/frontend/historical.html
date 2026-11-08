@@ -29,9 +29,6 @@
         <!-- Icones do Bootstrap -->
          <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
 
-        <!-- Inclusão CSS sidebar -->
-        <link href="css/sidebar.css" rel="stylesheet" />
-
         <!-- CSS Customizado -->
         <link href="css/historical.css" rel="stylesheet" />
 
@@ -72,7 +69,31 @@
     </div>
 </div>
         <div class="content content-screen">
-            <div class="dashboard">
+            <div class="cards" id='aguardando'>
+                <div class="col-12 col-md-12 waiting-demands">
+                    <h2>CARREGANDO HISTÓRICO ...</h2>
+                </div>
+            </div>
+            <div class="cards" id='erro401'>
+                <div class="col-12 col-md-12 error-demands">
+                    <h2>(SYS401) Demanda não encontrada.</h2>
+                    <p>Tente ver o histórico mais tarde</p>
+                </div>
+            </div>
+            <div class="cards" id='erro404'>
+                <div class="col-12 col-md-12 error-demands">
+                    <h2>(SYS404) Demanda não pode ser localizada.</h2>
+                    <p>Tente ver o histórico mais tarde</p>
+                </div>
+            </div>
+            <div class="cards" id='erro500'>
+                <div class="col-12 col-md-12 error-demands">
+                    <h2>(SYS500) Não foi possível conectar ao Servidor.</h2>
+                    <p>Tente novamente mais tarde</p>
+                </div>
+            </div>
+
+            <div class="dashboard" id="carregado">
                 <header><div class="group-left"><a href="details-demand.html" >&larr; Voltar para Detalhes</a><h1>HISTÓRICO DE DEMANDA</h1></div><h3 id="name_demand">NOME DA DEMANDA</h3></header>
 
                 <div class="cards" id="cards"></div>

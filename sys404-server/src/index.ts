@@ -284,6 +284,28 @@ app.get("/historical/:id_demanda", (req: Request, res: Response) => {
     return res.status(200).json({nome_demanda, historico});
 });
 
+// Felipe Capelletti Andrea
+// NAVEGADOR
+app.get("/sidebar/:id", (req: Request, res: Response) => {
+
+    const id = Number(req.params.id);
+    if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
+
+    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
+    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+
+    const cargo = user.cargo;
+
+    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+
+    // para membro, identificar qual projeto está
+    // para demais, será vazio por inutilidade
+    let id_projeto;
+    if (cargo === "membro") id_projeto = data.tables.Pertencimento.find(registro => registro.id_utilizador === id)?.id_projeto;
+
+    return res.status(200).json({id, nome: user.nome_uti, cargo, id_projeto});
+});
+
 // Yago Marotta Diniz
 // DEMANDAS
 
@@ -438,73 +460,111 @@ app.listen(PORT, () => {
 });
 
 // Gabriel Thomaz Gambaroni
-// DETALHES DEMANDA
+// DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 
-// Simulação de base de dados em memória estruturada 
-let db = {
-  projetos: [
-    { id_projeto: 1, titulo_pro: "Sistema de Gestão", descricao_pro: "Portal interno", criado_em: "2026-10-01" }
-  ],
-  utilizadores: [
-    { id_utilizador: 1, nome_uti: "Colaborador", email: "colaborador@email.com", senha_uti: "123456", cargo: "Desenvolvedor", ativo: true }
-  ],
-  desenvolve: [
-    { id_projeto: 1, id_utilizador: 1 }
-  ],
-  demandas: [
-    { id_demanda: 1, titulo: "Criar tela de login", descricao_dem: "Implementar autenticação JWT", tipo: "Feature", prioridade: "Alta", status1: "Em Progresso", prazo_finalizacao: "2026-10-30", criado_em: "2026-10-10", atualizado_em: "2026-10-12", id_projeto: 1, id_utilizador: 1 }
-  ],
-  historico: [
-    { id_historico: 1, id_demanda: 1, id_utilizador: 1, data_historico: "2026-10-10T10:00:00", descricao_historico: "Demanda criada" }
-  ]
-};
+// --- 1. BUSCAR DETALHES DA DEMANDA POR ID ---
+app.get('/api/demandas/:id', (req: Request, res: Response): void => {
+    try {
+        const id = Number(req.params.id);
+        const data = readDatabase();
+        const demandas = data.tables.Demanda || [];
+        
+        const demanda = demandas.find(d => d.id_demanda === id);
 
-// --- ROTAS PARA PROJETO ---
-app.get('/api/projetos', (req, res) => {
-  res.json(db.projetos);
+        if (!demanda) {
+            res.status(404).json({ erro: "Demanda não encontrada." });
+            return;
+        }
+
+        res.json(demanda);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
+    }
 });
 
-app.post('/api/projetos', (req, res) => {
-  const novoProjeto = { id_projeto: db.projetos.length + 1, ...req.body };
-  db.projetos.push(novoProjeto);
-  res.status(201).json(novoProjeto);
+// --- 2. ROTAS PARA COMENTÁRIOS DA DEMANDA (Tela de Detalhes) ---
+
+// Listar comentários
+app.get('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
+    try {
+        const id = Number(req.params.id);
+        const data = readDatabase();
+        const comentarios = db.tables.Comentario || [];
+        
+        const comentariosDemanda = comentarios.filter(c => c.id_demanda === id);
+        res.status(200).json(comentariosDemanda);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar os comentários." });
+    }
 });
 
-// --- ROTAS PARA UTILIZADOR ---
-app.get('/api/utilizadores', (req, res) => {
-  res.json(db.utilizadores);
+// Adicionar comentário
+app.post('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
+    try {
+        const id = Number(req.params.id);
+        const data = readDatabase();
+
+        if (!data.tables.Comentario) {
+            data.tables.Comentario = [];
+        }
+
+        const comentarios = data.tables.Comentario;
+        const novoId = comentarios.length > 0
+            ? Math.max(...comentarios.map(c => c.id_comentario || 0)) + 1
+            : 1;
+
+        const novoComentario = {
+            ...req.body,
+            id_comentario: novoId,
+            id_demanda: id,
+            texto: req.body.texto || req.body.descricao_historico || "",
+            criado_em: new Date().toISOString()
+        };
+
+        comentarios.push(novoComentario);
+        data.tables.Comentario = comentarios;
+        writeDatabase(data);
+
+        res.status(201).json(novoComentario);
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao guardar o comentário." });
+    }
 });
 
-app.post('/api/utilizadores', (req, res) => {
-  const novoUtilizador = { id_utilizador: db.utilizadores.length + 1, ativo: true, ...req.body };
-  db.utilizadores.push(novoUtilizador);
-  res.status(201).json(novoUtilizador);
-});
+// --- 3. ROTA PARA O HISTÓRICO DE AUDITORIA (Página historical.html) ---
 
-// --- ROTAS PARA DEMANDA ---
-app.get('/api/demandas', (req, res) => {
-  res.json(db.demandas);
-});
+app.get("/historical/:id_demanda", (req: Request, res: Response): void => {
+    try {
+        const id_demanda = Number(req.params.id_demanda);
+        if (!id_demanda) { 
+            res.status(404).json({ mensagem: "Ausência de ID da demanda" });
+            return;
+        }
+        
+        const data = readDatabase();
+        
+        const demanda = (data.tables.Demanda || []).find(registro => registro.id_demanda === id_demanda);
+        if (!demanda) { 
+            res.status(401).json({ mensagem: "Demanda inexistente" });
+            return;
+        }
 
-app.post('/api/demandas', (req, res) => {
-  const novaDemanda = { id_demanda: db.demandas.length + 1, ...req.body };
-  db.demandas.push(novaDemanda);
-  res.status(201).json(novaDemanda);
-});
+        const nome_demanda = demanda.titulo;
+        const data_historico = (data.tables.Historico || []).filter(registro => registro.id_demanda === id_demanda);
 
-// --- ROTAS PARA HISTÓRICO ---
-app.get('/api/historico', (req, res) => {
-  res.json(db.historico);
-});
+        const historico = data_historico.map(alteracao => {
+            const user = (data.tables.Utilizador || []).find(u => u.id_utilizador === alteracao.id_utilizador);
+            return {
+                responsavel: user ? user.nome_uti : "Desconhecido",
+                data: new Date(alteracao.data_historico),
+                alteracao: alteracao.descricao_historico
+            };
+        });
 
-app.post('/api/historico', (req, res) => {
-  const novoHistorico = { id_historico: db.historico.length + 1, data_historico: new Date().toISOString(), ...req.body };
-  db.historico.push(novoHistorico);
-  res.status(201).json(novoHistorico);
-});
-
-app.listen(PORT, () => {
-  console.log(`API a correr em http://localhost:${PORT}`);
+        res.status(200).json({ nome_demanda, historico });
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar o histórico da demanda." });
+    }
 });
 
 // Vitor Leme Corrêa
