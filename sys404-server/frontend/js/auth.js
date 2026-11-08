@@ -1,4 +1,5 @@
 // Erick Kitamura
+// Lê o nome e o cargo salvos no login (login1.js)
 // =============================
 /**
  * Para o HTML no <head> das páginas que precisam de login:
@@ -18,3 +19,5 @@ function sair() {
     localStorage.removeItem("usuario");
     window.location.href = "index.html";
 }
+
+
