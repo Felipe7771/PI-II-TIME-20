@@ -8,37 +8,41 @@ import fs from "fs";
 import path from "path";
 import cors from "cors";
 
+
 const app = express();
 const PORT = 3000;
 
 app.use(express.json());
 app.use(cors());
 
-// Erick KItamura
-// LOGIN
-
+// Erick Kitamura
+// LOGIN (rotas no arquivo src/login.ts)
+// Formato de um usuário na tabela Utilizador do database.json
 interface Usuario {
     id_utilizador: number;
     nome_uti: string;
     email: string;
     senha_uti: string;
-    cargo: string;
-    ativo: boolean;
+    cargo: string; 
+    ativo: boolean;  
 }
 
+// Lista de usuários carregada do database.json
 const usuarios: Usuario[] = data.tables.Utilizador;
 
-
+// Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
 function semSenha(usuario: Usuario) {
     const { senha_uti, ...dados } = usuario;
     return { ...dados, perfil: usuario.cargo };
 }
 
-
+// POST /login
+// Recebe { email, senha } e devolve os dados do usuário (sem senha).
+// O front (login1.js) salva nome_uti e cargo no localStorage.
 app.post("/login", (req: Request, res: Response) => {
     const { email, senha } = req.body ?? {};
 
-
+    // 1) Campos vazios -> 400 (requisição inválida)
     if (!email || !senha) {
         res.status(400).json({
             mensagem: "E-mail e senha são obrigatórios."
@@ -46,10 +50,12 @@ app.post("/login", (req: Request, res: Response) => {
         return;
     }
 
+    // 2) Procura alguém com esse e-mail E essa senha
     const usuario = usuarios.find(
         (u) => u.email === email && u.senha_uti === senha
     );
 
+    // 3) Não achou -> 401 (não autorizado)
     if (!usuario) {
         res.status(401).json({
             mensagem: "E-mail ou senha inválidos."
@@ -57,12 +63,26 @@ app.post("/login", (req: Request, res: Response) => {
         return;
     }
 
+    // 4) Achou, mas está desativado -> 403 (proibido)
+    if (!usuario.ativo) {
+        res.status(403).json({
+            mensagem: "Usuário inativo. Fale com o administrador."
+        });
+        return;
+    }
+
+    // 5) Deu tudo certo -> 200 com os dados do usuário
     res.status(200).json(semSenha(usuario));
 });
 
+// GET /usuarios
+// Lista todos os usuários (sem senha)
 app.get("/usuarios", (_req: Request, res: Response) => {
     res.status(200).json(usuarios.map(semSenha));
 });
+
+
+
 
 // Felipe Capelletti Andrea
 // DASHBOARD
