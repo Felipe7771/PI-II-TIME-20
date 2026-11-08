@@ -1,6 +1,8 @@
 // Este arquivo está compartilhando todas as APIs em um arquivo só para funcionamento global
 // Cada Parte do arquivo ainda continuará autoral, nenhum outro desenvolvedor mexeu e não irá mexer nas APIs dos outros
 
+import "dotenv/config";
+import { initPool, getConn, closePool } from "./db";
 import express, { Request, Response } from "express";
 import data from '../database.json';
 
@@ -9,10 +11,40 @@ import path from "path";
 import cors from "cors";
 
 const app = express();
-const PORT = 3000;
 
 app.use(express.json());
 app.use(cors());
+iniciarServidor();
+
+const PORT = Number(process.env.PORT ?? 3000); // ou a porta programada na .env OU padrão 3000
+
+async function iniciarServidor() {
+    try {
+
+        await initPool();
+        app.listen(PORT, () => {
+            console.log(`Servidor está sendo ativado na porta ${PORT}`);
+        });
+        process.on("SIGINT", encerrarServidor); // trata finalização do servidor (CTRL+C)
+        process.on("SIGTERM", encerrarServidor); // trata finalização do servidor (kill)
+    }
+    catch (erro) {
+        console.error("Falha ao iniciar o servidor: ", erro);
+        process.exit(1);
+    }
+}
+
+async function encerrarServidor() {
+    try {
+        await closePool();
+        console.log("Servidor encerrado com sucesso.");
+        process.exit(0);
+    } 
+    catch (erro) {
+        console.error("Falha ao encerrar o servidor: ", erro);
+        process.exit(1);
+    }
+}
 
 // Erick KItamura
 // LOGIN
@@ -435,9 +467,9 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Servidor está sendo ativado na porta ${PORT}`);
-});
+// app.listen(PORT, () => {
+//     console.log(`Servidor está sendo ativado na porta ${PORT}`);
+// });
 
 // Gabriel Thomaz Gambaroni
 // DETALHES DEMANDA & HISTÓRICO
@@ -446,7 +478,7 @@ app.listen(PORT, () => {
 app.get('/api/demandas/:id', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        const data = readDatabase();
+        // const data = readDatabase();
         const demandas = data.tables.Demanda || [];
         
         const demanda = demandas.find(d => d.id_demanda === id);
@@ -468,7 +500,7 @@ app.get('/api/demandas/:id', (req: Request, res: Response): void => {
 app.get('/api/demandas/:id/historico', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        const data = readDatabase();
+        // const data = readDatabase();
         const historicos = data.tables.Historico || [];
         
         // Filtra os registos pertencentes a esta demanda
@@ -484,7 +516,7 @@ app.get('/api/demandas/:id/historico', (req: Request, res: Response): void => {
 app.post('/api/demandas/:id/historico', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        const data = readDatabase();
+        // const data = readDatabase();
 
         if (!data.tables.Historico) {
             data.tables.Historico = [];
@@ -492,7 +524,7 @@ app.post('/api/demandas/:id/historico', (req: Request, res: Response): void => {
 
         const historicos = data.tables.Historico;
         const novoId = historicos.length > 0
-            ? Math.max(...historicos.map(h => h.id_historico || 0)) + 1
+            ? Math.max(...historicos.map(h => h.id_projeto || 0)) + 1
             : 1;
 
         const novoHistorico = {
