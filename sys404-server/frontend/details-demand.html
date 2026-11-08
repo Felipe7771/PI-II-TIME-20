@@ -9,12 +9,14 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
     <link href="css/navegation.css" rel="stylesheet" />
-        <script src="js/navegation.js" defer></script>
+        <!--script src="js/navegation.js" defer></!--script!-->
+
+
     <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Geist:ital,wght@0,100..900;1,100..900&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet" />
     <script src="js/auth.js" defer></script>
     <script src="js/navegation.js" defer></script>
-    <script src="detalhesdemandas.js" defer></script>    
+    <script src="js/detalhesdemandas.js" defer></script>    
 </head>
 <body>
     <div class='content-screen'>
@@ -56,47 +58,47 @@
         <main class="main-content">
             <div class="ticket-header">
                 <div class="header-top">
-                    <a href="#">&larr; Voltar para Demandas</a>
+                    <a href="#" id="voltar-demandas">&larr; Voltar para Demandas</a>
                 </div>
-                <div class="header-dates">
-                    <span>ATUALIZADO EM: <strong>30/09</strong></span>
-                    <span>PRAZO ATÉ: <strong>30/09</strong></span>
+                <div class="header-dates" >
+                    <span>ATUALIZADO EM: <strong id="atualizar-prazo">30/09</strong></span>
+                    <span>PRAZO ATÉ: <strong id="atualizar-prazo2">30/09</strong></span>
                 </div>
                 <div class="header-title">
                     <span class="ticket-icon">📋</span>
-                    <h2>Nome da Demanda</h2>
+                    <h2 id="Nome">Nome da Demanda</h2>
                 </div>
             </div>
 
             <div class="ticket-body">
                 <div class="details-column">
                     <div class="demand-info">
-                        <h3>TIPO DA DEMANDA</h3>
-                        <span class="priority-level alta">NÍVEL DA DEMANDA</span>
+                        <h3 id="tipo-demanda">TIPO DA DEMANDA</h3>
+                        <span class="priority-level alta" id="nivel-demanda">NÍVEL DA DEMANDA</span>
                         <div class="status-tag">
                             STATUS DA DEMANDA ✏️
                         </div>
-                        <p class="responsible">responsável: <strong>NOME DO CIDADÃO</strong></p>
+                        <p class="responsible">responsável: <strong id="nome-responsavel">NOME DO CIDADÃO</strong></p>
                     </div>
                     <div class="demand-description">
-                        <h4>Descrição:</h4>
-                        <p>Teste</p>
+                        <h4 >Descrição:</h4>
+                        <p id="descricao-demanda">Teste</p>
                     </div>
                 </div> 
 
                 <div class="comments-column">
-                    <button class="btn-history">📅 VER HISTÓRICO</button>
+                    <button class="btn-history" id="btn-history">📅 VER HISTÓRICO</button>
 
                     <div class="comments-box">
                         <h3>COMENTÁRIOS</h3>
                         
-                        <div class="comments-list">
-                            <p class="empty-message">NENHUM COMENTÁRIO FEITO AINDA...</p>
+                        <div class="comments-list" id="container-lista" >
+                            <p class="empty-message" id="empty-message" >NENHUM COMENTÁRIO FEITO AINDA...</p>
                         </div>
 
                         <div class="comment-input-group">
-                            <input type="text" placeholder="Insira seu comentário...">
-                            <button type="button" class="btn-send">▶</button>
+                            <input type="text" placeholder="Insira seu comentário..." id="comentario-input">
+                            <button type="button" class="btn-send" id="btn-send">▶</button>
                         </div>
                     </div>
                 </div>

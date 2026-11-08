@@ -1,21 +1,28 @@
+let projeto;
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. Capturar o ID da demanda a partir da URL
     const parametros = new URLSearchParams(window.location.search);
     const idDemanda = parametros.get("id_demanda") || parametros.get("ra");
+    const tipoDemanda = document.querySelector("#tipo-demanda");
+    const nivelDemanda = document.querySelector("#nivel-demanda");
+    const atualizarPrazo = document.querySelector("#atualizar-prazo");
+    const atualizarPrazo2 = document.querySelector("#atualizar-prazo2");
+    const voltarDemanda = document.querySelector("#voltar-demandas");
+    const nomeResponsavel = document.querySelector("#nome-responsavel");
+    const inputComentario = document.querySelector("#comentario-input");
+    const btnEnviar = document.querySelector(".btn-send");
+    const containerLista = document.querySelector("#container-lista");
+    const tituloDemanda = document.querySelector("#Nome");
+    const descricaoDemanda = document.querySelector("#descricao-demanda");
+    const statusTag = document.querySelector(".status-tag");
+    const btnHistorico = document.querySelector(".btn-history");
+    // 1. Capturar o ID da demanda a partir da URL
 
     // Mapeamento dos elementos da interface
-    const inputComentario = document.querySelector(".comment-input-group input");
-    const btnEnviar = document.querySelector(".btn-send");
-    const containerLista = document.querySelector(".comments-list");
-    const tituloDemanda = document.querySelector(".titulo-demanda");
-    const descricaoDemanda = document.querySelector(".descricao-demanda");
-    const statusTag = document.querySelector(".status-tag");
-    const btnHistorico = document.querySelector("#btn-historico");
 
     // 2. Carregar dados da demanda e histórico ao iniciar a página
     if (idDemanda) {
         carregarDetalhesDemanda(idDemanda);
-        carregarHistoricoDemanda(idDemanda);
+        carregarHistoricoComentarios(idDemanda);
     } else {
         console.warn("Nenhum ID de demanda encontrado na URL.");
     }
@@ -27,20 +34,27 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!resposta.ok) throw new Error("Erro ao buscar dados da demanda.");
 
             const demanda = await resposta.json();
+            projeto = demanda.id_projeto;
+            voltarDemanda.href = `demands.html?id_projeto=${projeto}`
 
             if (tituloDemanda) tituloDemanda.textContent = demanda.titulo;
             if (descricaoDemanda) descricaoDemanda.textContent = demanda.descricao_dem;
-            if (statusTag && demanda.status1) {
-                statusTag.childNodes[0].textContent = demanda.status1.toUpperCase() + " ";
+            if (statusTag && demanda["status"]) {
+                statusTag.childNodes[0].textContent = demanda["status"].toUpperCase() + " ";
             }
+            if (tipoDemanda) tipoDemanda.textContent = demanda.tipo;
+            if (nivelDemanda) nivelDemanda.textContent = demanda.prioridade;
+            if (atualizarPrazo) atualizarPrazo.textContent = new Date (demanda.atualizado_em).toLocaleDateString('pt-BR');
+            if (atualizarPrazo2) atualizarPrazo2.textContent = new Date (demanda.prazo_finalizacao).toLocaleDateString('pt-BR');
+            if (nomeResponsavel) nomeResponsavel.textContent = demanda.responsavel;
         } catch (error) {
             console.error("Erro ao carregar detalhes:", error);
         }
     }
 
-    async function carregarHistoricoDemanda(id) {
+    async function carregarHistoricoComentarios(id) {
         try {
-            const resposta = await fetch(`http://localhost:3000/api/demandas/${id}/historico`);
+            const resposta = await fetch(`http://localhost:3000/api/demandas/${id}/comentarios`);
             if (!resposta.ok) return;
 
             const historicoList = await resposta.json();
@@ -49,7 +63,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const mensagemVazia = containerLista.querySelector(".empty-message");
                 if (mensagemVazia) mensagemVazia.remove();
 
-                historicoList.forEach(h => renderizarComentarioNaTela(h.descricao_historico));
+                historicoList.forEach(h => renderizarComentarioNaTela(h.texto, h.data, h.responsavel));
+                
             }
         } catch (error) {
             console.error("Erro ao listar histórico:", error);
@@ -109,7 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return formularioValido;
     }
 
-    function renderizarComentarioNaTela(texto) {
+    function renderizarComentarioNaTela(texto, data, responsavel) {
         const novoComentario = document.createElement("p");
         novoComentario.style.fontSize = "0.85rem";
         novoComentario.style.color = "#222222";
@@ -118,25 +133,26 @@ document.addEventListener("DOMContentLoaded", () => {
         novoComentario.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
         novoComentario.style.borderRadius = "4px";
         novoComentario.style.border = "1px solid rgba(0,0,0,0.1)";
-        novoComentario.textContent = texto;
+        novoComentario.textContent = texto + data + responsavel;
 
         if (containerLista) {
             containerLista.appendChild(novoComentario);
         }
     }
 
-    async function processarEnvio(e) {
+    async function processarEnvio(e=null) {
         if (e) e.preventDefault();
 
-        if (validarFormulario()) {
+
+        // if (validarFormulario()) {
             const texto = inputComentario.value.trim();
 
             try {
                 // Envia para a rota de histórico mapeando para descricao_historico
-                const resposta = await fetch(`http://localhost:3000/api/demandas/${idDemanda}/historico`, {
+                const resposta = await fetch(`http://localhost:3000/api/demandas/${idDemanda}/comentarios`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ descricao_historico: texto })
+                    body: JSON.stringify({ descricao_historico: texto, id_utilizador: localStorage.getItem("usuario") })
                 });
 
                 if (!resposta.ok) {
@@ -155,7 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 console.error("Erro no envio:", error);
                 alert("Não foi possível registrar.");
             }
-        }
+        // }
     }
 
     // --- EVENTOS DO UTILIZADOR ---

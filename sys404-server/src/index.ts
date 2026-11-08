@@ -442,11 +442,10 @@ app.listen(PORT, () => {
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 
-// --- 1. BUSCAR DETALHES DA DEMANDA POR ID ---
+// --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 
 app.get('/api/demandas/:id', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        const data = readDatabase();
         const demandas = data.tables.Demanda || [];
         
         const demanda = demandas.find(d => d.id_demanda === id);
@@ -455,8 +454,9 @@ app.get('/api/demandas/:id', (req: Request, res: Response): void => {
             res.status(404).json({ erro: "Demanda não encontrada." });
             return;
         }
+       const nome_responsavel = {...demanda, responsavel: data.tables.Utilizador.find(user => user.id_utilizador === demanda.id_utilizador)?.nome_uti || "Não tem Responsavel"}
 
-        res.json(demanda);
+        res.json(nome_responsavel);
     } catch (error) {
         res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
     }
@@ -468,11 +468,20 @@ app.get('/api/demandas/:id', (req: Request, res: Response): void => {
 app.get('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        const data = readDatabase();
-        const comentarios = db.tables.Comentario || [];
-        
+        const comentarios = data.tables.Comentario || [];
         const comentariosDemanda = comentarios.filter(c => c.id_demanda === id);
-        res.status(200).json(comentariosDemanda);
+
+        const historico_comentarios = comentariosDemanda.map(comentario => {
+        return {
+                texto: comentario.texto,
+                data: new Date(comentario.data_comentario),
+                responsavel: data.tables.Utilizador.find(user => user.id_utilizador === comentario.id_utilizador)?.nome_uti || "Desconhecido"
+            };
+        });
+
+
+        
+        res.status(200).json(historico_comentarios);
     } catch (error) {
         res.status(500).json({ error: "Erro ao buscar os comentários." });
     }
@@ -482,7 +491,6 @@ app.get('/api/demandas/:id/comentarios', (req: Request, res: Response): void => 
 app.post('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        const data = readDatabase();
 
         if (!data.tables.Comentario) {
             data.tables.Comentario = [];
@@ -494,15 +502,15 @@ app.post('/api/demandas/:id/comentarios', (req: Request, res: Response): void =>
             : 1;
 
         const novoComentario = {
-            ...req.body,
+            id_utilizador: Number(req.body.id_utilizador),
             id_comentario: novoId,
             id_demanda: id,
             texto: req.body.texto || req.body.descricao_historico || "",
-            criado_em: new Date().toISOString()
+            data_comentario: new Date().toISOString().split('T')[0]
         };
 
         comentarios.push(novoComentario);
-        data.tables.Comentario = comentarios;
+        data.tables.Comentario = comentarios; 
         writeDatabase(data);
 
         res.status(201).json(novoComentario);
@@ -520,8 +528,6 @@ app.get("/historical/:id_demanda", (req: Request, res: Response): void => {
             res.status(404).json({ mensagem: "Ausência de ID da demanda" });
             return;
         }
-        
-        const data = readDatabase();
         
         const demanda = (data.tables.Demanda || []).find(registro => registro.id_demanda === id_demanda);
         if (!demanda) { 
