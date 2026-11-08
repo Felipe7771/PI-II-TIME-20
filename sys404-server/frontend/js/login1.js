@@ -1,5 +1,7 @@
 // Erick Kitamura
 
+const API_URL = "http://localhost:3000";
+
 const formulario = document.querySelector("#formLogin");
 const campoEmail = document.querySelector("#email");
 const campoSenha = document.querySelector("#senha");
@@ -46,7 +48,31 @@ formulario.addEventListener("submit", function (event) {
     }
 
     if (formValido) {
-        alert("Login realizado com sucesso!");
-        formulario.reset();
+        fazerLogin(email, senha);
     }
 });
+
+// Envia e-mail e senha para a API e, se der certo, salva o usuário e vai para o dashboard
+async function fazerLogin(email, senha) {
+    try {
+        const resposta = await fetch(`${API_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, senha })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            mostrarErro(campoSenha, erroSenha, dados.mensagem);
+            return;
+        }
+
+        // Salva o usuário logado para as outras telas saberem quem é e qual o cargo
+        localStorage.setItem("usuario", dados.id_utilizador);
+
+        window.location.href = "dashboard.html";
+    } catch (erro) {
+        mostrarErro(campoSenha, erroSenha, "Não foi possível conectar ao servidor. Verifique se a API está rodando.");
+    }
+}
