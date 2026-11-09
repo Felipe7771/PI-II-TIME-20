@@ -25,29 +25,47 @@ const app = (0, express_1.default)();
 const PORT = 3000;
 app.use(express_1.default.json());
 app.use((0, cors_1.default)());
+// Lista de usuários carregada do database.json
 const usuarios = database_json_1.default.tables.Utilizador;
+// Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
 function semSenha(usuario) {
     const { senha_uti } = usuario, dados = __rest(usuario, ["senha_uti"]);
     return Object.assign(Object.assign({}, dados), { perfil: usuario.cargo });
 }
+// POST /login
+// Recebe { email, senha } e devolve os dados do usuário (sem senha).
+// O front (login1.js) salva nome_uti e cargo no localStorage.
 app.post("/login", (req, res) => {
     var _a;
     const { email, senha } = (_a = req.body) !== null && _a !== void 0 ? _a : {};
+    // 1) Campos vazios -> 400 (requisição inválida)
     if (!email || !senha) {
         res.status(400).json({
             mensagem: "E-mail e senha são obrigatórios."
         });
         return;
     }
+    // 2) Procura alguém com esse e-mail E essa senha
     const usuario = usuarios.find((u) => u.email === email && u.senha_uti === senha);
+    // 3) Não achou -> 401 (não autorizado)
     if (!usuario) {
         res.status(401).json({
             mensagem: "E-mail ou senha inválidos."
         });
         return;
     }
+    // 4) Achou, mas está desativado -> 403 (proibido)
+    if (!usuario.ativo) {
+        res.status(403).json({
+            mensagem: "Usuário inativo. Fale com o administrador."
+        });
+        return;
+    }
+    // 5) Deu tudo certo -> 200 com os dados do usuário
     res.status(200).json(semSenha(usuario));
 });
+// GET /usuarios
+// Lista todos os usuários (sem senha)
 app.get("/usuarios", (_req, res) => {
     res.status(200).json(usuarios.map(semSenha));
 });
@@ -316,42 +334,101 @@ app.listen(PORT, () => {
     console.log(`Servidor está sendo ativado na porta ${PORT}`);
 });
 // Gabriel Thomaz Gambaroni
-// DETALHES DEMANDA
-// --- ROTAS PARA PROJETO ---
-app.get('/api/projetos', (req, res) => {
-    res.json(database_json_1.default.tables.Projeto);
+// DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
+// --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 
+app.get('/api/demandas/:id', (req, res) => {
+    var _a;
+    try {
+        const id = Number(req.params.id);
+        const demandas = database_json_1.default.tables.Demanda || [];
+        const demanda = demandas.find(d => d.id_demanda === id);
+        if (!demanda) {
+            res.status(404).json({ erro: "Demanda não encontrada." });
+            return;
+        }
+        const nome_responsavel = Object.assign(Object.assign({}, demanda), { responsavel: ((_a = database_json_1.default.tables.Utilizador.find(user => user.id_utilizador === demanda.id_utilizador)) === null || _a === void 0 ? void 0 : _a.nome_uti) || "Não tem Responsavel" });
+        res.json(nome_responsavel);
+    }
+    catch (error) {
+        res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
+    }
 });
-app.post('/api/projetos', (req, res) => {
-    const novoProjeto = Object.assign({ id_projeto: database_json_1.default.tables.Projeto.length + 1 }, req.body);
-    database_json_1.default.tables.Projeto.push(novoProjeto);
-    res.status(201).json(novoProjeto);
+// --- 2. ROTAS PARA COMENTÁRIOS DA DEMANDA (Tela de Detalhes) ---
+// Listar comentários
+app.get('/api/demandas/:id/comentarios', (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        const comentarios = database_json_1.default.tables.Comentario || [];
+        const comentariosDemanda = comentarios.filter(c => c.id_demanda === id);
+        const historico_comentarios = comentariosDemanda.map(comentario => {
+            var _a;
+            return {
+                texto: comentario.texto,
+                data: new Date(comentario.data_comentario),
+                responsavel: ((_a = database_json_1.default.tables.Utilizador.find(user => user.id_utilizador === comentario.id_utilizador)) === null || _a === void 0 ? void 0 : _a.nome_uti) || "Desconhecido"
+            };
+        });
+        res.status(200).json(historico_comentarios);
+    }
+    catch (error) {
+        res.status(500).json({ error: "Erro ao buscar os comentários." });
+    }
 });
-// --- ROTAS PARA UTILIZADOR ---
-app.get('/api/utilizadores', (req, res) => {
-    res.json(database_json_1.default.tables.Utilizador);
+// Adicionar comentário
+app.post('/api/demandas/:id/comentarios', (req, res) => {
+    try {
+        const id = Number(req.params.id);
+        if (!database_json_1.default.tables.Comentario) {
+            database_json_1.default.tables.Comentario = [];
+        }
+        const comentarios = database_json_1.default.tables.Comentario;
+        const novoId = comentarios.length > 0
+            ? Math.max(...comentarios.map(c => c.id_comentario || 0)) + 1
+            : 1;
+        const novoComentario = {
+            id_utilizador: Number(req.body.id_utilizador),
+            id_comentario: novoId,
+            id_demanda: id,
+            texto: req.body.texto || req.body.descricao_historico || "",
+            data_comentario: new Date().toISOString().split('T')[0]
+        };
+        comentarios.push(novoComentario);
+        database_json_1.default.tables.Comentario = comentarios;
+        writeDatabase(database_json_1.default);
+        res.status(201).json(novoComentario);
+    }
+    catch (error) {
+        res.status(500).json({ error: "Erro ao guardar o comentário." });
+    }
 });
-app.post('/api/utilizadores', (req, res) => {
-    const novoUtilizador = Object.assign({ id_utilizador: database_json_1.default.tables.Utilizador.length + 1, ativo: true }, req.body);
-    database_json_1.default.tables.Utilizador.push(novoUtilizador);
-    res.status(201).json(novoUtilizador);
-});
-// --- ROTAS PARA DEMANDA ---
-app.get('/api/demandas', (req, res) => {
-    res.json(database_json_1.default.tables.Demanda);
-});
-app.post('/api/demandas', (req, res) => {
-    const novaDemanda = Object.assign({ id_demanda: database_json_1.default.tables.Demanda.length + 1 }, req.body);
-    database_json_1.default.tables.Demanda.push(novaDemanda);
-    res.status(201).json(novaDemanda);
-});
-// --- ROTAS PARA HISTÓRICO ---
-app.get('/api/historico', (req, res) => {
-    res.json(database_json_1.default.tables.Historico);
-});
-app.post('/api/historico', (req, res) => {
-    const novoHistorico = Object.assign({ id_historico: database_json_1.default.tables.Historico.length + 1, data_historico: new Date().toISOString() }, req.body);
-    database_json_1.default.tables.Historico.push(novoHistorico);
-    res.status(201).json(novoHistorico);
+// --- 3. ROTA PARA O HISTÓRICO DE AUDITORIA (Página historical.html) ---
+app.get("/historical/:id_demanda", (req, res) => {
+    try {
+        const id_demanda = Number(req.params.id_demanda);
+        if (!id_demanda) {
+            res.status(404).json({ mensagem: "Ausência de ID da demanda" });
+            return;
+        }
+        const demanda = (database_json_1.default.tables.Demanda || []).find(registro => registro.id_demanda === id_demanda);
+        if (!demanda) {
+            res.status(401).json({ mensagem: "Demanda inexistente" });
+            return;
+        }
+        const nome_demanda = demanda.titulo;
+        const data_historico = (database_json_1.default.tables.Historico || []).filter(registro => registro.id_demanda === id_demanda);
+        const historico = data_historico.map(alteracao => {
+            const user = (database_json_1.default.tables.Utilizador || []).find(u => u.id_utilizador === alteracao.id_utilizador);
+            return {
+                responsavel: user ? user.nome_uti : "Desconhecido",
+                data: new Date(alteracao.data_historico),
+                alteracao: alteracao.descricao_historico
+            };
+        });
+        res.status(200).json({ nome_demanda, historico });
+    }
+    catch (error) {
+        res.status(500).json({ error: "Erro ao buscar o histórico da demanda." });
+    }
 });
 // Vitor Leme Corrêa
 // CRIAÇÃO DE DEMANDA

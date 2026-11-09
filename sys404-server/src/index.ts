@@ -10,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import cors from "cors";
 
+
 const app = express();
 
 app.use(express.json());
@@ -46,31 +47,34 @@ async function encerrarServidor() {
     }
 }
 
-// Erick KItamura
-// LOGIN
-
+// Erick Kitamura
+// LOGIN (rotas no arquivo src/login.ts)
+// Formato de um usuário na tabela Utilizador do database.json
 interface Usuario {
     id_utilizador: number;
     nome_uti: string;
     email: string;
     senha_uti: string;
-    cargo: string;
-    ativo: boolean;
+    cargo: string; 
+    ativo: boolean;  
 }
 
+// Lista de usuários carregada do database.json
 const usuarios: Usuario[] = data.tables.Utilizador;
 
-
+// Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
 function semSenha(usuario: Usuario) {
     const { senha_uti, ...dados } = usuario;
     return { ...dados, perfil: usuario.cargo };
 }
 
-
+// POST /login
+// Recebe { email, senha } e devolve os dados do usuário (sem senha).
+// O front (login1.js) salva nome_uti e cargo no localStorage.
 app.post("/login", (req: Request, res: Response) => {
     const { email, senha } = req.body ?? {};
 
-
+    // 1) Campos vazios -> 400 (requisição inválida)
     if (!email || !senha) {
         res.status(400).json({
             mensagem: "E-mail e senha são obrigatórios."
@@ -78,10 +82,12 @@ app.post("/login", (req: Request, res: Response) => {
         return;
     }
 
+    // 2) Procura alguém com esse e-mail E essa senha
     const usuario = usuarios.find(
         (u) => u.email === email && u.senha_uti === senha
     );
 
+    // 3) Não achou -> 401 (não autorizado)
     if (!usuario) {
         res.status(401).json({
             mensagem: "E-mail ou senha inválidos."
@@ -89,12 +95,26 @@ app.post("/login", (req: Request, res: Response) => {
         return;
     }
 
+    // 4) Achou, mas está desativado -> 403 (proibido)
+    if (!usuario.ativo) {
+        res.status(403).json({
+            mensagem: "Usuário inativo. Fale com o administrador."
+        });
+        return;
+    }
+
+    // 5) Deu tudo certo -> 200 com os dados do usuário
     res.status(200).json(semSenha(usuario));
 });
 
+// GET /usuarios
+// Lista todos os usuários (sem senha)
 app.get("/usuarios", (_req: Request, res: Response) => {
     res.status(200).json(usuarios.map(semSenha));
 });
+
+
+
 
 // Felipe Capelletti Andrea
 // DASHBOARD
@@ -472,13 +492,12 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
 // });
 
 // Gabriel Thomaz Gambaroni
-// DETALHES DEMANDA & HISTÓRICO
+// DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 
-// --- ROTA PARA BUSCAR DETALHES DA DEMANDA POR ID ---
+// --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 
 app.get('/api/demandas/:id', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        // const data = readDatabase();
         const demandas = data.tables.Demanda || [];
         
         const demanda = demandas.find(d => d.id_demanda === id);
@@ -487,63 +506,102 @@ app.get('/api/demandas/:id', (req: Request, res: Response): void => {
             res.status(404).json({ erro: "Demanda não encontrada." });
             return;
         }
+       const nome_responsavel = {...demanda, responsavel: data.tables.Utilizador.find(user => user.id_utilizador === demanda.id_utilizador)?.nome_uti || "Não tem Responsavel"}
 
-        res.json(demanda);
+        res.json(nome_responsavel);
     } catch (error) {
         res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
     }
 });
 
-// --- ROTAS PARA HISTÓRICO / COMENTÁRIOS DA DEMANDA ---
+// --- 2. ROTAS PARA COMENTÁRIOS DA DEMANDA (Tela de Detalhes) ---
 
-// 1. Listar histórico de uma demanda específica
-app.get('/api/demandas/:id/historico', (req: Request, res: Response): void => {
+// Listar comentários
+app.get('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        // const data = readDatabase();
-        const historicos = data.tables.Historico || [];
+        const comentarios = data.tables.Comentario || [];
+        const comentariosDemanda = comentarios.filter(c => c.id_demanda === id);
+
+        const historico_comentarios = comentariosDemanda.map(comentario => {
+        return {
+                texto: comentario.texto,
+                data: new Date(comentario.data_comentario),
+                responsavel: data.tables.Utilizador.find(user => user.id_utilizador === comentario.id_utilizador)?.nome_uti || "Desconhecido"
+            };
+        });
+
+
         
-        // Filtra os registos pertencentes a esta demanda
-        const historicoDemanda = historicos.filter(h => h.id_demanda === id);
-        
-        res.json(historicoDemanda);
+        res.status(200).json(historico_comentarios);
     } catch (error) {
-        res.status(500).json({ error: "Erro ao listar o histórico." });
+        res.status(500).json({ error: "Erro ao buscar os comentários." });
     }
 });
 
-// 2. Inserir novo registo no histórico/comentários da demanda
-app.post('/api/demandas/:id/historico', (req: Request, res: Response): void => {
+// Adicionar comentário
+app.post('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
     try {
         const id = Number(req.params.id);
-        // const data = readDatabase();
 
-        if (!data.tables.Historico) {
-            data.tables.Historico = [];
+        if (!data.tables.Comentario) {
+            data.tables.Comentario = [];
         }
 
-        const historicos = data.tables.Historico;
-        const novoId = historicos.length > 0
-            ? Math.max(...historicos.map(h => h.id_projeto || 0)) + 1
+        const comentarios = data.tables.Comentario;
+        const novoId = comentarios.length > 0
+            ? Math.max(...comentarios.map(c => c.id_comentario || 0)) + 1
             : 1;
 
-        const novoHistorico = {
-            id_historico: novoId,
+        const novoComentario = {
+            id_utilizador: Number(req.body.id_utilizador),
+            id_comentario: novoId,
             id_demanda: id,
-            descricao_historico: req.body.descricao_historico || req.body.texto || "",
-            data_historico: new Date().toISOString(),
-            ...req.body
+            texto: req.body.texto || req.body.descricao_historico || "",
+            data_comentario: new Date().toISOString().split('T')[0]
         };
 
-        historicos.push(novoHistorico);
-        data.tables.Historico = historicos;
-
-        // Salva as alterações de forma permanente no ficheiro database.json
+        comentarios.push(novoComentario);
+        data.tables.Comentario = comentarios; 
         writeDatabase(data);
 
-        res.status(201).json(novoHistorico);
+        res.status(201).json(novoComentario);
     } catch (error) {
-        res.status(500).json({ error: "Erro ao criar registo no histórico." });
+        res.status(500).json({ error: "Erro ao guardar o comentário." });
+    }
+});
+
+// --- 3. ROTA PARA O HISTÓRICO DE AUDITORIA (Página historical.html) ---
+
+app.get("/historical/:id_demanda", (req: Request, res: Response): void => {
+    try {
+        const id_demanda = Number(req.params.id_demanda);
+        if (!id_demanda) { 
+            res.status(404).json({ mensagem: "Ausência de ID da demanda" });
+            return;
+        }
+        
+        const demanda = (data.tables.Demanda || []).find(registro => registro.id_demanda === id_demanda);
+        if (!demanda) { 
+            res.status(401).json({ mensagem: "Demanda inexistente" });
+            return;
+        }
+
+        const nome_demanda = demanda.titulo;
+        const data_historico = (data.tables.Historico || []).filter(registro => registro.id_demanda === id_demanda);
+
+        const historico = data_historico.map(alteracao => {
+            const user = (data.tables.Utilizador || []).find(u => u.id_utilizador === alteracao.id_utilizador);
+            return {
+                responsavel: user ? user.nome_uti : "Desconhecido",
+                data: new Date(alteracao.data_historico),
+                alteracao: alteracao.descricao_historico
+            };
+        });
+
+        res.status(200).json({ nome_demanda, historico });
+    } catch (error) {
+        res.status(500).json({ error: "Erro ao buscar o histórico da demanda." });
     }
 });
 
