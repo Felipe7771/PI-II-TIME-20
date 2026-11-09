@@ -1,6 +1,8 @@
 // Este arquivo está compartilhando todas as APIs em um arquivo só para funcionamento global
 // Cada Parte do arquivo ainda continuará autoral, nenhum outro desenvolvedor mexeu e não irá mexer nas APIs dos outros
 
+import "dotenv/config";
+import { initPool, getConn, closePool } from "./db";
 import express, { Request, Response } from "express";
 import data from '../database.json';
 
@@ -10,10 +12,40 @@ import cors from "cors";
 
 
 const app = express();
-const PORT = 3000;
 
 app.use(express.json());
 app.use(cors());
+iniciarServidor();
+
+const PORT = Number(process.env.PORT ?? 3000); // ou a porta programada na .env OU padrão 3000
+
+async function iniciarServidor() {
+    try {
+
+        await initPool();
+        app.listen(PORT, () => {
+            console.log(`Servidor está sendo ativado na porta ${PORT}`);
+        });
+        process.on("SIGINT", encerrarServidor); // trata finalização do servidor (CTRL+C)
+        process.on("SIGTERM", encerrarServidor); // trata finalização do servidor (kill)
+    }
+    catch (erro) {
+        console.error("Falha ao iniciar o servidor: ", erro);
+        process.exit(1);
+    }
+}
+
+async function encerrarServidor() {
+    try {
+        await closePool();
+        console.log("Servidor encerrado com sucesso.");
+        process.exit(0);
+    } 
+    catch (erro) {
+        console.error("Falha ao encerrar o servidor: ", erro);
+        process.exit(1);
+    }
+}
 
 // Erick Kitamura
 // LOGIN (rotas no arquivo src/login.ts)
@@ -455,9 +487,9 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Servidor está sendo ativado na porta ${PORT}`);
-});
+// app.listen(PORT, () => {
+//     console.log(`Servidor está sendo ativado na porta ${PORT}`);
+// });
 
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
