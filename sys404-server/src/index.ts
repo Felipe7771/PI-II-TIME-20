@@ -27,7 +27,7 @@ async function iniciarServidor() {
             console.log(`Servidor está sendo ativado na porta ${PORT}`);
         });
         process.on("SIGINT", encerrarServidor); // trata finalização do servidor (CTRL+C)
-        process.on("SIGTERM", encerrarServidor); // trata finalização do servidor (kill)
+        process.on("SIGTERM", encerrarServidor); // trata finalização do ambiente
     }
     catch (erro) {
         console.error("Falha ao iniciar o servidor: ", erro);
