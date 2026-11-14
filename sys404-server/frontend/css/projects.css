@@ -80,7 +80,7 @@ input::placeholder {
     display: flex;
     flex-wrap: wrap; 
     gap: 20px;       
-    width: 75%;      
+    width: 80%;      
     margin: 20px auto;
     align-items: flex-start;
     justify-content: center;

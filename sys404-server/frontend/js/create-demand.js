@@ -1,3 +1,34 @@
+// Carrega os projetos do usuário logado no <select> do formulário
+async function carregarProjetosSelect() {
+    const selectProjeto = document.querySelector('.opcao');
+    if (!selectProjeto) return;
+
+    try {
+        const usuarioId = localStorage.getItem("usuario") || 1;
+        const resposta = await fetch(`http://localhost:3000/projetos/${usuarioId}`);
+        const projetos = await resposta.json();
+
+        if (resposta.ok && Array.isArray(projetos)) {
+            selectProjeto.innerHTML = '<option value="">Selecione o projeto...</option>';
+            
+            projetos.forEach(proj => {
+                const option = document.createElement('option');
+                option.value = proj.id_projeto;
+                option.textContent = proj.titulo_pro;
+                selectProjeto.appendChild(option);
+            });
+        }
+    } catch (erro) {
+        console.error("Erro ao carregar projetos para o select:", erro);
+    }
+}
+
+// Chame essa função junto com o carregamento dos feriados
+window.addEventListener('DOMContentLoaded', () => {
+    carregarProjetosSelect();
+});
+
+
 window.addEventListener('DOMContentLoaded', () => {
     const campoData = document.querySelector('.data-demanda');
     const dataAtual = new Date();
@@ -8,14 +39,31 @@ window.addEventListener('DOMContentLoaded', () => {
     campoData.setAttribute('min', hojeFormatado);
 });
 
-document.querySelector('form').addEventListener('submit', function(event) {
+document.querySelector('form').addEventListener('submit', async function(event) {
     event.preventDefault();
 
     // Limpar mensagens e bordas de erro de tentativas anteriores
     document.querySelectorAll('.erro-mensagem').forEach(msg => msg.remove());
     document.querySelectorAll('.erro-borda').forEach(campo => campo.classList.remove('erro-borda'));
 
+    const dataAtualObj = new Date();
+    dataAtualObj.setMinutes(dataAtualObj.getMinutes() - dataAtualObj.getTimezoneOffset());
+    const hojeFormatado = dataAtualObj.toISOString().split('T')[0];
+    const diaDaSemanaHoje = dataAtualObj.getDay();
+
+    if (diaDaSemanaHoje === 0 || diaDaSemanaHoje === 6) {
+        exibirErroNaTela("Não é permitido criar demandas aos finais de semana.");
+        return;
+    }
+
+    const feriadoHoje = listaFeriados.find(f => f.date === hojeFormatado);
+    if (feriadoHoje) {
+        exibirErroNaTela(`Não é permitido criar demandas em feriados nacionais (${feriadoHoje.name}).`);
+        return;
+    }
+    
     let formValido = true;
+
 
     // Função auxiliar genérica
     function validarCampo(seletor, mensagemErro) {
@@ -78,10 +126,43 @@ document.querySelector('form').addEventListener('submit', function(event) {
     }
 
     //Se tudo estiver correto, mostra o popup em vez do alert
-    const popup = document.getElementById('popup-sucesso');
-    popup.classList.remove('popup-oculto');
-    popup.classList.add('popup-ativo');
-}); // Fim do evento de submit do formulário
+    const novaDemanda = {
+        titulo: document.querySelector('#style-nome').value.trim(),
+        descricao_dem: document.querySelector('#demanda').value.trim(),
+        tipo: document.querySelector('.opcao2').value,
+        status: document.querySelector('.opcao3').value,
+        prioridade: document.querySelector('.opcao4').value,
+        prazo_finalizacao: document.querySelector('.data-demanda').value,
+        id_projeto: parseInt(document.querySelector('.opcao').value),
+        id_utilizador: parseInt(localStorage.getItem("usuario")) || 1
+    };
+
+    try {
+        const respostaApi = await fetch('http://localhost:3000/demandas', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(novaDemanda)
+        });
+
+        const resultado = await respostaApi.json();
+
+        if (!respostaApi.ok) {
+            exibirErroNaTela(resultado.erro || "Erro ao criar demanda no servidor.");
+            return;
+        }
+
+        // Se deu tudo certo na API, exibe o popup de sucesso
+        const popup = document.getElementById('popup-sucesso');
+        popup.classList.remove('popup-oculto');
+        popup.classList.add('popup-ativo');
+
+    } catch (erroConexao) {
+        console.error("Erro de conexão com o servidor:", erroConexao);
+        exibirErroNaTela("Não foi possível conectar ao servidor.");
+    }
+});
 
 document.getElementById('btn-prosseguir').addEventListener('click', function() {
     const popup = document.getElementById('popup-sucesso');
@@ -145,9 +226,6 @@ document.getElementById('btn-prosseguir').addEventListener('click', function() {
     document.getElementById('lista-membros').innerHTML = '';
 });
 
-// =========================================================================
-// COLE O NOVO CÓDIGO DE ATRIBUIÇÃO A PARTIR DAQUI (BEM NO FINAL DO ARQUIVO)
-// =========================================================================
 
 const inputBuscaMembro = document.getElementById('input-busca-membro');
 const caixaSugestoes = document.getElementById('sugestoes-membros');

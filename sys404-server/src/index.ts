@@ -709,3 +709,19 @@ app.get("/projetos/:id", (req: Request, res: Response) => {
     }
 });
 
+// GET /projetos/:id/demandas -> Retorna todas as demandas vinculadas a um projeto específico
+app.get("/projetos/:id/demandas", (req: Request, res: Response): any => {
+    try {
+        const idProjeto = parseInt(req.params.id as string);
+
+        // Filtra na tabela Demanda quais possuem o id_projeto igual ao parâmetro da URL
+        const demandasDoProjeto = data.tables.Demanda.filter(
+            (d: any) => d.id_projeto === idProjeto
+        );
+
+        return res.status(200).json(demandasDoProjeto);
+    } catch (error) {
+        console.error("Erro ao buscar demandas do projeto:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar demandas." });
+    }
+});

@@ -8,8 +8,7 @@
 
 // Pega o usuário que foi salvo no login
 
-localStorage.setItem("usuario",1);
-
+localStorage.setItem("usuario",3);
 
 const usuarioLogado = JSON.parse(localStorage.getItem("usuario"));
 
