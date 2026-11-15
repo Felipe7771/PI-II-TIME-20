@@ -9,18 +9,33 @@
     
     <link rel="stylesheet" href="css/demandas.css">
     <link rel="stylesheet" href="css/navegation.css" />
+    <!--  SUBSTITUTO - Felipe C. A.
+    ====================================== -->
+    <script src="js/auth.js" defer></script>
+    <script src="js/navegation.js" defer></script>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!-- ======================================= -->
 
     <link rel="preconnect" href="https://fonts.googleapis.com/" />
     <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Candal&family=Dancing+Script:wght@400..700&family=Geist:ital,wght@0,100..900;1,100..900&family=Griffy&family=IBM+Plex+Serif:ital,wght@0,500;1,200&family=League+Spartan:wght@100..900&family=Lobster&display=swap" rel="stylesheet" />
-        
+    
     <script src="js/telademands.js" defer></script>
 
     <style>
         body {
             background-image: url('img/sys404_background2.png');
             background-size: cover;
+            /*  SUBSTITUTO - Felipe C. A.
+                ====================================== */
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            /* ============================== */
         }
 
         
@@ -78,13 +93,19 @@
         }
 
         .btn-add {
-            background-color: #0d6efd;
+            background-color: #ff2222;
             color: white;
             border: none;
             padding: 8px 16px;
             border-radius: 4px;
             cursor: pointer;
             font-weight: bold;
+        }
+
+        #btnCancelar {
+            background-color: transparent;
+            border: 1px solid rgb(220, 220, 220);
+            border-radius: 4px;
         }
 
         
@@ -101,11 +122,13 @@
 
         .custom-modal-content {
             background-color: #fff;
-            margin: 5% auto;
+            margin: 4% auto;
             padding: 20px;
             border-radius: 8px;
-            width: 90%;
-            max-width: 500px;
+            width: 92%;
+            max-width: 900px;
+            max-height: 90vh;
+            overflow-y: auto;
             box-shadow: 0 4px 10px rgba(0,0,0,0.3);
             color: #333;
         }
@@ -181,13 +204,61 @@
 
     <div class="content-screen">
         <section id="lista" class="container mt-4 mb-5">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <!-- <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                 <h2>Visualização de demandas</h2>
                 <button id="btnNovaDemanda" class="btn-add">+ Nova Demanda</button>
+            </div> -->
+
+            <div class="demandas">
+                <header>
+                    <div class="group-left">
+                        <span>
+                            <i class="bi bi-folder2-open"></i> <span id="nome_projeto">NOME DO PROJETO</span>
+                        </span>
+                        <h1>DEMANDAS</h1>
+                    </div>
+                    <div class="group-right">
+                        <form id="form">
+                            <div class="up">
+                                <input type="text" id="Pesquisa" placeholder="Pesquisar por nome, responsável, tipo ou prioridade...">
+                                <button type="submit" id="botao_pesquisa"><i class="bi bi-search"></i></button>
+                            </div>
+                        </form>
+
+                        <div class="down">
+                            <select id="filtroTipo">
+                                <option value="">Todos os Tipos</option>
+                                <option value="documentacao">Documentação</option>
+                                <option value="defeito">Defeito</option>
+                                <option value="melhoria">Melhoria</option>
+                                <option value="tarefa">Tarefa</option>
+                            </select>
+                            <select id="filtroStatus">
+                                <option value="">Todos os Status</option>
+                                <option value="aberto">Aberto</option>
+                                <option value="andamento">Em Andamento</option>
+                                <option value="revisao">Em Revisão</option>
+                                <option value="concluido">Concluído</option>
+                                <option value="cancelado">Cancelado</option>
+                            </select>
+                            <select id="filtroPrioridade">
+                                <option value="">Todas as Prioridades</option>
+                                <option value="baixa">Baixa</option>
+                                <option value="media">Média</option>
+                                <option value="alta">Alto</option>
+                                <option value="critica">Crítica</option>
+                            </select>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="cards" id="cards"></div>
+
             </div>
 
             <!-- Controles de Pesquisa e Filtro -->
             <div class="controles-topo">
+                <!----
                 <input type="text" id="campoPesquisa" placeholder="Pesquisar por nome, responsável, tipo ou prioridade...">
                 
                 <select id="filtroPrioridade">
@@ -197,9 +268,33 @@
                     <option value="Alto">Alto</option>
                     <option value="Crítica">Crítica</option>
                 </select>
+                -->
+            </div>
+            <div class="cards" id='aguardando'>
+                <div class="col-12 col-md-12 not-near-demands">
+                    <h2>CARREGANDO DADOS ...</h2>
+                </div>
+            </div>
+            <div class="cards" id='erro401'>
+                <div class="col-12 col-md-12 error-demands">
+                    <h2>(SYS401) Projeto não foi encontrado.</h2>
+                    <p>Tente novamente com outra conta</p>
+                </div>
+            </div>
+            <div class="cards" id='Usererro401'>
+                <div class="col-12 col-md-12 error-demands">
+                    <h2>(SYS401) Usuario não foi encontrado.</h2>
+                    <p>Tente novamente com outra conta</p>
+                </div>
+            </div>
+            <div class="cards" id='erro500'>
+                <div class="col-12 col-md-12 error-demands">
+                    <h2>(SYS500) Não foi possível conectar ao Servidor.</h2>
+                    <p>Tente novamente mais tarde</p>
+                </div>
             </div>
 
-            <div class="tabela">
+            <div class="tabela" id="carregado">
                 <table>
                     <thead>
                         <tr>
@@ -224,66 +319,17 @@
     <div id="modalDemanda" class="custom-modal">
         <div class="custom-modal-content">
             <div class="custom-modal-header">
-                <h3 style="margin:0;">Gerenciar Demanda</h3>
+                <h3 style="margin:0;" id="titulo_modal">Gerenciar Demanda</h3>
                 <button type="button" id="btnFecharModal" style="background:none; border:none; font-size:20px; cursor:pointer;">&times;</button>
             </div>
             <form id="formDemanda">
                 <input type="hidden" id="demandaId">
-
-                <div class="form-group">
-                    <label for="nomeDemanda">Nome da Demanda *</label>
-                    <input type="text" id="nomeDemanda">
-                    <span id="erroNome" class="msg-erro"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="tipoDemanda">Tipo *</label>
-                    <select id="tipoDemanda">
-                        <option value="">Selecione...</option>
-                        <option value="Melhoria">Melhoria</option>
-                        <option value="Defeito">Defeito</option>
-                        <option value="Documentação">Documentação</option>
-                        <option value="Tarefa">Tarefa</option>
-                    </select>
-                    <span id="erroTipo" class="msg-erro"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="responsavelDemanda">Responsável *</label>
-                    <input type="text" id="responsavelDemanda">
-                    <span id="erroResponsavel" class="msg-erro"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="statusDemanda">Status *</label>
-                    <select id="statusDemanda">
-                        <option value="Em aberto">Em aberto</option>
-                        <option value="Em Espera">Em Espera</option>
-                        <option value="Encerrado">Encerrado</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label for="prazoDemanda">Prazo (em dias) *</label>
-                    <input type="number" id="prazoDemanda" min="1">
-                    <span id="erroPrazo" class="msg-erro"></span>
-                </div>
-
-                <div class="form-group">
-                    <label for="prioridadeDemanda">Prioridade *</label>
-                    <select id="prioridadeDemanda">
-                        <option value="">Selecione...</option>
-                        <option value="Baixa">Baixa</option>
-                        <option value="Média">Média</option>
-                        <option value="Alto">Alto</option>
-                        <option value="Crítica">Crítica</option>
-                    </select>
-                    <span id="erroPrioridade" class="msg-erro"></span>
-                </div>
-
+                <div id="itens">
+               </div>
                 <div class="custom-modal-footer">
                     <button type="button" id="btnCancelar" style="padding: 8px 12px; cursor:pointer;">Cancelar</button>
-                    <button type="submit" class="btn-add">Salvar</button>
+                    <button type="submit" class="btn-add" id="btnSalvar">Salvar</button>
+                    <span id="erroServico" class="msg-erro"></span>
                 </div>
             </form>
         </div>

@@ -338,6 +338,196 @@ app.get("/sidebar/:id", (req: Request, res: Response) => {
     return res.status(200).json({id, nome: user.nome_uti, cargo, id_projeto});
 });
 
+// SUBSTITUTO DE Yago por Ausencia
+// DEMANDAS -- @Felipe7771
+interface Parametros {
+    id: Number,
+    [key: string]: any; // Permite adicionar demais parametros ao dicionario sem conflito de tipos
+}
+
+interface Utilizador_Pacote {
+    id_utilizador: Number,
+    nome_uti: string
+}
+
+app.get("/demandas/alteracao/:id", async (req: Request, res: Response) => {
+
+    const id = Number(req.params.id);
+    if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
+
+    let conn;
+    try {
+        conn = await getConn();
+        let sql = `SELECT nome_uti as "nome_uti", id_utilizador as "id_utilizador" FROM utilizador WHERE ativo = 1`;
+        const utilizadordb = await conn.execute(sql);
+
+        const utilizadores = utilizadordb.rows as Utilizador_Pacote[];
+
+        sql = `SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`;
+        const userdb = await conn.execute(sql, {id});
+
+        const user = userdb.rows?.[0] as { cargo: string } | undefined;
+        const cargo = user?.cargo;
+
+        if (!cargo) return res.status(403).json({ mensagem: "Usuário inválido" });
+
+        return res.status(200).json({cargo, utilizadores})
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
+});
+
+app.put("/demandas/alteracao/:id_demanda", async (req: Request, res: Response) => {
+    const id_demanda = Number(req.params.id_demanda);
+    const { 
+        titulo, 
+        tipo, 
+        prioridade,
+        status, 
+        prazo_finalizacao,
+        responsavel,
+        id_utilizador,
+        texto_alteracao,
+        } = req.body;
+
+    let conn;
+    try {
+        conn = await getConn();
+        const agora = new Date();
+
+        const cargodb = await conn.execute(
+            `SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`,
+            { id: id_utilizador}
+        );
+        const user = cargodb.rows?.[0] as { cargo: string } | undefined;
+        const cargo = user?.cargo;
+
+        if (!cargo) return res.status(403).json({ mensagem: "Usuário inválido" });
+
+        let result;
+
+        if (cargo === 'membro') {
+
+            result = await conn.execute(
+                `UPDATE demanda
+                SET status = :status,
+                    atualizado_em = :agora
+                WHERE id_demanda = :id_demanda`,
+                { status, agora, id_demanda },
+            );        
+        } else {
+
+            result = await conn.execute(
+                `UPDATE demanda
+                SET titulo = :titulo,
+                    tipo = :tipo,
+                    prioridade = :prioridade,
+                    status = :status,
+                    prazo_finalizacao = TO_DATE(:prazo_finalizacao, 'YYYY-MM-DD'),
+                    atualizado_em = :agora,
+                    id_utilizador = :responsavel
+                WHERE id_demanda = :id_demanda`,
+                { titulo, tipo, prioridade, status, prazo_finalizacao, agora, responsavel, id_demanda },
+            );
+        }
+
+        if (result.rowsAffected === 0) {
+            return res.status(404).json({ mensagem: "Demanda Não Encontrada" });
+        }
+
+        await conn.execute(
+            `INSERT INTO Historico (id_demanda, id_utilizador, data_historico, descricao_historico) VALUES (:id_demanda, :id_utilizador, :agora, :texto_alteracao)`,
+            { id_demanda, id_utilizador, agora, texto_alteracao }
+        );
+
+        await conn.commit(); // garantir que ambas as mudanças ocorram juntas
+
+        return res.status(200).json({mensagem: "Alteração feita com sucesso"});
+
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({ mensagem: "Erro ao atualizar" });
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+
+
+app.get("/demandas", async (req: Request, res: Response) => {
+
+    const {tipo, status, prioridade, conteudo} = req.query;
+    const id_projeto = Number(req.query.id);
+
+    if (!id_projeto) { return res.status(401).json({mensagem: "Ausencia de ID"});}
+
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O PROJETO EXISTE ===============
+        conn = await getConn();
+        let sql = `SELECT titulo_pro as "titulo_pro" FROM projeto WHERE id_projeto = :id`;
+        const projetodb = await conn.execute(sql, { id: id_projeto });
+
+        const projeto = projetodb.rows?.[0] as { titulo_pro: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!projeto) { return res.status(404).json({mensagem: "Projeto inexistente"});}
+
+        const nome_projeto = projeto.titulo_pro;
+
+        // ================ PEGANDO DADOS DE DEMANDAS PARA O DASHBOARD ================
+        const sql_PROJETOS = 
+        `SELECT 
+        d.id_demanda as "id_demanda", d.titulo as "titulo", 
+        d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
+        d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto", u.nome_uti as "nome_uti", u.id_utilizador as "id_utilizador"
+        FROM Demanda d, Projeto p, Utilizador u WHERE p.id_projeto = d.id_projeto AND p.id_projeto = :id AND d.id_utilizador = u.id_utilizador`;
+
+        let sql_final = `${sql_PROJETOS}`;
+        let parametros:Parametros = {id: id_projeto};
+
+        if (tipo) {
+            sql_final += ` AND d.tipo = :tipo`;
+            parametros.tipo = tipo;
+        }
+        if (status) {
+            sql_final += ` AND d.status = :status`;
+            parametros.status = status;
+        }
+        if (prioridade) {
+            sql_final += ` AND d.prioridade = :prioridade`;
+            parametros.prioridade = prioridade;
+        }
+        if (conteudo) {
+            sql_final += ` AND (UPPER(d.titulo) LIKE :conteudo OR UPPER(d.descricao_dem) LIKE :conteudo)`;
+            parametros.conteudo = `%${String(conteudo).toUpperCase()}%`;
+        }
+
+        // colocar como em evidencia as demandas marcada como usuário em foco
+        // ordenamento crescente: 0: foco, 1: restante
+        sql_final += 
+        ` ORDER BY
+        CASE WHEN d.id_utilizador = :id THEN 0
+        ELSE 1
+        END,`
+        // ordenar por prazo de entrega
+        sql_final += ` d.prazo_finalizacao ASC`; 
+        const demandasdb = await conn.execute(sql_final, parametros);
+        const demandas = demandasdb.rows as Demanda[];
+
+        return res.status(200).json({nome_projeto, demandas})
+
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
+});
+
 // Yago Marotta Diniz
 // DEMANDAS
 
@@ -361,7 +551,7 @@ interface Database {
         [key: string]: any;
     };
 }
-
+/*
 function readDatabase(): Database {
     try {
         const data = fs.readFileSync(DB_PATH, "utf8");
@@ -371,11 +561,11 @@ function readDatabase(): Database {
         return { database: "sys404", tables: { Projeto: [] } };
     }
 }
-
+*/
 function writeDatabase(data: Database): void {
     fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
 }
-
+/*
 app.get("/", (req: Request, res: Response): void => {
     res.send("API Sys404 a funcionar!");
 });
@@ -490,7 +680,7 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
 // app.listen(PORT, () => {
 //     console.log(`Servidor está sendo ativado na porta ${PORT}`);
 // });
-
+*/
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 

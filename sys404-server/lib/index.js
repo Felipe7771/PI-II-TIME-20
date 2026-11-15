@@ -1,6 +1,15 @@
 "use strict";
 // Este arquivo está compartilhando todas as APIs em um arquivo só para funcionamento global
 // Cada Parte do arquivo ainda continuará autoral, nenhum outro desenvolvedor mexeu e não irá mexer nas APIs dos outros
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -15,16 +24,49 @@ var __rest = (this && this.__rest) || function (s, e) {
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
+var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
+require("dotenv/config");
+const db_1 = require("./db");
 const express_1 = __importDefault(require("express"));
 const database_json_1 = __importDefault(require("../database.json"));
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const cors_1 = __importDefault(require("cors"));
 const app = (0, express_1.default)();
-const PORT = 3000;
 app.use(express_1.default.json());
 app.use((0, cors_1.default)());
+iniciarServidor();
+const PORT = Number((_a = process.env.PORT) !== null && _a !== void 0 ? _a : 3000); // ou a porta programada na .env OU padrão 3000
+function iniciarServidor() {
+    return __awaiter(this, void 0, void 0, function* () {
+        try {
+            yield (0, db_1.initPool)();
+            app.listen(PORT, () => {
+                console.log(`Servidor está sendo ativado na porta ${PORT}`);
+            });
+            process.on("SIGINT", encerrarServidor); // trata finalização do servidor (CTRL+C)
+            process.on("SIGTERM", encerrarServidor); // trata finalização do ambiente
+        }
+        catch (erro) {
+            console.error("Falha ao iniciar o servidor: ", erro);
+            process.exit(1);
+        }
+    });
+}
+function encerrarServidor() {
+    return __awaiter(this, void 0, void 0, function* () {
+        try {
+            yield (0, db_1.closePool)();
+            console.log("Servidor encerrado com sucesso.");
+            process.exit(0);
+        }
+        catch (erro) {
+            console.error("Falha ao encerrar o servidor: ", erro);
+            process.exit(1);
+        }
+    });
+}
 // Lista de usuários carregada do database.json
 const usuarios = database_json_1.default.tables.Utilizador;
 // Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
@@ -234,105 +276,277 @@ app.get("/sidebar/:id", (req, res) => {
         id_projeto = (_a = database_json_1.default.tables.Pertencimento.find(registro => registro.id_utilizador === id)) === null || _a === void 0 ? void 0 : _a.id_projeto;
     return res.status(200).json({ id, nome: user.nome_uti, cargo, id_projeto });
 });
+app.get("/demandas/alteracao/:id", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    const id = Number(req.params.id);
+    if (!id) {
+        return res.status(401).json({ mensagem: "Ausencia de ID" });
+    }
+    let conn;
+    try {
+        conn = yield (0, db_1.getConn)();
+        let sql = `SELECT nome_uti as "nome_uti", id_utilizador as "id_utilizador" FROM utilizador WHERE ativo = 1`;
+        const utilizadordb = yield conn.execute(sql);
+        const utilizadores = utilizadordb.rows;
+        sql = `SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`;
+        const userdb = yield conn.execute(sql, { id });
+        const user = (_a = userdb.rows) === null || _a === void 0 ? void 0 : _a[0];
+        const cargo = user === null || user === void 0 ? void 0 : user.cargo;
+        if (!cargo)
+            return res.status(403).json({ mensagem: "Usuário inválido" });
+        return res.status(200).json({ cargo, utilizadores });
+    }
+    catch (error) {
+        return res.status(500).json({ mensagem: `Erro interno do servidor: ${error}` });
+    }
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
+app.put("/demandas/alteracao/:id_demanda", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    const id_demanda = Number(req.params.id_demanda);
+    const { titulo, tipo, prioridade, status, prazo_finalizacao, responsavel, id_utilizador, texto_alteracao, } = req.body;
+    let conn;
+    try {
+        conn = yield (0, db_1.getConn)();
+        const agora = new Date();
+        const cargodb = yield conn.execute(`SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`, { id: id_utilizador });
+        const user = (_a = cargodb.rows) === null || _a === void 0 ? void 0 : _a[0];
+        const cargo = user === null || user === void 0 ? void 0 : user.cargo;
+        if (!cargo)
+            return res.status(403).json({ mensagem: "Usuário inválido" });
+        let result;
+        if (cargo === 'membro') {
+            result = yield conn.execute(`UPDATE demanda
+                SET status = :status,
+                    atualizado_em = :agora
+                WHERE id_demanda = :id_demanda`, { status, agora, id_demanda });
+        }
+        else {
+            result = yield conn.execute(`UPDATE demanda
+                SET titulo = :titulo,
+                    tipo = :tipo,
+                    prioridade = :prioridade,
+                    status = :status,
+                    prazo_finalizacao = TO_DATE(:prazo_finalizacao, 'YYYY-MM-DD'),
+                    atualizado_em = :agora,
+                    id_utilizador = :responsavel
+                WHERE id_demanda = :id_demanda`, { titulo, tipo, prioridade, status, prazo_finalizacao, agora, responsavel, id_demanda });
+        }
+        if (result.rowsAffected === 0) {
+            return res.status(404).json({ mensagem: "Demanda Não Encontrada" });
+        }
+        yield conn.execute(`INSERT INTO Historico (id_demanda, id_utilizador, data_historico, descricao_historico) VALUES (:id_demanda, :id_utilizador, :agora, :texto_alteracao)`, { id_demanda, id_utilizador, agora, texto_alteracao });
+        yield conn.commit(); // garantir que ambas as mudanças ocorram juntas
+        return res.status(200).json({ mensagem: "Alteração feita com sucesso" });
+    }
+    catch (erro) {
+        console.error(erro);
+        return res.status(500).json({ mensagem: "Erro ao atualizar" });
+    }
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
+app.get("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    const { tipo, status, prioridade, conteudo } = req.query;
+    const id_projeto = Number(req.query.id);
+    if (!id_projeto) {
+        return res.status(401).json({ mensagem: "Ausencia de ID" });
+    }
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O PROJETO EXISTE ===============
+        conn = yield (0, db_1.getConn)();
+        let sql = `SELECT titulo_pro as "titulo_pro" FROM projeto WHERE id_projeto = :id`;
+        const projetodb = yield conn.execute(sql, { id: id_projeto });
+        const projeto = (_a = projetodb.rows) === null || _a === void 0 ? void 0 : _a[0]; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!projeto) {
+            return res.status(404).json({ mensagem: "Projeto inexistente" });
+        }
+        const nome_projeto = projeto.titulo_pro;
+        // ================ PEGANDO DADOS DE DEMANDAS PARA O DASHBOARD ================
+        const sql_PROJETOS = `SELECT 
+        d.id_demanda as "id_demanda", d.titulo as "titulo", 
+        d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
+        d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto", u.nome_uti as "nome_uti", u.id_utilizador as "id_utilizador"
+        FROM Demanda d, Projeto p, Utilizador u WHERE p.id_projeto = d.id_projeto AND p.id_projeto = :id AND d.id_utilizador = u.id_utilizador`;
+        let sql_final = `${sql_PROJETOS}`;
+        let parametros = { id: id_projeto };
+        if (tipo) {
+            sql_final += ` AND d.tipo = :tipo`;
+            parametros.tipo = tipo;
+        }
+        if (status) {
+            sql_final += ` AND d.status = :status`;
+            parametros.status = status;
+        }
+        if (prioridade) {
+            sql_final += ` AND d.prioridade = :prioridade`;
+            parametros.prioridade = prioridade;
+        }
+        if (conteudo) {
+            sql_final += ` AND (UPPER(d.titulo) LIKE :conteudo OR UPPER(d.descricao_dem) LIKE :conteudo)`;
+            parametros.conteudo = `%${String(conteudo).toUpperCase()}%`;
+        }
+        // colocar como em evidencia as demandas marcada como usuário em foco
+        // ordenamento crescente: 0: foco, 1: restante
+        sql_final +=
+            ` ORDER BY
+        CASE WHEN d.id_utilizador = :id THEN 0
+        ELSE 1
+        END,`;
+        // ordenar por prazo de entrega
+        sql_final += ` d.prazo_finalizacao ASC`;
+        const demandasdb = yield conn.execute(sql_final, parametros);
+        const demandas = demandasdb.rows;
+        return res.status(200).json({ nome_projeto, demandas });
+    }
+    catch (error) {
+        return res.status(500).json({ mensagem: `Erro interno do servidor: ${error}` });
+    }
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
 // Yago Marotta Diniz
 // DEMANDAS
 const DB_PATH = path_1.default.join(__dirname, "../database.json");
-function readDatabase() {
+/*
+function readDatabase(): Database {
     try {
-        const data = fs_1.default.readFileSync(DB_PATH, "utf8");
+        const data = fs.readFileSync(DB_PATH, "utf8");
         return JSON.parse(data);
-    }
-    catch (error) {
+    } catch (error) {
         console.error("Erro ao ler o ficheiro database.json:", error);
         return { database: "sys404", tables: { Projeto: [] } };
     }
 }
+*/
 function writeDatabase(data) {
     fs_1.default.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
 }
-app.get("/", (req, res) => {
+/*
+app.get("/", (req: Request, res: Response): void => {
     res.send("API Sys404 a funcionar!");
 });
+
 // 1. LISTAR DEMANDAS
-app.get("/api/projects", (req, res) => {
+app.get("/api/projects", (req: Request, res: Response): void => {
     try {
         const db = readDatabase();
         let projetos = db.tables.Projeto || [];
+
         const search = typeof req.query.search === 'string' ? req.query.search : '';
         const prioridade = typeof req.query.prioridade === 'string' ? req.query.prioridade : '';
+
         if (search) {
             const term = search.toLowerCase();
-            projetos = projetos.filter(p => (p.nome && p.nome.toLowerCase().includes(term)) ||
+            projetos = projetos.filter(p =>
+                (p.nome && p.nome.toLowerCase().includes(term)) ||
                 (p.responsavel && p.responsavel.toLowerCase().includes(term)) ||
                 (p.tipo && p.tipo.toLowerCase().includes(term)) ||
-                (p.prioridade && p.prioridade.toLowerCase().includes(term)));
+                (p.prioridade && p.prioridade.toLowerCase().includes(term))
+            );
         }
+
         if (prioridade && prioridade !== "Todas as Prioridades") {
-            projetos = projetos.filter(p => { var _a; return ((_a = p.prioridade) === null || _a === void 0 ? void 0 : _a.toLowerCase()) === prioridade.toLowerCase(); });
+            projetos = projetos.filter(p => p.prioridade?.toLowerCase() === prioridade.toLowerCase());
         }
+
         res.json(projetos);
-    }
-    catch (error) {
+    } catch (error) {
         res.status(500).json({ error: "Erro ao listar projetos." });
     }
 });
+
 // 2. BUSCAR POR ID
-app.get("/api/projects/:id", (req, res) => {
+app.get("/api/projects/:id", (req: Request, res: Response): void => {
     try {
         const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
         const id = parseInt(rawId, 10);
         const db = readDatabase();
         const projeto = db.tables.Projeto.find(p => p.id_projeto === id);
+
         if (!projeto) {
             res.status(404).json({ error: "Projeto não encontrado." });
             return;
         }
+
         res.json(projeto);
-    }
-    catch (error) {
+    } catch (error) {
         res.status(500).json({ error: "Erro ao procurar projeto." });
     }
 });
+
 // 3. CRIAR NOVA DEMANDA
-app.post("/api/projects", (req, res) => {
+app.post("/api/projects", (req: Request, res: Response): void => {
     try {
         const db = readDatabase();
         const projetos = db.tables.Projeto || [];
+
         const novoId = projetos.length > 0
             ? Math.max(...projetos.map(p => p.id_projeto || 0)) + 1
             : 1;
-        const novoProjeto = Object.assign({ id_projeto: novoId, nome: req.body.nome || "", tipo: req.body.tipo || "Tarefa", responsavel: req.body.responsavel || "", status: req.body.status || "Em aberto", prazo: req.body.prazo || "30 dias", prioridade: req.body.prioridade || "Média" }, req.body);
+
+        const novoProjeto: Projeto = {
+            id_projeto: novoId,
+            nome: req.body.nome || "",
+            tipo: req.body.tipo || "Tarefa",
+            responsavel: req.body.responsavel || "",
+            status: req.body.status || "Em aberto",
+            prazo: req.body.prazo || "30 dias",
+            prioridade: req.body.prioridade || "Média",
+            ...req.body
+        };
+
         projetos.push(novoProjeto);
         db.tables.Projeto = projetos;
+
         writeDatabase(db);
+
         res.status(201).json(novoProjeto);
-    }
-    catch (error) {
+    } catch (error) {
         res.status(500).json({ error: "Erro ao criar novo projeto." });
     }
 });
+
 // 4. EDITAR DEMANDA
-app.put("/api/projects/:id", (req, res) => {
+app.put("/api/projects/:id", (req: Request, res: Response): void => {
     try {
         const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
         const id = parseInt(rawId, 10);
         const db = readDatabase();
         const index = db.tables.Projeto.findIndex(p => p.id_projeto === id);
+
         if (index === -1) {
             res.status(404).json({ error: "Projeto não encontrado." });
             return;
         }
-        db.tables.Projeto[index] = Object.assign(Object.assign(Object.assign({}, db.tables.Projeto[index]), req.body), { id_projeto: id });
+
+        db.tables.Projeto[index] = {
+            ...db.tables.Projeto[index],
+            ...req.body,
+            id_projeto: id
+        };
+
         writeDatabase(db);
+
         res.json(db.tables.Projeto[index]);
-    }
-    catch (error) {
+    } catch (error) {
         res.status(500).json({ error: "Erro ao editar o projeto." });
     }
 });
-app.listen(PORT, () => {
-    console.log(`Servidor está sendo ativado na porta ${PORT}`);
-});
+
+// app.listen(PORT, () => {
+//     console.log(`Servidor está sendo ativado na porta ${PORT}`);
+// });
+*/
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 // --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 

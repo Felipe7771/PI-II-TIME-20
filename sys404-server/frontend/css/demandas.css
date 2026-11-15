@@ -90,20 +90,20 @@ body {
     padding-bottom: 7px;
 }
 .badge-orange {
-    background-color: #eecf6b;
+    background-color: #ffae00;
 }
 
 .badge-red{
-    background-color: rgb(225, 40, 40);
+    background-color: #ff6200;
 }
 
 .badge-baixo{
-    background-color: white;
-    color: black;
+    background-color: rgb(240, 236, 236);
+    color:  black !important;
 }
 
 .badge-urgente{
-    background-color: red;
+    background-color: #ff2222;
 }
 
 .badge-normal
@@ -137,4 +137,217 @@ footer.fixed-bottom {
 
 .search-container input:focus {
   border-color: #ff6600; 
+}
+
+/* SUBSTITUTO - Felipe C. A. */
+/* ====================================== */
+.tabela tr:hover {
+    cursor: pointer;
+}
+
+header {
+    background-color: #ffffff;
+    height: 15vh;
+    max-width: 100%;
+    padding: 50px 20px;
+
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+
+    box-shadow: 0 0 10px #00000071;
+
+    color: #ff2222;
+
+    .group-left {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .group-right {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    .up {
+        display: flex;
+        width: 100%;
+        gap: 10px;
+    }
+
+    .down {
+        display: flex;
+        gap: 10px;
+    }
+
+    span {
+        cursor: pointer;
+        font-family: "Geist", sans-serif;
+        color: #ff6200;
+        font-optical-sizing: auto;
+        font-weight: 500;
+        font-style: normal;
+        font-size: 1rem;
+    }
+
+    input {
+        padding: 8px 16px;
+        border: 1px solid #ccc;
+        border-radius: 40px;
+        flex: 1;
+        min-width: 0;
+    }
+
+    button {
+        padding: 8px 12px;
+        border: 1px solid #ccc;
+        border-radius: 100px;
+    }
+
+    select {
+        padding: 8px 12px;
+        border: 1px solid #ccc;
+        border-radius: 20px;
+    }
+
+    h1 {
+        font-family: "League Spartan", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 750;
+        font-style: normal;
+        font-size: 2.4rem;
+    }
+
+    h3 {
+        opacity: 0.8;
+        font-family: "League Spartan", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 600;
+        font-style: normal;
+        font-size: 1.5rem;
+    }
+
+}
+
+.demandas {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+#filtroTipo {
+    color: #ffffff;
+    background-color: #ffae00;
+    font-weight: bold;
+}
+
+#filtroStatus {
+    color: #ffffff;
+    background-color: #ff6200;
+    font-weight: bold;
+}
+
+#filtroPrioridade {
+    color: #ffffff;
+    background-color: #ff2222;
+    font-weight: bold;
+}
+
+.card {
+    padding: 20px;
+    height: 100%;
+    box-shadow: 0 0 10px #00000071;
+    border-radius: 5px;
+    border: 0px solid;
+}
+
+.error-demands {
+    background-color: #e1e1e1b5;
+    box-shadow: none;
+    padding: 1.5vw;
+    align-items: center;
+    justify-content: center;
+}
+
+.not-near-demands {
+    background-color: #e1e1e1b5;
+    box-shadow: none;
+    padding: 1.5vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    h2 {
+        font-family: "League Spartan", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 650;
+        font-style: normal;
+        color: #5f5f5f
+    }
+}
+
+#erro401, #Usererro401, #erro500 {
+    flex-direction: column;
+
+    h2 {
+        font-family: "League Spartan", sans-serif;
+        font-optical-sizing: auto;
+        font-weight: 750;
+        font-style: normal;
+        font-size: 1.5rem;
+        text-align: center;
+    }
+
+    p {         
+        font-family: "Geist", sans-serif;;
+        font-optical-sizing: auto;
+        font-weight: 400;
+        font-style: normal;
+        font-size: 1rem;
+        text-align: center;
+    }
+}
+
+#itens {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px 16px;
+}
+
+#itens .form-group {
+    margin-bottom: 0;
+    min-width: 0;
+}
+
+#itens .form-group input,
+#itens .form-group select {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#itens .form-group.campo-largo {
+    grid-column: 1 / -1;
+}
+
+#titulo_modal {
+    font-family: "League Spartan", sans-serif;
+    font-optical-sizing: auto;
+    font-weight: 750;
+    font-style: normal;
+    color: #ff2222;
 }
