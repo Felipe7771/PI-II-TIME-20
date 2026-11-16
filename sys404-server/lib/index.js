@@ -356,13 +356,11 @@ app.get("/sidebar/:id", (req, res) => __awaiter(void 0, void 0, void 0, function
     catch (error) {
         return res.status(500).json({ mensagem: `Erro interno do servidor: ${error}` });
     }
-    // para membro, identificar qual projeto está
-    // para demais, será vazio por inutilidade
-    let id_projeto;
-    if (cargo === "membro")
-        id_projeto = (_a = database_json_1.default.tables.Pertencimento.find(registro => registro.id_utilizador === id)) === null || _a === void 0 ? void 0 : _a.id_projeto;
-    return res.status(200).json({ id, nome: user.nome_uti, cargo, id_projeto });
-});
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
 app.get("/demandas/alteracao/:id", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const id = Number(req.params.id);
