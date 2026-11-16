@@ -86,7 +86,11 @@ async function buscarDados() {
 
     } catch (erro) {
         console.log(`navigation: (FALHA NO SERVIDOR): ${erro.message}`);
-        sair();
+
+        texto_nome.innerText = "USUARIO";
+        sidebar_cargo.innerText = "SEM CARGO";
+        
+        if (!usuarioLogado) sair();
     }
 }
 
