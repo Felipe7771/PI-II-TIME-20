@@ -6,6 +6,7 @@ import { initPool, getConn, closePool } from "./db";
 import express, { Request, Response } from "express";
 import data from '../database.json';
 
+
 import fs from "fs";
 import path from "path";
 import cors from "cors";
@@ -136,6 +137,13 @@ interface Demanda {
     id_utilizador: number
 }
 
+const sql_demandas_DASHBOARD = 
+`SELECT 
+d.id_demanda as "id_demanda", d.titulo as "titulo", 
+d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
+d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto"
+FROM Demanda d`; // base de exibição para ambos cargos, mas com filtros diferentes
+
 function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
     // 1. Pegar o número de demandas em aberto
     // 2. Pegar o número de demandas por status
@@ -191,7 +199,7 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
 
 }
 
-app.get("/dashboard/:id", (req: Request, res: Response) => {
+app.get("/dashboard/:id", async (req: Request, res: Response) => {
 
     // Lógica:
     // pegar id do usuário atual e verificar o cargo
@@ -202,41 +210,57 @@ app.get("/dashboard/:id", (req: Request, res: Response) => {
     const id = Number(req.params.id);
     if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
 
-    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
-    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O USUÁRIO EXISTE E PEGANDO O CARGO ===============
+        conn = await getConn();
+        let sql = `SELECT cargo as "cargo" FROM Utilizador WHERE id_utilizador = :id`;
+        const userdb = await conn.execute(sql, { id });
 
-    const cargo = user.cargo;
+        const user = userdb.rows?.[0] as { cargo: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+        const cargo = user.cargo;
+        
+        if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
-    let toJson = {}
+        // ================ PEGANDO DADOS DE DEMANDAS PARA O DASHBOARD ================
+        let toJson = {};
+        let demandas;
+        let sql_demandas = "";
 
-    switch (cargo) {
-        case "membro":
-            const proj = data.tables.Pertencimento.find(registro => registro.id_utilizador === id);
-            const demandas = data.tables.Demanda.filter(registro => registro.id_projeto === proj?.id_projeto);
+        switch (cargo) {
+            case "membro":
+            case "lider":
+                sql_demandas = sql_demandas_DASHBOARD + `, Projeto p, Pertencimento prt 
+                WHERE prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`;
+                break;
+            case "administrador":
+                sql_demandas = sql_demandas_DASHBOARD; // adiministrador vê todas as demandas, sem filtro de projeto
+        }
 
-            toJson = pegar_DadosPadraoDashboard(demandas);
-            return res.status(200).json(toJson);
+        let projsdb;
+        if (cargo === "administrador") {
+            projsdb = await conn.execute(sql_demandas);
+        } else {
+            
+            projsdb = await conn.execute(sql_demandas, { id });
+        }
+        demandas = projsdb.rows as Demanda[];
 
-        case "lider":
-            const projs = data.tables.Pertencimento.filter(registro => registro.id_utilizador === id);
-            const id_projs = projs.map(proj => proj?.id_projeto);
-            const demandas_lider = data.tables.Demanda.filter(registro => id_projs.includes(registro.id_projeto));
-
-            toJson = pegar_DadosPadraoDashboard(demandas_lider);
-            return res.status(200).json(toJson);
-
-        case "administrador":
-            toJson = pegar_DadosPadraoDashboard(data.tables.Demanda);
-            return res.status(200).json(toJson);
+        toJson = pegar_DadosPadraoDashboard(demandas);
+        return res.status(200).json(toJson);
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
     }
-
-    return res.status(200).json(toJson);
+    finally {
+        if (conn) await conn.close();
+    }
 });
 
 // 3 horas
-app.get("/dashanalysis", (req: Request, res: Response) => {
+app.get("/dashanalysis", async (req: Request, res: Response) => {
     const {tipo, prioridade} = req.query;
     const id = Number(req.query.id);
 
@@ -247,48 +271,79 @@ app.get("/dashanalysis", (req: Request, res: Response) => {
 
     if (!tipoFiltro && !prioridadeFiltro) { res.status(400).json({mensagem: "Filtros inválidos."}); }
 
-    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
-    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O USUÁRIO EXISTE E PEGANDO O CARGO ===============
+        conn = await getConn();
+        let sql = `SELECT cargo as "cargo" FROM Utilizador WHERE id_utilizador = :id`;
+        const userdb = await conn.execute(sql, { id });
 
-    const cargo = user.cargo;
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+        const user = userdb.rows?.[0] as { cargo: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
-    let demandas = data.tables.Demanda;
+        const cargo = user.cargo;
+        
+        if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
-    // Administrador já inclui todos as Demandas, não eh necessário estar no switch para filtrar
-    switch (cargo) {
-        case "membro":
-            const proj = data.tables.Pertencimento.find(registro => registro.id_utilizador === id);
-            demandas = demandas.filter(registro => registro.id_projeto === proj?.id_projeto);
-            break;
+        // ============= PEGANDO NUMERO DE DEMANDAS COM FILTROS =============
+        let demandas;
+        let sql_demandas = "";
 
-        case "lider":
-            const projs = data.tables.Pertencimento.filter(registro => registro.id_utilizador === id);
-            const id_projs = projs.map(proj => proj?.id_projeto);
-            demandas = demandas.filter(registro => id_projs.includes(registro.id_projeto));
-            break;
+        // não contar demandas canceladas ou concluídas (encerradas)
+        const demandasValidas = ` WHERE d.status NOT IN ('cancelado', 'concluido') `;
+
+        switch (cargo) {
+            case "administrador":
+                sql_demandas = sql_demandas_DASHBOARD + demandasValidas; // adiministrador vê todas as demandas, sem filtro de projeto
+                break;
+            case "membro":
+            case "lider":
+                sql_demandas = sql_demandas_DASHBOARD + `, Projeto p, Pertencimento prt 
+                ` + demandasValidas + `AND prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`;
+                break;
+        }
+
+
+        let projsdb;
+        if (cargo === "administrador") {
+            projsdb = await conn.execute(sql_demandas);
+        } else {
+            
+            projsdb = await conn.execute(sql_demandas, { id });
+        }
+        demandas = projsdb.rows as Demanda[];
+
+        let demandasFiltradas = [...demandas];
+        let num_demandas;
+
+        if (tipo) {
+            demandasFiltradas = demandasFiltradas.filter(dem => dem.tipo === tipoFiltro);
+        }
+        if (prioridade) {
+            demandasFiltradas = demandasFiltradas.filter(dem => dem.prioridade === prioridadeFiltro);
+        }
+
+        num_demandas = demandasFiltradas.length;
+
+        return res.status(200).json({numeroDemandas: num_demandas});
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
     }
-
-    const dem_pendentes = demandas.filter(dem => !["cancelado","concluido"].includes(dem.status));
-    let demandasFiltradas = [...dem_pendentes];
-    let num_demandas;
-
-    if (tipo) {
-        demandasFiltradas = demandasFiltradas.filter(dem => dem.tipo === tipoFiltro);
+    finally {
+        if (conn) await conn.close();
     }
-    if (prioridade) {
-        demandasFiltradas = demandasFiltradas.filter(dem => dem.prioridade === prioridadeFiltro);
-    }
-
-    num_demandas = demandasFiltradas.length;
-
-    return res.status(200).json({numeroDemandas: num_demandas});
 })
 
 // Felipe Capelletti Andrea
 // HISTÓRICO
+interface Historico {
+    id_utilizador: number;
+    data_historico: string;
+    descricao_historico: string;
+}
 
-app.get("/historical/:id_demanda", (req: Request, res: Response) => {
+app.get("/historical/:id_demanda", async (req: Request, res: Response) => {
 
     // Lógica:
     // pegar nome da demanda
@@ -296,46 +351,90 @@ app.get("/historical/:id_demanda", (req: Request, res: Response) => {
 
     const id_demanda = Number(req.params.id_demanda);
     if (!id_demanda) { return res.status(404).json({mensagem: "Ausencia de ID da demanda"});}
-    
-    const demanda = data.tables.Demanda.find(registro => registro.id_demanda === id_demanda);
-    if (!demanda) { return res.status(401).json({mensagem: "Demanda inexistente"});}
 
-    const nome_demanda = demanda.titulo;
+    let conn;
+    try {
+        // ============ VERIFICANDO SE A DEMANDA REALMENTE EXISTE =============
+        conn = await getConn();
+        let sql = `SELECT titulo as "titulo" FROM Demanda WHERE id_demanda = :id`;
+        const demandadb = await conn.execute(sql, { id: id_demanda });
 
-    const data_historico = data.tables.Historico.filter(registro => registro.id_demanda === id_demanda);
+        const demanda = demandadb.rows?.[0] as { titulo: string } | undefined; // define resultado como um objeto com a propriedade titulo, ou undefined se não houver resultado
+        if (!demanda) { return res.status(401).json({mensagem: "Demanda inexistente"});}
 
-    // filtragem dos dados
-    const historico = data_historico.map(alteracao => {
-        return {
-            responsavel: data.tables.Utilizador.find(user => user.id_utilizador === alteracao.id_utilizador)?.nome_uti,
-            data: new Date(alteracao.data_historico),
-            alteracao: alteracao.descricao_historico
-        };
-    });
 
-    return res.status(200).json({nome_demanda, historico});
+        // ============ PEGANDO O NOME DA DEMANDA E O HISTÓRICO DE ALTERAÇÕES =============
+        const nome_demanda = demanda.titulo;
+
+        let sql_historico = `SELECT h.id_utilizador as "id_utilizador", h.data_historico as "data_historico", h.descricao_historico as "descricao_historico"
+        FROM Historico h WHERE h.id_demanda = :id`;
+        const historicodb = await conn.execute(sql_historico, { id: id_demanda });
+
+        const data_historico = historicodb.rows as Historico[];
+
+        // filtragem dos dados
+        const historico = data_historico.map(alteracao => {
+            return {
+                responsavel: data.tables.Utilizador.find(user => user.id_utilizador === alteracao.id_utilizador)?.nome_uti,
+                data: new Date(alteracao.data_historico),
+                alteracao: alteracao.descricao_historico
+            };
+        });
+
+        return res.status(200).json({nome_demanda, historico});
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
+
 });
 
 // Felipe Capelletti Andrea
 // NAVEGADOR
-app.get("/sidebar/:id", (req: Request, res: Response) => {
+app.get("/sidebar/:id", async (req: Request, res: Response) => {
 
     const id = Number(req.params.id);
     if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
 
-    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
-    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O USUÁRIO EXISTE E PEGANDO O CARGO ===============
+        conn = await getConn();
+        let sql = `SELECT cargo as "cargo", nome_uti as "nome_uti" FROM Utilizador WHERE id_utilizador = :id`;
+        const userdb = await conn.execute(sql, { id });
 
-    const cargo = user.cargo;
+        const user = userdb.rows?.[0] as { cargo: string, nome_uti: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+        const cargo = user.cargo;
+        
+        if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
-    // para membro, identificar qual projeto está
-    // para demais, será vazio por inutilidade
-    let id_projeto;
-    if (cargo === "membro") id_projeto = data.tables.Pertencimento.find(registro => registro.id_utilizador === id)?.id_projeto;
+        // ============= PEGANDO NUMERO DE DEMANDAS COM FILTROS =============
+        // para membro, identificar qual projeto está
+        // para demais, será vazio por inutilidade
+        let id_projeto;
+        if (cargo === "membro") {
 
-    return res.status(200).json({id, nome: user.nome_uti, cargo, id_projeto});
+            let sql = `SELECT id_projeto as "id_projeto" FROM Pertencimento WHERE id_utilizador = :id`;
+            const pertencimentodb = await conn.execute(sql, { id });
+            const line = pertencimentodb.rows?.[0] as { id_projeto: string } | undefined;
+
+            id_projeto = line?.id_projeto;
+        }
+
+        return res.status(200).json({id, nome: user.nome_uti, cargo, id_projeto});
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
+
 });
 
 // SUBSTITUTO DE Yago por Ausencia

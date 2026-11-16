@@ -12,6 +12,7 @@ const carregamento = document.querySelector("#aguardando");
 
 const h1_data_filtro = document.querySelector("#data_filtro");
 const numero_demandas = document.querySelector("#numero_demandas");
+const botao_voltar = document.querySelector("#voltar");
 
 const erro401 = document.querySelector("#erro401");
 const erro404 = document.querySelector("#erro404");
@@ -76,6 +77,8 @@ async function carregarHistorico() {
 
         carregamento.style.display = "none";
         conteudo.style.display = "block";
+
+        botao_voltar.href = `details-demand.html?id_demanda=${id_demanda}`;
 
     } catch (erro) {
         carregamento.style.display = "none"
