@@ -153,8 +153,8 @@ function visualizarDemanda(divbase, demanda) {
     });
 
     const header = document.createElement("div");
-    header.classList.add("card-header",demanda.prioridade);
-    header.textContent = demanda.prioridade.toUpperCase();
+    if (demanda.prioridade) header.classList.add("card-header",demanda.prioridade);
+    header.textContent = demanda.prioridade?.toUpperCase();
 
     const cardDemand = document.createElement("div");
     cardDemand.classList.add("card-demand");
@@ -175,14 +175,14 @@ function visualizarDemanda(divbase, demanda) {
     icon.classList.add("bi", iclass);
 
     const type = document.createElement("span");
-    const texto_tipo = demanda.tipo.toUpperCase()
+    const texto_tipo = demanda.tipo?.toUpperCase()
     type.textContent = texto_tipo === "DOCUMENTACAO" ? "DOCUMENTO": texto_tipo;
 
     const cardInfo = document.createElement("div");
     cardInfo.classList.add("card-info-demand");
 
     const title = document.createElement("h1");
-    title.textContent = demanda.titulo.toUpperCase();
+    title.textContent = demanda.titulo?.toUpperCase();
 
     // Calculando pendencia
     const prazo = new Date(demanda.prazo_finalizacao);
@@ -193,7 +193,7 @@ function visualizarDemanda(divbase, demanda) {
     console.log(demanda.id_demanda, prazo, hoje, pendencia)
 
     const status = document.createElement("span");
-    status.innerHTML = `${demanda.status.toUpperCase()} <b>• PARA: <i>${new Date(demanda.prazo_finalizacao).toLocaleDateString('pt-BR')}</i></b>`;
+    status.innerHTML = `${demanda.status?.toUpperCase()} <b>• PARA: <i>${new Date(demanda.prazo_finalizacao).toLocaleDateString('pt-BR')}</i></b>`;
 
     if (pendencia) {
         const texto_prazo = status.querySelector(`b`);
