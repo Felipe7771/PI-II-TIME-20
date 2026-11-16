@@ -41,6 +41,7 @@ document.addEventListener("DOMContentLoaded", () => {
     var inputStatus = document.getElementById("statusDemanda");
     var inputPrazo = document.getElementById("prazoDemanda");
     var inputPrioridade = document.getElementById("prioridadeDemanda");
+    var inputDescricao = document.getElementById("descricaoDemanda");
 
     // Peguei todos os campos do formulário para ler e preencher os valores
     var inputId = document.getElementById("demandaId");
@@ -127,7 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
         Usererro401.setAttribute("hidden","true");
         erro500.setAttribute("hidden","true");
         
-        const api = `http://localhost:3000/demandas?id=${id_projeto}${apiStatus}${apiTipo}${apiPrioridade}${apiConteudo}`;
+        const api = `http://localhost:3000/demandas?id_usuario=${usuarioLogado}&id_projeto=${id_projeto}${apiStatus}${apiTipo}${apiPrioridade}${apiConteudo}`;
 
         
         try {
@@ -143,6 +144,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 switch (resposta.status) {
                     case 401:
                         erro401.removeAttribute("hidden");
+                        break;
+
+                    case 403:
+                        Usererro401.removeAttribute("hidden");
                         break;
 
                     default:
@@ -263,14 +268,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 const Nome_demanda= 
 `<div class="form-group campo-largo">
-    <label for="nomeDemanda">Editar Nome da Demanda *</label>
+    <label for="nomeDemanda">Editar Nome da Demanda</label>
     <input type="text" id="nomeDemanda">
     <span id="erroNome" class="msg-erro"></span>
 </div>`;
 
 const Tipo_demanda=
 `                <div class="form-group">
-                    <label for="tipoDemanda">Editar Tipo *</label>
+                    <label for="tipoDemanda">Editar Tipo</label>
                     <select id="tipoDemanda">
                         <option value="melhoria">Melhoria</option>
                         <option value="defeito">Defeito</option>
@@ -282,7 +287,7 @@ const Tipo_demanda=
 
 const Responsavel_demanda=
 `                <div class="form-group campo-largo">
-                    <label for="responsavelDemanda">Editar Responsável *</label>
+                    <label for="responsavelDemanda">Editar Responsável</label>
                     <input list="utilizadores" id="responsavelDemanda" autocomplete="off">
                         <datalist id="utilizadores">
                         </datalist>
@@ -291,7 +296,7 @@ const Responsavel_demanda=
 
 const Status_demanda=
 `                <div class="form-group">
-                    <label for="statusDemanda">Editar Status *</label>
+                    <label for="statusDemanda">Editar Status</label>
                     <select id="statusDemanda">
                     </select>
                 </div>`;
@@ -306,14 +311,14 @@ const opcoesStatus = {
 
 const Prazo_demanda=
 `                <div class="form-group">
-                    <label for="prazoDemanda">Prazo (em dias) *</label>
+                    <label for="prazoDemanda">Editar Prazo</label>
                     <input type="date" id="prazoDemanda">
                     <span id="erroPrazo" class="msg-erro"></span>
                 </div>`;
 
 const Prioridade_demanda=
 `                <div class="form-group">
-                    <label for="prioridadeDemanda">Prioridade *</label>
+                    <label for="prioridadeDemanda">Editar Prioridade</label>
                     <select id="prioridadeDemanda">
                         <option value="baixa">Baixa</option>
                         <option value="media">Média</option>
@@ -323,6 +328,12 @@ const Prioridade_demanda=
                     <span id="erroPrioridade" class="msg-erro"></span>
                 </div>`
 
+const Descricao_demanda=
+`               <div class="form-group campo-largo">
+                    <label for="descricaoDemanda">Editar Descrição</label>
+                    <textarea id="descricaoDemanda" rows="3" maxlength="255"></textarea>
+                    <span id="erroDescricao" class="msg-erro"></span>
+                </div>`
     // --- AÇÕES DO MODAL (ABRIR E FECHAR) ---
     function abrirModal() {
         limparErros();
@@ -360,6 +371,10 @@ const Prioridade_demanda=
             itensForm.insertAdjacentHTML('beforeend',Nome_demanda);
             inputNome = document.getElementById("nomeDemanda");
             inputNome.value = demanda.titulo;
+
+            itensForm.insertAdjacentHTML('beforeend',Descricao_demanda);
+            inputDescricao = document.getElementById("descricaoDemanda");
+            inputDescricao.value = demanda.descricao_dem;
         
             AdicionarCampoResponsavel(itensForm, demanda);
             
@@ -461,6 +476,19 @@ const Prioridade_demanda=
                 valido = false;
             }
 
+            // Validando se a descricao foi preenchido e tem tamanho mínimo
+            if (!inputDescricao.value.trim()) {
+                mostrarErro("erroDescricao", "A descrição é obrigatória.");
+                valido = false;
+            } else if (inputDescricao.value.trim().length < 5) {
+                mostrarErro("erroDescricao", "A descrição deve conter pelo menos 5 caracteres.");
+                valido = false;
+            } else if (inputDescricao.value.trim().length > 255) {
+                mostrarErro("erroDescricao", "A descrição não pode ultrapassar 255 caracteres.");
+                valido = false;
+            }
+
+
             // Validando se selecionou o tipo
             if (!inputTipo.value) {
                 mostrarErro("erroTipo", "Selecione o tipo de demanda.");
@@ -492,6 +520,7 @@ const Prioridade_demanda=
             envio = {
                     titulo: inputNome.value.trim(),
                     tipo: inputTipo.value,
+                    descricao_dem: inputDescricao.value.trim(),
                     prioridade: inputPrioridade.value,
                     status: inputStatus.value,
                     prazo_finalizacao: inputPrazo.value,
@@ -503,6 +532,7 @@ const Prioridade_demanda=
             envio = {
                     titulo: backup.titulo,
                     tipo: backup.tipo,
+                    descricao_dem: backup.descricao_dem,
                     prioridade: backup.prioridade,
                     status: inputStatus.value,
                     prazo_finalizacao: backup.prazo_finalizacao? new Date(backup.prazo_finalizacao).toLocaleDateString('sv-SE'): null,
@@ -539,6 +569,9 @@ const Prioridade_demanda=
         if (cargo !== cargoInferior) {
             if (inputNome.value !== backup.titulo) 
                 texto_alteracao.push("Título");
+
+            if (inputDescricao.value !== backup.descricao_dem) 
+                texto_alteracao.push("Descrição");
 
             if (inputTipo.value !== backup.tipo)   
                 texto_alteracao.push(`Tipo: ${inputTipo.value.toUpperCase()}`);

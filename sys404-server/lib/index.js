@@ -307,7 +307,7 @@ app.get("/demandas/alteracao/:id", (req, res) => __awaiter(void 0, void 0, void 
 app.put("/demandas/alteracao/:id_demanda", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const id_demanda = Number(req.params.id_demanda);
-    const { titulo, tipo, prioridade, status, prazo_finalizacao, responsavel, id_utilizador, texto_alteracao, } = req.body;
+    const { titulo, tipo, descricao_dem, prioridade, status, prazo_finalizacao, responsavel, id_utilizador, texto_alteracao, } = req.body;
     let conn;
     try {
         conn = yield (0, db_1.getConn)();
@@ -328,12 +328,13 @@ app.put("/demandas/alteracao/:id_demanda", (req, res) => __awaiter(void 0, void 
             result = yield conn.execute(`UPDATE demanda
                 SET titulo = :titulo,
                     tipo = :tipo,
+                    descricao_dem = :descricao_dem,
                     prioridade = :prioridade,
                     status = :status,
                     prazo_finalizacao = TO_DATE(:prazo_finalizacao, 'YYYY-MM-DD'),
                     atualizado_em = :agora,
                     id_utilizador = :responsavel
-                WHERE id_demanda = :id_demanda`, { titulo, tipo, prioridade, status, prazo_finalizacao, agora, responsavel, id_demanda });
+                WHERE id_demanda = :id_demanda`, { titulo, tipo, descricao_dem, prioridade, status, prazo_finalizacao, agora, responsavel, id_demanda });
         }
         if (result.rowsAffected === 0) {
             return res.status(404).json({ mensagem: "Demanda Não Encontrada" });
@@ -344,7 +345,7 @@ app.put("/demandas/alteracao/:id_demanda", (req, res) => __awaiter(void 0, void 
     }
     catch (erro) {
         console.error(erro);
-        return res.status(500).json({ mensagem: "Erro ao atualizar" });
+        return res.status(500).json({ mensagem: `Erro ao atualizar ${erro}` });
     }
     finally {
         if (conn)
@@ -354,9 +355,13 @@ app.put("/demandas/alteracao/:id_demanda", (req, res) => __awaiter(void 0, void 
 app.get("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
     const { tipo, status, prioridade, conteudo } = req.query;
-    const id_projeto = Number(req.query.id);
+    const id_projeto = Number(req.query.id_projeto);
+    const id_utilizador = Number(req.query.id_usuario);
     if (!id_projeto) {
         return res.status(401).json({ mensagem: "Ausencia de ID" });
+    }
+    if (!id_utilizador) {
+        return res.status(403).json({ mensagem: "Ausencia de ID" });
     }
     let conn;
     try {
@@ -371,12 +376,12 @@ app.get("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* (
         const nome_projeto = projeto.titulo_pro;
         // ================ PEGANDO DADOS DE DEMANDAS PARA O DASHBOARD ================
         const sql_PROJETOS = `SELECT 
-        d.id_demanda as "id_demanda", d.titulo as "titulo", 
+        d.id_demanda as "id_demanda", d.titulo as "titulo", d.descricao_dem as "descricao_dem",
         d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
         d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto", u.nome_uti as "nome_uti", u.id_utilizador as "id_utilizador"
         FROM Demanda d, Projeto p, Utilizador u WHERE p.id_projeto = d.id_projeto AND p.id_projeto = :id AND d.id_utilizador = u.id_utilizador`;
         let sql_final = `${sql_PROJETOS}`;
-        let parametros = { id: id_projeto };
+        let parametros = { id: id_projeto, id_foco: id_utilizador };
         if (tipo) {
             sql_final += ` AND d.tipo = :tipo`;
             parametros.tipo = tipo;
@@ -397,7 +402,7 @@ app.get("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* (
         // ordenamento crescente: 0: foco, 1: restante
         sql_final +=
             ` ORDER BY
-        CASE WHEN d.id_utilizador = :id THEN 0
+        CASE WHEN d.id_utilizador = :id_foco THEN 0
         ELSE 1
         END,`;
         // ordenar por prazo de entrega
