@@ -110,11 +110,11 @@
 
                 <div class="campo-grupo">
                     <label>Status: <span class="obrigatorio">*</span></label>
-                        <select class="opcao3">
-                            <option value="" disabled selected>Aberto</option>
-                            <option value="desenvolvimento">Em Desenvolvimento</option>
-                            <option value="Encerrado">Encerrado</option>
-                        </select>
+                    <select class="opcao3">
+                        <option value="aberto" selected>Aberto</option>
+                        <option value="andamento">Em Desenvolvimento</option>
+                        <option value="concluido">Encerrado</option>
+                    </select>
                 </div>
                 <div class="campo-grupo">
                     <label>Prioridades: <span class="obrigatorio">*</span></label>
@@ -139,19 +139,12 @@
 
 
 
-            <div id="membros-container">
+            <div class="campo-grupo">
                 <label>Atribuir Membros a esta demanda:</label>
-                
-                <!-- A div pai precisa de relative para o balão de sugestão flutuar corretamente -->
-                <div class="membros-input-grupo" style="position: relative;">
-                    <input type="text" id="input-busca-membro" placeholder="Adicionar membro..." autocomplete="off">
-                    
-                    <div id="sugestoes-membros" class="sugestoes-ocultas"></div>
-                </div>
-                
-                <div id="lista-membros"></div>
+                <select class="opcao-membros" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ccc; font-family: inherit;">
+                    <option value="" disabled selected>Selecione um membro...</option>
+                </select>
             </div>
-
 
 
             <button type="submit" id="botao">Criar Demanda</button>

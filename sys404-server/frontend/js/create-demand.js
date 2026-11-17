@@ -134,7 +134,8 @@ document.querySelector('form').addEventListener('submit', async function(event) 
         prioridade: document.querySelector('.opcao4').value,
         prazo_finalizacao: document.querySelector('.data-demanda').value,
         id_projeto: parseInt(document.querySelector('.opcao').value),
-        id_utilizador: parseInt(localStorage.getItem("usuario")) || 1
+        // Pega o ID selecionado diretamente do select de membros convertido para número:
+        id_utilizador: parseInt(document.querySelector('.opcao-membros').value) || 1
     };
 
     try {
@@ -226,100 +227,37 @@ document.getElementById('btn-prosseguir').addEventListener('click', function() {
     document.getElementById('lista-membros').innerHTML = '';
 });
 
+// CARREGAR UTILIZADORES NO SELECT DE MEMBROS
+const selectMembros = document.querySelector('.opcao-membros');
 
-const inputBuscaMembro = document.getElementById('input-busca-membro');
-const caixaSugestoes = document.getElementById('sugestoes-membros');
-const listaMembros = document.getElementById('lista-membros');
+async function carregarUtilizadoresSelect() {
+    if (!selectMembros) return;
 
-// 1. Simulando o futuro Banco de Dados (API)
-const bancoDeDadosSimulado = [
-    { id: '1', nome: 'Vitor Leme' },
-    { id: '2', nome: 'Felipe' },
-    { id: '3', nome: 'Yago' },
-    { id: '4', nome: 'Maria Aparecida' },
-    { id: '5', nome: 'Maria Clara' },
-    { id: '6', nome: 'João Vitor' },
-    { id: '7', nome: 'Carlos Eduardo' }
-];
+    try {
+        const resposta = await fetch('http://localhost:3000/utilizadores');
+        const utilizadores = await resposta.json();
 
-let membrosSelecionados = [];
-
-// 2. Ouvinte que roda toda vez que o utilizador digita uma letra no input
-inputBuscaMembro.addEventListener('input', function() {
-    const termoBusca = this.value.toLowerCase().trim();
-    
-    if (termoBusca === '') {
-        caixaSugestoes.innerHTML = '';
-        caixaSugestoes.classList.add('sugestoes-ocultas');
-        return;
+        if (resposta.ok && Array.isArray(utilizadores)) {
+            // Limpa e cria a opção padrão
+            selectMembros.innerHTML = '<option value="" disabled selected>Selecione um membro...</option>';
+            
+            utilizadores.forEach(user => {
+                const option = document.createElement('option');
+                // Atribui o ID do utilizador como valor e o nome como texto visível
+                option.value = user.id_utilizador;
+                option.textContent = user.nome_uti;
+                selectMembros.appendChild(option);
+            });
+        }
+    } catch (erro) {
+        console.error("Erro ao carregar utilizadores para o select:", erro);
+        selectMembros.innerHTML = '<option value="">Erro ao carregar membros</option>';
     }
-
-    const resultadosEncontrados = bancoDeDadosSimulado.filter(membro => 
-        membro.nome.toLowerCase().includes(termoBusca)
-    );
-
-    renderizarSugestoes(resultadosEncontrados);
-});
-
-// 3. Função para desenhar as opções encontradas na tela
-function renderizarSugestoes(resultados) {
-    caixaSugestoes.innerHTML = ''; 
-
-    if (resultados.length === 0) {
-        caixaSugestoes.innerHTML = '<div class="sugestao-item" style="cursor: default;">Nenhum membro encontrado...</div>';
-        caixaSugestoes.classList.remove('sugestoes-ocultas');
-        return;
-    }
-
-    resultados.forEach(membro => {
-        const divOpcao = document.createElement('div');
-        divOpcao.classList.add('sugestao-item');
-        divOpcao.textContent = membro.nome;
-        
-        divOpcao.addEventListener('click', function() {
-            adicionarMembroNaTela(membro.id, membro.nome);
-        });
-
-        caixaSugestoes.appendChild(divOpcao);
-    });
-
-    caixaSugestoes.classList.remove('sugestoes-ocultas');
 }
 
-// 4. Função que cria a bolinha vermelha e salva o membro
-function adicionarMembroNaTela(idMembro, nomeMembro) {
-    if (membrosSelecionados.some(membro => membro.valor === idMembro)) {
-        alert('Este membro já foi adicionado à demanda!');
-        limparBusca();
-        return;
-    }
-
-    membrosSelecionados.push({ valor: idMembro, nome: nomeMembro });
-
-    const badge = document.createElement('div');
-    badge.classList.add('membro-badge');
-    badge.innerHTML = `${nomeMembro} <span data-valor="${idMembro}">✖</span>`;
-
-    listaMembros.appendChild(badge);
-    limparBusca();
-
-    badge.querySelector('span').addEventListener('click', function() {
-        const valorParaRemover = this.getAttribute('data-valor');
-        membrosSelecionados = membrosSelecionados.filter(m => m.valor !== valorParaRemover);
-        badge.remove();
-    });
-}
-
-function limparBusca() {
-    inputBuscaMembro.value = '';
-    caixaSugestoes.classList.add('sugestoes-ocultas');
-}
-
-// 5. UX: Fechar o balão de sugestões se o utilizador clicar fora dele
-document.addEventListener('click', function(event) {
-    if (!inputBuscaMembro.contains(event.target) && !caixaSugestoes.contains(event.target)) {
-        caixaSugestoes.classList.add('sugestoes-ocultas');
-    }
+// Chama a função de carregamento assim que a página abre
+window.addEventListener('DOMContentLoaded', () => {
+    carregarUtilizadoresSelect();
 });
 
 const inputPrazo = document.getElementById('prazo_finalizacao');

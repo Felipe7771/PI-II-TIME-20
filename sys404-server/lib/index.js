@@ -533,4 +533,13 @@ app.get("/projetos/:id/demandas", (req, res) => {
         return res.status(500).json({ erro: "Erro interno ao buscar demandas." });
     }
 });
+app.get("/utilizadores", (req, res) => {
+    try {
+        return res.status(200).json(database_json_1.default.tables.Utilizador);
+    }
+    catch (error) {
+        console.error("Erro ao buscar utilizadores:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar utilizadores." });
+    }
+});
 //# sourceMappingURL=index.js.map

@@ -725,3 +725,12 @@ app.get("/projetos/:id/demandas", (req: Request, res: Response): any => {
         return res.status(500).json({ erro: "Erro interno ao buscar demandas." });
     }
 });
+
+app.get("/utilizadores", (req: Request, res: Response): any => {
+    try {
+        return res.status(200).json(data.tables.Utilizador);
+    } catch (error) {
+        console.error("Erro ao buscar utilizadores:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar utilizadores." });
+    }
+});
