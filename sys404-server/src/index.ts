@@ -787,116 +787,131 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 
-// --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 
-app.get('/api/demandas/:id', (req: Request, res: Response): void => {
+import { Request, Response } from "express";
+import { getConn } from "./db"; 
+
+// --- 1. BUSCAR DETALHES DA DEMANDA POR ID ---
+app.get('/api/demandas/:id', async (req: Request, res: Response): Promise<void> => {
+    let conn;
     try {
         const id = Number(req.params.id);
-        const demandas = data.tables.Demanda || [];
-        
-        const demanda = demandas.find(d => d.id_demanda === id);
+        conn = await getConn();
+
+        const sql = `
+            SELECT 
+                d.id_demanda AS "id_demanda",
+                d.id_projeto AS "id_projeto",
+                d.id_utilizador AS "id_utilizador",
+                d.titulo AS "titulo",
+                d.descricao_dem AS "descricao_dem",
+                d.status AS "status",
+                d.tipo AS "tipo",
+                d.prioridade AS "prioridade",
+                d.atualizado_em AS "atualizado_em",
+                d.prazo_finalizacao AS "prazo_finalizacao",
+                NVL(u.nome_uti, 'Não tem Responsavel') AS "responsavel"
+            FROM Demanda d
+            LEFT JOIN Utilizador u ON d.id_utilizador = u.id_utilizador
+            WHERE d.id_demanda = :id
+        `;
+
+        const result = await conn.execute<any>(sql, { id });
+        const demanda = result.rows?.[0];
 
         if (!demanda) {
             res.status(404).json({ erro: "Demanda não encontrada." });
             return;
         }
-       const nome_responsavel = {...demanda, responsavel: data.tables.Utilizador.find(user => user.id_utilizador === demanda.id_utilizador)?.nome_uti || "Não tem Responsavel"}
 
-        res.json(nome_responsavel);
+        res.json(demanda);
     } catch (error) {
+        console.error("Erro ao buscar detalhes da demanda:", error);
         res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
+    } finally {
+        if (conn) await conn.close();
     }
 });
 
 // --- 2. ROTAS PARA COMENTÁRIOS DA DEMANDA (Tela de Detalhes) ---
 
 // Listar comentários
-app.get('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
+app.get('/api/demandas/:id/comentarios', async (req: Request, res: Response): Promise<void> => {
+    let conn;
     try {
         const id = Number(req.params.id);
-        const comentarios = data.tables.Comentario || [];
-        const comentariosDemanda = comentarios.filter(c => c.id_demanda === id);
+        conn = await getConn();
 
-        const historico_comentarios = comentariosDemanda.map(comentario => {
-        return {
-                texto: comentario.texto,
-                data: new Date(comentario.data_comentario),
-                responsavel: data.tables.Utilizador.find(user => user.id_utilizador === comentario.id_utilizador)?.nome_uti || "Desconhecido"
-            };
-        });
+        const sql = `
+            SELECT 
+                c.texto AS "texto",
+                c.data_comentario AS "data",
+                NVL(u.nome_uti, 'Desconhecido') AS "responsavel"
+            FROM Comentario c
+            LEFT JOIN Utilizador u ON c.id_utilizador = u.id_utilizador
+            WHERE c.id_demanda = :id
+            ORDER BY c.id_comentario ASC
+        `;
 
-
-        
-        res.status(200).json(historico_comentarios);
+        const result = await conn.execute<any>(sql, { id });
+        res.status(200).json(result.rows || []);
     } catch (error) {
+        console.error("Erro ao buscar comentários:", error);
         res.status(500).json({ error: "Erro ao buscar os comentários." });
+    } finally {
+        if (conn) await conn.close();
     }
 });
 
 // Adicionar comentário
-app.post('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
+app.post('/api/demandas/:id/comentarios', async (req: Request, res: Response): Promise<void> => {
+    let conn;
     try {
-        const id = Number(req.params.id);
+        const id_demanda = Number(req.params.id);
+        const id_utilizador = Number(req.body.id_utilizador) || 1;
+        const texto = req.body.texto || req.body.descricao_historico || "";
 
-        if (!data.tables.Comentario) {
-            data.tables.Comentario = [];
-        }
+        conn = await getConn();
 
-        const comentarios = data.tables.Comentario;
-        const novoId = comentarios.length > 0
-            ? Math.max(...comentarios.map(c => c.id_comentario || 0)) + 1
-            : 1;
+        // Calcula o próximo ID caso a tabela não use IDENTITY/TRIGGER no Oracle
+        const resMaxId = await conn.execute<any>(
+            `SELECT NVL(MAX(id_comentario), 0) + 1 AS "novoId" FROM Comentario`
+        );
+        const novoId = resMaxId.rows?.[0]?.novoId || 1;
 
-        const novoComentario = {
-            id_utilizador: Number(req.body.id_utilizador),
+        const sqlInsert = `
+            INSERT INTO Comentario (id_comentario, id_utilizador, id_demanda, texto, data_comentario)
+            VALUES (:novoId, :id_utilizador, :id_demanda, :texto, SYSDATE)
+        `;
+
+        await conn.execute(
+            sqlInsert,
+            { novoId, id_utilizador, id_demanda, texto },
+            { autoCommit: true }
+        );
+
+        // Busca o nome do utilizador para devolver o card completo para o front-end
+        const resUser = await conn.execute<any>(
+            `SELECT nome_uti AS "nome_uti" FROM Utilizador WHERE id_utilizador = :id_utilizador`,
+            { id_utilizador }
+        );
+        const responsavel = resUser.rows?.[0]?.nome_uti || "Desconhecido";
+
+        res.status(201).json({
             id_comentario: novoId,
-            id_demanda: id,
-            texto: req.body.texto || req.body.descricao_historico || "",
-            data_comentario: new Date().toISOString().split('T')[0]
-        };
-
-        comentarios.push(novoComentario);
-        data.tables.Comentario = comentarios; 
-        writeDatabase(data);
-
-        res.status(201).json(novoComentario);
-    } catch (error) {
-        res.status(500).json({ error: "Erro ao guardar o comentário." });
-    }
-});
-
-// --- 3. ROTA PARA O HISTÓRICO DE AUDITORIA (Página historical.html) ---
-
-app.get("/historical/:id_demanda", (req: Request, res: Response): void => {
-    try {
-        const id_demanda = Number(req.params.id_demanda);
-        if (!id_demanda) { 
-            res.status(404).json({ mensagem: "Ausência de ID da demanda" });
-            return;
-        }
-        
-        const demanda = (data.tables.Demanda || []).find(registro => registro.id_demanda === id_demanda);
-        if (!demanda) { 
-            res.status(401).json({ mensagem: "Demanda inexistente" });
-            return;
-        }
-
-        const nome_demanda = demanda.titulo;
-        const data_historico = (data.tables.Historico || []).filter(registro => registro.id_demanda === id_demanda);
-
-        const historico = data_historico.map(alteracao => {
-            const user = (data.tables.Utilizador || []).find(u => u.id_utilizador === alteracao.id_utilizador);
-            return {
-                responsavel: user ? user.nome_uti : "Desconhecido",
-                data: new Date(alteracao.data_historico),
-                alteracao: alteracao.descricao_historico
-            };
+            id_utilizador,
+            id_demanda,
+            texto,
+            data: new Date().toISOString().split('T')[0],
+            responsavel
         });
-
-        res.status(200).json({ nome_demanda, historico });
     } catch (error) {
-        res.status(500).json({ error: "Erro ao buscar o histórico da demanda." });
+        console.error("Erro ao guardar comentário:", error);
+        res.status(500).json({ error: "Erro ao guardar o comentário." });
+    } finally {
+        if (conn) await conn.close();
     }
 });
+
 
 // Vitor Leme Corrêa
 // CRIAÇÃO DE DEMANDA

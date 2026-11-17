@@ -140,39 +140,55 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    async function processarEnvio(e=null) {
-        if (e) e.preventDefault();
+    async function processarEnvio(e = null) {
+    if (e) e.preventDefault();
 
+    if (!validarFormulario()) return; // Reativada a validação de forma limpa
 
-        // if (validarFormulario()) {
-            const texto = inputComentario.value.trim();
+    const texto = inputComentario.value.trim();
 
-            try {
-                // Envia para a rota de histórico mapeando para descricao_historico
-                const resposta = await fetch(`http://localhost:3000/api/demandas/${idDemanda}/comentarios`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ descricao_historico: texto, id_utilizador: localStorage.getItem("usuario") })
-                });
-
-                if (!resposta.ok) {
-                    throw new Error("Erro ao salvar o registro no servidor.");
-                }
-
-                const mensagemVazia = containerLista ? containerLista.querySelector(".empty-message") : null;
-                if (mensagemVazia) mensagemVazia.remove();
-
-                renderizarComentarioNaTela(texto);
-
-                inputComentario.value = "";
-                limparErros();
-
-            } catch (error) {
-                console.error("Erro no envio:", error);
-                alert("Não foi possível registrar.");
-            }
-        // }
+    // Extrai o id_utilizador com segurança do localStorage
+    const dadosSalvos = localStorage.getItem("usuario");
+    let idUtilizador = 1;
+    if (dadosSalvos) {
+        try {
+            const parsed = JSON.parse(dadosSalvos);
+            idUtilizador = parsed.id_utilizador || Number(dadosSalvos) || 1;
+        } catch {
+            idUtilizador = Number(dadosSalvos) || 1;
+        }
     }
+
+    try {
+        const resposta = await fetch(`http://localhost:3000/api/demandas/${idDemanda}/comentarios`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                texto: texto,
+                id_utilizador: idUtilizador
+            })
+        });
+
+        if (!resposta.ok) {
+            throw new Error("Erro ao salvar o registro no servidor.");
+        }
+
+        const comentarioSalvo = await resposta.json();
+
+        const mensagemVazia = containerLista ? containerLista.querySelector(".empty-message") : null;
+        if (mensagemVazia) mensagemVazia.remove();
+
+        // Passa o objeto completo (com responsável e data) para desenhar o card
+        renderizarComentarioNaTela(comentarioSalvo);
+
+        inputComentario.value = "";
+        limparErros();
+
+    } catch (error) {
+        console.error("Erro no envio:", error);
+        alert("Não foi possível registrar.");
+    }
+}
 
     // --- EVENTOS DO UTILIZADOR ---
     if (btnEnviar) {
