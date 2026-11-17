@@ -49,69 +49,111 @@ async function encerrarServidor() {
 }
 
 // Erick Kitamura
-// LOGIN (rotas no arquivo src/login.ts)
-// Formato de um usuário na tabela Utilizador do database.json
+// LOGIN
+// Formato de um usuário na tabela Utilizador do banco Oracle
+// (no Oracle, "ativo" é NUMBER: 0 = inativo, 1 = ativo)
 interface Usuario {
     id_utilizador: number;
     nome_uti: string;
     email: string;
     senha_uti: string;
-    cargo: string; 
-    ativo: boolean;  
+    cargo: string;
+    ativo: number;
 }
 
-// Lista de usuários carregada do database.json
-const usuarios: Usuario[] = data.tables.Utilizador;
-
 // Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
+// e converte "ativo" (0/1) para boolean, mantendo o mesmo formato de antes para o front.
 function semSenha(usuario: Usuario) {
     const { senha_uti, ...dados } = usuario;
-    return { ...dados, perfil: usuario.cargo };
+    return { ...dados, ativo: usuario.ativo === 1, perfil: usuario.cargo };
 }
 
 // POST /login
-// Recebe { email, senha } e devolve os dados do usuário (sem senha).
-// O front (login1.js) salva nome_uti e cargo no localStorage.
-app.post("/login", (req: Request, res: Response) => {
-    const { email, senha } = req.body ?? {};
+// Recebe { email, senha }, busca o usuário direto no Oracle e devolve os dados (sem senha).
+// O front (login1.js) salva id_utilizador no localStorage.
+app.post("/login", async (req: Request, res: Response): Promise<void> => {
+    let conn;
+    try {
+        const email = String(req.body?.email ?? "").trim().toLowerCase();
+        const senha = String(req.body?.senha ?? "");
 
-    // 1) Campos vazios -> 400 (requisição inválida)
-    if (!email || !senha) {
-        res.status(400).json({
-            mensagem: "E-mail e senha são obrigatórios."
+        // 1) Campos vazios -> 400
+        if (!email || !senha) {
+            res.status(400).json({ mensagem: "E-mail e senha são obrigatórios." });
+            return;
+        }
+
+        conn = await getConn();
+
+        // 2) Busca o usuário pelo e-mail
+        // (Oracle devolve os campos em MAIÚSCULO, por isso o AS "nome_minusculo")
+        const sql = `
+            SELECT
+                u.id_utilizador AS "id_utilizador",
+                u.nome_uti      AS "nome_uti",
+                u.email         AS "email",
+                u.senha_uti     AS "senha_uti",
+                u.cargo         AS "cargo",
+                u.ativo         AS "ativo"
+            FROM Utilizador u
+            WHERE LOWER(u.email) = :email
+        `;
+
+        const result = await conn.execute<any>(sql, { email });
+        const usuario = result.rows?.[0];
+
+        // 3) E-mail inexistente ou senha errada -> 401 (mesma mensagem, não revela qual falhou)
+        if (!usuario || usuario.senha_uti !== senha) {
+            res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
+            return;
+        }
+
+        // 4) Usuário inativo (ativo = 0) -> 403
+        if (usuario.ativo !== 1) {
+            res.status(403).json({ mensagem: "Usuário inativo. Fale com o administrador." });
+            return;
+        }
+
+        // 5) Deu certo -> 200 (nunca devolver a senha)
+        res.status(200).json({
+            id_utilizador: usuario.id_utilizador,
+            nome_uti: usuario.nome_uti,
+            email: usuario.email,
+            cargo: usuario.cargo,
+            perfil: usuario.cargo,
+            ativo: true
         });
-        return;
+    } catch (erro) {
+        console.error("Erro ao realizar login:", erro);
+        res.status(500).json({ mensagem: "Erro ao realizar login." });
+    } finally {
+        if (conn) await conn.close();
     }
-
-    // 2) Procura alguém com esse e-mail E essa senha
-    const usuario = usuarios.find(
-        (u) => u.email === email && u.senha_uti === senha
-    );
-
-    // 3) Não achou -> 401 (não autorizado)
-    if (!usuario) {
-        res.status(401).json({
-            mensagem: "E-mail ou senha inválidos."
-        });
-        return;
-    }
-
-    // 4) Achou, mas está desativado -> 403 (proibido)
-    if (!usuario.ativo) {
-        res.status(403).json({
-            mensagem: "Usuário inativo. Fale com o administrador."
-        });
-        return;
-    }
-
-    // 5) Deu tudo certo -> 200 com os dados do usuário
-    res.status(200).json(semSenha(usuario));
 });
 
 // GET /usuarios
 // Lista todos os usuários (sem senha)
-app.get("/usuarios", (_req: Request, res: Response) => {
-    res.status(200).json(usuarios.map(semSenha));
+app.get("/usuarios", async (_req: Request, res: Response) => {
+    let conn;
+    try {
+        conn = await getConn();
+
+        const result = await conn.execute<Usuario>(
+            `SELECT id_utilizador AS "id_utilizador", nome_uti AS "nome_uti",
+                    email AS "email", senha_uti AS "senha_uti",
+                    cargo AS "cargo", ativo AS "ativo"
+               FROM utilizador
+              ORDER BY id_utilizador`
+        );
+
+        return res.status(200).json((result.rows ?? []).map(semSenha));
+
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({ mensagem: "Erro ao listar usuários!" });
+    } finally {
+        if (conn) await conn.close();
+    }
 });
 
 
