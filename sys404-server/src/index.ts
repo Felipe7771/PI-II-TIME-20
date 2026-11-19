@@ -7,8 +7,8 @@ import express, { Request, Response } from "express";
 import data from '../database.json';
 
 
-import fs from "fs";
-import path from "path";
+// import fs from "fs";
+// import path from "path";
 import cors from "cors";
 
 
@@ -650,12 +650,13 @@ app.get("/demandas", async (req: Request, res: Response) => {
             parametros.conteudo = `%${String(conteudo).toUpperCase()}%`;
         }
 
-        // colocar como em evidencia as demandas marcada como usuário em foco
-        // ordenamento crescente: 0: foco, 1: restante
+        // colocar como em evidencia as demandas marcada como usuário em foco (atividades não concluidas)
+        // ordenamento crescente: 0: foco, 1: restante, 2: concluidas e canceladas
         sql_final += 
         ` ORDER BY
-        CASE WHEN d.id_utilizador = :id_foco THEN 0
-        ELSE 1
+        CASE 
+        WHEN d.id_utilizador = :id_foco AND d.status NOT IN ('concluido','cancelado') THEN 0
+        WHEN d.status NOT IN ('concluido','cancelado') THEN 1 ELSE 2
         END,`
         // ordenar por prazo de entrega
         sql_final += ` d.prazo_finalizacao ASC`; 
@@ -676,26 +677,26 @@ app.get("/demandas", async (req: Request, res: Response) => {
 // Yago Marotta Diniz
 // DEMANDAS
 
-const DB_PATH = path.join(__dirname, "../database.json");
+// const DB_PATH = path.join(__dirname, "../database.json");
 
-interface Projeto {
-    id_projeto: number;
-    nome?: string;
-    tipo?: string;
-    responsavel?: string;
-    status?: string;
-    prazo?: string;
-    prioridade?: string;
-    [key: string]: any;
-}
+// interface Projeto {
+//     id_projeto: number;
+//     nome?: string;
+//     tipo?: string;
+//     responsavel?: string;
+//     status?: string;
+//     prazo?: string;
+//     prioridade?: string;
+//     [key: string]: any;
+// }
 
-interface Database {
-    database: string;
-    tables: {
-        Projeto: Projeto[];
-        [key: string]: any;
-    };
-}
+// interface Database {
+//     database: string;
+//     tables: {
+//         Projeto: Projeto[];
+//         [key: string]: any;
+//     };
+// }
 /*
 function readDatabase(): Database {
     try {
@@ -707,9 +708,9 @@ function readDatabase(): Database {
     }
 }
 */
-function writeDatabase(data: Database): void {
-    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
-}
+// function writeDatabase(data: Database): void {
+//     fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
+// }
 /*
 app.get("/", (req: Request, res: Response): void => {
     res.send("API Sys404 a funcionar!");
@@ -829,8 +830,8 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 
-import { Request, Response } from "express";
-import { getConn } from "./db"; 
+// import { Request, Response } from "express";
+// import { getConn } from "./db"; 
 
 // --- 1. BUSCAR DETALHES DA DEMANDA POR ID ---
 app.get('/api/demandas/:id', async (req: Request, res: Response): Promise<void> => {

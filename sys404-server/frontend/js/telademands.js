@@ -189,15 +189,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 const prazo = new Date(item.prazo_finalizacao);
                 const hoje  = new Date();
 
-                const pendencia = prazo < hoje;
+                const finalizada = (item.status == 'concluido' || item.status == 'cancelado')
+                const pendencia = prazo < hoje && !finalizada;
 
                 tr.innerHTML = `
-                    <td><b>${item.titulo}</b></td> 
-                    <td>${item.tipo}</td>
+                    <td><i><b>${item.titulo.toUpperCase()}</b></i></td> 
+                    <td>${obterTextoTipoFormatado(item.tipo)}</td>
                     <td>${item.nome_uti === null ? 'Não tem Responsavel': item.nome_uti}</td>
-                    <td><i>${item.status}</i></td>
-                    <td><b ${pendencia? `style="color: red"`: ''}>${textoPrazo.toLocaleDateString('pt-BR')}</b></td>
-                    <td><span class="badge ${obterClasseBadge(item.prioridade)}">${item.prioridade || '-'}</span></td>
+                    <td><i>${obterTextoStatusFormatado(item.status)}</i></td>
+                    <td><b ${pendencia? `style="color: red"`: finalizada? `style="font-weight: lighter"`: ''}>${textoPrazo.toLocaleDateString('pt-BR')}</b></td>
+                    <td><span class="badge ${obterClasseBadge(item.prioridade)}">${item.prioridade.toUpperCase() || '-'}</span></td>
                     <td>
                         <button class="btn-editar" data-id="${item.id_demanda}" style="padding: 4px 8px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; background: #fff;">Editar</button>
                     </td>
@@ -237,6 +238,35 @@ document.addEventListener("DOMContentLoaded", () => {
         if (linha) window.location.href = `details-demand.html?id_demanda=${linha.dataset.id_demanda}`;
     });
     // ======================================
+
+    // formatar nome no frontend para tipagem
+    function obterTextoTipoFormatado(tipo) {
+        switch (tipo) {
+            case 'documentacao':
+                return 'Documentação';
+            default:
+                if (!tipo) return tipo
+                return tipo.charAt(0).toUpperCase() + tipo.slice(1); // primeira letra em maiúscula
+        }
+    }
+
+    // formatar nome no frontend para status
+    function obterTextoStatusFormatado(status) {
+        switch (status) {
+            case 'aberto':
+                return 'Aberta';
+            case 'andamento':
+                return 'em Andamento';
+            case 'revisao':
+                return 'em Revisão';
+            case 'concluido':
+                return 'Concluída';
+            case 'cancelado':
+                return 'Cancelada';
+            default:
+                return status.toUpperCase();
+        }
+    }
 
     // Função simples só para devolver a classe CSS da cor da tag
     function obterClasseBadge(prioridade) {
@@ -384,6 +414,10 @@ const Descricao_demanda=
             
             itensForm.insertAdjacentHTML('beforeend',Prazo_demanda);
             inputPrazo = document.getElementById("prazoDemanda");
+            // impedir que escolha uma data antes de hoje
+            const hoje = new Date().toISOString().split('T')[0]; // converte para formato AAAA-MM-DDTHH:mm:ss.sssZ e tira o horário
+            inputPrazo.min = hoje;
+
             inputPrazo.value = new Date(demanda.prazo_finalizacao).toLocaleDateString('sv-SE'); // converte para 'AAAA-MM-DD'
             
             itensForm.insertAdjacentHTML('beforeend',Prioridade_demanda);
@@ -409,11 +443,17 @@ const Descricao_demanda=
         switch (demanda.status) {
             case 'aberto':
                 inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.andamento);
-                if (cargo !== cargoInferior) inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.cancelado);
+                if (cargo !== cargoInferior) {
+                    inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.concluido);
+                    inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.cancelado);
+                }
                 break;
             case 'andamento':
                 inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.revisao);
-                if (cargo !== cargoInferior) inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.cancelado);
+                if (cargo !== cargoInferior) {
+                    inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.concluido);
+                    inputStatus.insertAdjacentHTML('beforeend',opcoesStatus.cancelado);
+                }
                 break;
             case 'revisao':
                 if (cargo !== cargoInferior) {

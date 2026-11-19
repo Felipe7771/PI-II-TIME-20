@@ -30,8 +30,8 @@ require("dotenv/config");
 const db_1 = require("./db");
 const express_1 = __importDefault(require("express"));
 const database_json_1 = __importDefault(require("../database.json"));
-const fs_1 = __importDefault(require("fs"));
-const path_1 = __importDefault(require("path"));
+// import fs from "fs";
+// import path from "path";
 const cors_1 = __importDefault(require("cors"));
 const app = (0, express_1.default)();
 app.use(express_1.default.json());
@@ -67,50 +67,95 @@ function encerrarServidor() {
         }
     });
 }
-// Lista de usuários carregada do database.json
-const usuarios = database_json_1.default.tables.Utilizador;
 // Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
+// e converte "ativo" (0/1) para boolean, mantendo o mesmo formato de antes para o front.
 function semSenha(usuario) {
     const { senha_uti } = usuario, dados = __rest(usuario, ["senha_uti"]);
-    return Object.assign(Object.assign({}, dados), { perfil: usuario.cargo });
+    return Object.assign(Object.assign({}, dados), { ativo: usuario.ativo === 1, perfil: usuario.cargo });
 }
 // POST /login
-// Recebe { email, senha } e devolve os dados do usuário (sem senha).
-// O front (login1.js) salva nome_uti e cargo no localStorage.
-app.post("/login", (req, res) => {
-    var _a;
-    const { email, senha } = (_a = req.body) !== null && _a !== void 0 ? _a : {};
-    // 1) Campos vazios -> 400 (requisição inválida)
-    if (!email || !senha) {
-        res.status(400).json({
-            mensagem: "E-mail e senha são obrigatórios."
+// Recebe { email, senha }, busca o usuário direto no Oracle e devolve os dados (sem senha).
+// O front (login1.js) salva id_utilizador no localStorage.
+app.post("/login", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c;
+    var _d, _e;
+    let conn;
+    try {
+        const email = String((_d = (_a = req.body) === null || _a === void 0 ? void 0 : _a.email) !== null && _d !== void 0 ? _d : "").trim().toLowerCase();
+        const senha = String((_e = (_b = req.body) === null || _b === void 0 ? void 0 : _b.senha) !== null && _e !== void 0 ? _e : "");
+        // 1) Campos vazios -> 400
+        if (!email || !senha) {
+            res.status(400).json({ mensagem: "E-mail e senha são obrigatórios." });
+            return;
+        }
+        conn = yield (0, db_1.getConn)();
+        // 2) Busca o usuário pelo e-mail
+        // (Oracle devolve os campos em MAIÚSCULO, por isso o AS "nome_minusculo")
+        const sql = `
+            SELECT
+                u.id_utilizador AS "id_utilizador",
+                u.nome_uti      AS "nome_uti",
+                u.email         AS "email",
+                u.senha_uti     AS "senha_uti",
+                u.cargo         AS "cargo",
+                u.ativo         AS "ativo"
+            FROM Utilizador u
+            WHERE LOWER(u.email) = :email
+        `;
+        const result = yield conn.execute(sql, { email });
+        const usuario = (_c = result.rows) === null || _c === void 0 ? void 0 : _c[0];
+        // 3) E-mail inexistente ou senha errada -> 401 (mesma mensagem, não revela qual falhou)
+        if (!usuario || usuario.senha_uti !== senha) {
+            res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
+            return;
+        }
+        // 4) Usuário inativo (ativo = 0) -> 403
+        if (usuario.ativo !== 1) {
+            res.status(403).json({ mensagem: "Usuário inativo. Fale com o administrador." });
+            return;
+        }
+        // 5) Deu certo -> 200 (nunca devolver a senha)
+        res.status(200).json({
+            id_utilizador: usuario.id_utilizador,
+            nome_uti: usuario.nome_uti,
+            email: usuario.email,
+            cargo: usuario.cargo,
+            perfil: usuario.cargo,
+            ativo: true
         });
-        return;
     }
-    // 2) Procura alguém com esse e-mail E essa senha
-    const usuario = usuarios.find((u) => u.email === email && u.senha_uti === senha);
-    // 3) Não achou -> 401 (não autorizado)
-    if (!usuario) {
-        res.status(401).json({
-            mensagem: "E-mail ou senha inválidos."
-        });
-        return;
+    catch (erro) {
+        console.error("Erro ao realizar login:", erro);
+        res.status(500).json({ mensagem: "Erro ao realizar login." });
     }
-    // 4) Achou, mas está desativado -> 403 (proibido)
-    if (!usuario.ativo) {
-        res.status(403).json({
-            mensagem: "Usuário inativo. Fale com o administrador."
-        });
-        return;
+    finally {
+        if (conn)
+            yield conn.close();
     }
-    // 5) Deu tudo certo -> 200 com os dados do usuário
-    res.status(200).json(semSenha(usuario));
-});
+}));
 // GET /usuarios
 // Lista todos os usuários (sem senha)
-app.get("/usuarios", (_req, res) => {
-    res.status(200).json(usuarios.map(semSenha));
-});
+app.get("/usuarios", (_req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
+    let conn;
+    try {
+        conn = yield (0, db_1.getConn)();
+        const result = yield conn.execute(`SELECT id_utilizador AS "id_utilizador", nome_uti AS "nome_uti",
+                    email AS "email", senha_uti AS "senha_uti",
+                    cargo AS "cargo", ativo AS "ativo"
+               FROM utilizador
+              ORDER BY id_utilizador`);
+        return res.status(200).json(((_a = result.rows) !== null && _a !== void 0 ? _a : []).map(semSenha));
+    }
+    catch (erro) {
+        console.error(erro);
+        return res.status(500).json({ mensagem: "Erro ao listar usuários!" });
+    }
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
 const CargosValidos = ["membro", "lider", "administrador"];
 const sql_demandas_DASHBOARD = `SELECT 
 d.id_demanda as "id_demanda", d.titulo as "titulo", 
@@ -483,12 +528,13 @@ app.get("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* (
             sql_final += ` AND (UPPER(d.titulo) LIKE :conteudo OR UPPER(d.descricao_dem) LIKE :conteudo)`;
             parametros.conteudo = `%${String(conteudo).toUpperCase()}%`;
         }
-        // colocar como em evidencia as demandas marcada como usuário em foco
-        // ordenamento crescente: 0: foco, 1: restante
+        // colocar como em evidencia as demandas marcada como usuário em foco (atividades não concluidas)
+        // ordenamento crescente: 0: foco, 1: restante, 2: concluidas e canceladas
         sql_final +=
             ` ORDER BY
-        CASE WHEN d.id_utilizador = :id_foco THEN 0
-        ELSE 1
+        CASE 
+        WHEN d.id_utilizador = :id_foco AND d.status NOT IN ('concluido','cancelado') THEN 0
+        WHEN d.status NOT IN ('concluido','cancelado') THEN 1 ELSE 2
         END,`;
         // ordenar por prazo de entrega
         sql_final += ` d.prazo_finalizacao ASC`;
@@ -506,7 +552,24 @@ app.get("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* (
 }));
 // Yago Marotta Diniz
 // DEMANDAS
-const DB_PATH = path_1.default.join(__dirname, "../database.json");
+// const DB_PATH = path.join(__dirname, "../database.json");
+// interface Projeto {
+//     id_projeto: number;
+//     nome?: string;
+//     tipo?: string;
+//     responsavel?: string;
+//     status?: string;
+//     prazo?: string;
+//     prioridade?: string;
+//     [key: string]: any;
+// }
+// interface Database {
+//     database: string;
+//     tables: {
+//         Projeto: Projeto[];
+//         [key: string]: any;
+//     };
+// }
 /*
 function readDatabase(): Database {
     try {
@@ -518,9 +581,9 @@ function readDatabase(): Database {
     }
 }
 */
-function writeDatabase(data) {
-    fs_1.default.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
-}
+// function writeDatabase(data: Database): void {
+//     fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
+// }
 /*
 app.get("/", (req: Request, res: Response): void => {
     res.send("API Sys404 a funcionar!");
@@ -639,101 +702,116 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
 */
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
-// --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 
-app.get('/api/demandas/:id', (req, res) => {
+// import { Request, Response } from "express";
+// import { getConn } from "./db"; 
+// --- 1. BUSCAR DETALHES DA DEMANDA POR ID ---
+app.get('/api/demandas/:id', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a;
+    let conn;
     try {
         const id = Number(req.params.id);
-        const demandas = database_json_1.default.tables.Demanda || [];
-        const demanda = demandas.find(d => d.id_demanda === id);
+        conn = yield (0, db_1.getConn)();
+        const sql = `
+            SELECT 
+                d.id_demanda AS "id_demanda",
+                d.id_projeto AS "id_projeto",
+                d.id_utilizador AS "id_utilizador",
+                d.titulo AS "titulo",
+                d.descricao_dem AS "descricao_dem",
+                d.status AS "status",
+                d.tipo AS "tipo",
+                d.prioridade AS "prioridade",
+                d.atualizado_em AS "atualizado_em",
+                d.prazo_finalizacao AS "prazo_finalizacao",
+                NVL(u.nome_uti, 'Não tem Responsavel') AS "responsavel"
+            FROM Demanda d
+            LEFT JOIN Utilizador u ON d.id_utilizador = u.id_utilizador
+            WHERE d.id_demanda = :id
+        `;
+        const result = yield conn.execute(sql, { id });
+        const demanda = (_a = result.rows) === null || _a === void 0 ? void 0 : _a[0];
         if (!demanda) {
             res.status(404).json({ erro: "Demanda não encontrada." });
             return;
         }
-        const nome_responsavel = Object.assign(Object.assign({}, demanda), { responsavel: ((_a = database_json_1.default.tables.Utilizador.find(user => user.id_utilizador === demanda.id_utilizador)) === null || _a === void 0 ? void 0 : _a.nome_uti) || "Não tem Responsavel" });
-        res.json(nome_responsavel);
+        res.json(demanda);
     }
     catch (error) {
+        console.error("Erro ao buscar detalhes da demanda:", error);
         res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
     }
-});
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
 // --- 2. ROTAS PARA COMENTÁRIOS DA DEMANDA (Tela de Detalhes) ---
 // Listar comentários
-app.get('/api/demandas/:id/comentarios', (req, res) => {
+app.get('/api/demandas/:id/comentarios', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    let conn;
     try {
         const id = Number(req.params.id);
-        const comentarios = database_json_1.default.tables.Comentario || [];
-        const comentariosDemanda = comentarios.filter(c => c.id_demanda === id);
-        const historico_comentarios = comentariosDemanda.map(comentario => {
-            var _a;
-            return {
-                texto: comentario.texto,
-                data: new Date(comentario.data_comentario),
-                responsavel: ((_a = database_json_1.default.tables.Utilizador.find(user => user.id_utilizador === comentario.id_utilizador)) === null || _a === void 0 ? void 0 : _a.nome_uti) || "Desconhecido"
-            };
-        });
-        res.status(200).json(historico_comentarios);
+        conn = yield (0, db_1.getConn)();
+        const sql = `
+            SELECT 
+                c.texto AS "texto",
+                c.data_comentario AS "data",
+                NVL(u.nome_uti, 'Desconhecido') AS "responsavel"
+            FROM Comentario c
+            LEFT JOIN Utilizador u ON c.id_utilizador = u.id_utilizador
+            WHERE c.id_demanda = :id
+            ORDER BY c.id_comentario ASC
+        `;
+        const result = yield conn.execute(sql, { id });
+        res.status(200).json(result.rows || []);
     }
     catch (error) {
+        console.error("Erro ao buscar comentários:", error);
         res.status(500).json({ error: "Erro ao buscar os comentários." });
     }
-});
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
 // Adicionar comentário
-app.post('/api/demandas/:id/comentarios', (req, res) => {
+app.post('/api/demandas/:id/comentarios', (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b, _c, _d;
+    let conn;
     try {
-        const id = Number(req.params.id);
-        if (!database_json_1.default.tables.Comentario) {
-            database_json_1.default.tables.Comentario = [];
-        }
-        const comentarios = database_json_1.default.tables.Comentario;
-        const novoId = comentarios.length > 0
-            ? Math.max(...comentarios.map(c => c.id_comentario || 0)) + 1
-            : 1;
-        const novoComentario = {
-            id_utilizador: Number(req.body.id_utilizador),
+        const id_demanda = Number(req.params.id);
+        const id_utilizador = Number(req.body.id_utilizador) || 1;
+        const texto = req.body.texto || req.body.descricao_historico || "";
+        conn = yield (0, db_1.getConn)();
+        // Calcula o próximo ID caso a tabela não use IDENTITY/TRIGGER no Oracle
+        const resMaxId = yield conn.execute(`SELECT NVL(MAX(id_comentario), 0) + 1 AS "novoId" FROM Comentario`);
+        const novoId = ((_b = (_a = resMaxId.rows) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.novoId) || 1;
+        const sqlInsert = `
+            INSERT INTO Comentario (id_comentario, id_utilizador, id_demanda, texto, data_comentario)
+            VALUES (:novoId, :id_utilizador, :id_demanda, :texto, SYSDATE)
+        `;
+        yield conn.execute(sqlInsert, { novoId, id_utilizador, id_demanda, texto }, { autoCommit: true });
+        // Busca o nome do utilizador para devolver o card completo para o front-end
+        const resUser = yield conn.execute(`SELECT nome_uti AS "nome_uti" FROM Utilizador WHERE id_utilizador = :id_utilizador`, { id_utilizador });
+        const responsavel = ((_d = (_c = resUser.rows) === null || _c === void 0 ? void 0 : _c[0]) === null || _d === void 0 ? void 0 : _d.nome_uti) || "Desconhecido";
+        res.status(201).json({
             id_comentario: novoId,
-            id_demanda: id,
-            texto: req.body.texto || req.body.descricao_historico || "",
-            data_comentario: new Date().toISOString().split('T')[0]
-        };
-        comentarios.push(novoComentario);
-        database_json_1.default.tables.Comentario = comentarios;
-        writeDatabase(database_json_1.default);
-        res.status(201).json(novoComentario);
+            id_utilizador,
+            id_demanda,
+            texto,
+            data: new Date().toISOString().split('T')[0],
+            responsavel
+        });
     }
     catch (error) {
+        console.error("Erro ao guardar comentário:", error);
         res.status(500).json({ error: "Erro ao guardar o comentário." });
     }
-});
-// --- 3. ROTA PARA O HISTÓRICO DE AUDITORIA (Página historical.html) ---
-app.get("/historical/:id_demanda", (req, res) => {
-    try {
-        const id_demanda = Number(req.params.id_demanda);
-        if (!id_demanda) {
-            res.status(404).json({ mensagem: "Ausência de ID da demanda" });
-            return;
-        }
-        const demanda = (database_json_1.default.tables.Demanda || []).find(registro => registro.id_demanda === id_demanda);
-        if (!demanda) {
-            res.status(401).json({ mensagem: "Demanda inexistente" });
-            return;
-        }
-        const nome_demanda = demanda.titulo;
-        const data_historico = (database_json_1.default.tables.Historico || []).filter(registro => registro.id_demanda === id_demanda);
-        const historico = data_historico.map(alteracao => {
-            const user = (database_json_1.default.tables.Utilizador || []).find(u => u.id_utilizador === alteracao.id_utilizador);
-            return {
-                responsavel: user ? user.nome_uti : "Desconhecido",
-                data: new Date(alteracao.data_historico),
-                alteracao: alteracao.descricao_historico
-            };
-        });
-        res.status(200).json({ nome_demanda, historico });
+    finally {
+        if (conn)
+            yield conn.close();
     }
-    catch (error) {
-        res.status(500).json({ error: "Erro ao buscar o histórico da demanda." });
-    }
-});
+}));
 // Vitor Leme Corrêa
 // CRIAÇÃO DE DEMANDA
 // Vitor Leme Corrêa
