@@ -1,33 +1,35 @@
 /* Erick Takashi Kitamura*/
 body {
-  background-image: url('../img/sys404.jpg');
-  background-size: cover;         
+  background-image: url('../img/sys404.jpg'); /* Adiciona imagem de fundo do nosso projeto */
+  background-size: cover;          /* Cobre toda tela */
   background-position: center;      
-  background-repeat: no-repeat;    
-  background-attachment: fixed;  
-  min-height: 100vh;              
-  margin: 0;
-  display: flex;
-  justify-content: center; 
-  align-items: center;
+  background-repeat: no-repeat;    /*nao deixa que ela se repita */
+  background-attachment: fixed;  /* Mantém a imagem fixa durante a rolagem */
+  min-height: 100vh;              /* 100% */
+  margin: 0;  /* remove as margens do navegador*/
+  display: flex; 
+  justify-content: center;  /* centraliza */
+  align-items: center; /* centraliza */
 }
 
 .form-container {
     width: 100%;
     max-width: 550px;      
-    background-color: white;
-    border-radius: 12px;
-    padding: 30px;
+    background-color: white; /* cor de fundo branco */
+    border-radius: 12px; /* arrendondar os contos */
+    padding: 30px;    /* adiciona espaçamento interno entre o conteúdo e as bordas */
    
 }
 
 html, body{
     height: 100%;
 }
+/* faz com q os elementos ocupem 100% da altura da tela */
+
 
 .login {
-    background-image: url('../img/sys404login.png');
-    background-size: cover;
+    background-image: url('../img/sys404login.png'); /* imagem de fundo */
+    background-size: cover; 
     background-position: center;
     padding: 45px 20px 30px;
     text-align: center;
@@ -40,12 +42,16 @@ html, body{
     font-weight: 700;
     margin: 0;
     letter-spacing: -1px;
+
+  /* estilizacao da fonte*/
 }
 
 .login p {
     font-size: 1.1rem;
     margin: 5px 0 0;
     opacity: 0.9;
+
+   /* estilizacao da fonte p */
 }
 h2{
     color: #e29e66;       
@@ -55,6 +61,9 @@ h2{
     margin-top: 0;        
     margin-bottom: 20px;  
 }
+
+ /* estilizacao da fonte p */
+
 .btn {
     background-color: #ff2a2a;
     color: #ffffff;                           
@@ -62,13 +71,11 @@ h2{
     font-size: 1rem;
     border-radius: 4px;         
 }
-.lembrar {
-    margin-top: 0;
-    margin-bottom: 5px;
-}
+/* estilizando o botao */
+
 button{
-    border-radius: 21px;
+    border-radius: 21px; /* arrendondar as bordas */
 }
 .ola{
-    padding: 15px;
+    padding: 15px; /* adiciona espaçamento interno de 15px */
 }
