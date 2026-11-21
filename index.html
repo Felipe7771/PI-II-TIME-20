@@ -5,20 +5,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sys404</title>
+    <title>Login - Sys404</title> <!-- titulo do site -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="css/style2.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- importa alguns arquivos, como o css -->
+    
 </head>
 <body class="d-flex align-items-center py-4 bg-body-tertiary">
     <main class="form-container">
        <header class="login">
-         <h1>Sys404</h1>
-         <p>Sistema de Demandas</p>
+         <h1>Sys404</h1> <!-- nome do sistema -->
+         <p>Sistema de Demandas</p> <!-- descricao do que eh -->
        </header>
        <div class="ola">
-       <h2>Login</h2>
+           <!-- Div responsável pelo espaçamento interno do conteúdo -->
+       <h2>Login</h2> <!-- titulo -->
        <form id="formLogin" novalidate>
+
+         <!-- novalidate desativa a validação automática do navegador -->
+           <!-- forms para receber os dados -->
+           
             <div class="form-floating mb-1">
                 <input type="email" class="form-control" id="email" placeholder="seu-email@gmail.com">
                 <label for="email">E-mail</label>
@@ -29,17 +37,15 @@
                 <input type="password" class="form-control" id="senha" placeholder="Senha">
                 <label for="senha">Senha</label>
             </div>
-          
+
+             <!-- campo de entrada para o e-mail do usuário e senha -->
+           
             <small id="erroSenha" class="text-danger d-block mb-3"></small>
 
-            <div class="form-check lembrar mb-3">
-                <input type="checkbox" class="form-check-input" id="flexCheckdefault">
-                <label class="form-check-label" for="flexCheckdefault">
-                    Lembre-me de mim
-                </label>
-            </div>
-
             <button type="submit" class="btn w-100 py-2">Logar</button>
+
+           <!-- botao de submit -->
+           
        </form>
        </div>
     </main>
