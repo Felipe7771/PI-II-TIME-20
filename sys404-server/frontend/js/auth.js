@@ -7,6 +7,7 @@
  */
 
 // Pega o usuário que foi salvo no login
+
 const usuarioLogado = JSON.parse(localStorage.getItem("usuario"));
 
 // Se não tem ninguém logado, volta para a tela de login

@@ -610,3 +610,239 @@ app.get("/historical/:id_demanda", (req: Request, res: Response): void => {
 
 // Vitor Leme Corrêa
 // PROJETOS
+
+// AUTORES DO ARQUIVO: @Felipe7771 e Vitor Leme
+// ==========================================
+
+app.use(express.json());
+
+const dbPath = path.join(__dirname, '..', 'database.json');
+
+const readDB = () => {
+    const fileData = fs.readFileSync(dbPath, 'utf-8');
+    return JSON.parse(fileData);
+};
+
+const writeDB = (dbData: any) => {
+    fs.writeFileSync(dbPath, JSON.stringify(dbData, null, 2), 'utf-8');
+};
+
+// Função auxiliar para calcular os contadores das barras de progresso de cada projeto
+const formatarProjetosComEstatisticas = (projetos: any[], demandas: any[]) => {
+    return projetos.map((p: any) => {
+        const demandasDoProjeto = demandas.filter((d: any) => d.id_projeto === p.id_projeto);
+        return {
+            ...p,
+            demandas: demandasDoProjeto.length,
+            baixo: demandasDoProjeto.filter((d: any) => d.prioridade === "baixa").length,
+            media: demandasDoProjeto.filter((d: any) => d.prioridade === "media").length,
+            alta: demandasDoProjeto.filter((d: any) => d.prioridade === "alta").length,
+            critica: demandasDoProjeto.filter((d: any) => d.prioridade === "critica").length,
+            aberto: demandasDoProjeto.filter((d: any) => d.status === "aberto").length,
+            andamento: demandasDoProjeto.filter((d: any) => d.status === "andamento").length,
+            encerrado: demandasDoProjeto.filter((d: any) => d.status === "concluido" || d.status === "cancelado").length,
+        };
+    });
+};
+
+// GET /projetos -> Retornar todos os projetos pré-cadastrados
+app.get("/projetos", (req: Request, res: Response) => {
+    try {
+        const db = readDB();
+        res.status(200).json(db.tables.Projeto);
+    } catch (error) {
+        res.status(500).json({ erro: "Erro ao ler o banco de dados de projetos." });
+    }
+});
+
+// POST /demandas -> Criar nova demanda
+app.post("/demandas", (req: Request, res: Response): any => {
+    try {
+        const db = readDB();
+        const { titulo, descricao_dem, tipo, prioridade, status, id_projeto, id_utilizador, prazo_finalizacao } = req.body;
+
+        // VALIDAÇÃO 1: Campos obrigatórios
+        if (!titulo || !descricao_dem || !tipo || !prioridade || !id_projeto) {
+            return res.status(400).json({ erro: "Campos obrigatórios ausentes: titulo, descricao_dem, tipo, prioridade ou id_projeto." });
+        }
+
+        // Normaliza para minúsculo para evitar conflito com o front-end
+        const tipoNormalizado = tipo.toLowerCase();
+        const prioridadeNormalizada = prioridade.toLowerCase();
+
+        // VALIDAÇÃO 2: Tipos permitidos
+        const tiposPermitidos = ["tarefa", "defeito", "melhoria", "documentacao", "documentação"];
+        if (!tiposPermitidos.includes(tipoNormalizado)) {
+            return res.status(400).json({ erro: `Tipo inválido. Permitidos: ${tiposPermitidos.join(", ")}` });
+        }
+
+        // VALIDAÇÃO 3: Prioridades permitidas
+        const prioridadesPermitidas = ["critica", "crítica", "alta", "media", "média", "baixa"];
+        if (!prioridadesPermitidas.includes(prioridadeNormalizada)) {
+            return res.status(400).json({ erro: `Prioridade inválida. Permitidas: ${prioridadesPermitidas.join(", ")}` });
+        }
+
+        // VALIDAÇÃO 4: Verificar se o projeto existe
+        const projetoExiste = db.tables.Projeto.find((p: any) => p.id_projeto === Number(id_projeto));
+        if (!projetoExiste) {
+            return res.status(400).json({ erro: "O id_projeto informado não existe no banco de dados." });
+        }
+
+        // VALIDAÇÃO 5: Verificar se utilizador existe (se for enviado)
+        if (id_utilizador) {
+            const userExiste = db.tables.Utilizador.find((u: any) => u.id_utilizador === Number(id_utilizador));
+            if (!userExiste) {
+                return res.status(400).json({ erro: "O id_utilizador informado não existe no banco de dados." });
+            }
+        }
+
+        // VALIDAÇÃO 6: Formato do prazo finalização
+        if (prazo_finalizacao && !/^\d{4}-\d{2}-\d{2}$/.test(prazo_finalizacao)) {
+            return res.status(400).json({ erro: "Formato de prazo inválido. Use AAAA-MM-DD." });
+        }
+
+        // GERAÇÃO AUTOMÁTICA NO SERVIDOR
+        const hoje = new Date().toISOString().split('T')[0]; 
+        const demandas = db.tables.Demanda;
+        const novoId = demandas.length > 0 ? Math.max(...demandas.map((d: any) => d.id_demanda)) + 1 : 1;
+
+        const novaDemanda = {
+            id_demanda: novoId,
+            titulo,
+            descricao_dem,
+            tipo: tipoNormalizado === "documentação" ? "documentacao" : tipoNormalizado,
+            prioridade: prioridadeNormalizada === "crítica" ? "critica" : (prioridadeNormalizada === "média" ? "media" : prioridadeNormalizada),
+            status: status ? status.toLowerCase() : "aberto",
+            prazo_finalizacao: prazo_finalizacao || null,
+            criado_em: hoje,
+            atualizado_em: hoje,
+            id_projeto: Number(id_projeto),
+            id_utilizador: id_utilizador ? Number(id_utilizador) : null
+        };
+
+        db.tables.Demanda.push(novaDemanda);
+        writeDB(db);
+
+        return res.status(201).json(novaDemanda);
+
+    } catch (error) {
+        console.error("Erro na rota POST /demandas:", error);
+        return res.status(500).json({ erro: "Erro interno no servidor." });
+    }
+});
+
+// POST /projetos -> Criar novo projeto
+app.post("/projetos", (req: Request, res: Response): any => {
+    try {
+        const db = readDB();
+        const { titulo_pro, descricao_pro } = req.body;
+
+        if (!titulo_pro || !descricao_pro) {
+            return res.status(400).json({ erro: "Campos obrigatórios ausentes: titulo_pro e descricao_pro." });
+        }
+
+        const projetos = db.tables.Projeto;
+        const novoId = projetos.length > 0 ? Math.max(...projetos.map((p: any) => p.id_projeto)) + 1 : 1;
+        const hoje = new Date().toISOString().split('T')[0];
+
+        const novoProjeto = {
+            id_projeto: novoId,
+            titulo_pro,
+            descricao_pro,
+            criado_em: hoje,
+            status_pro: "ativo"
+        };
+
+        db.tables.Projeto.push(novoProjeto);
+        writeDB(db);
+
+        return res.status(201).json(novoProjeto);
+    } catch (error) {
+        return res.status(500).json({ erro: "Erro interno ao criar projeto." });
+    }
+});
+
+// PUT /projetos/:id/finalizar -> Mudar status para finalizado
+app.put("/projetos/:id/finalizar", (req: Request, res: Response): any => {
+    try {
+        const db = readDB();
+        const id = parseInt(req.params.id as string);
+
+        const projeto = db.tables.Projeto.find((p: any) => p.id_projeto === id);
+        
+        if (!projeto) {
+            return res.status(404).json({ erro: "Projeto não encontrado." });
+        }
+
+        if (projeto.status_pro === "finalizado") {
+            return res.status(400).json({ erro: "Este projeto já está finalizado." });
+        }
+
+        projeto.status_pro = "finalizado";
+        writeDB(db);
+
+        return res.status(200).json({ 
+            mensagem: "Projeto finalizado com sucesso.",
+            projeto: projeto 
+        });
+    } catch (error) {
+        return res.status(500).json({ erro: "Erro interno ao finalizar projeto." });
+    }
+});
+
+// GET /projetos/:id -> Retorna projetos filtrados por cargo (administrador ou líder/membro)
+app.get("/projetos/:id", (req: Request, res: Response): any => {
+    try {
+        const db = readDB(); // Agora lê sempre os dados atualizados do arquivo
+        const id = parseInt(req.params.id as string);
+        const usuario = db.tables.Utilizador.find((p: any) => p.id_utilizador === id);
+
+        if (!usuario) {
+            return res.status(404).json({ erro: "Usuário não encontrado." });
+        }
+
+        if (usuario.cargo === "administrador") {
+            const barraprojetos = formatarProjetosComEstatisticas(db.tables.Projeto, db.tables.Demanda);
+            return res.status(200).json(barraprojetos);
+        } else { 
+            const projetosDoUsuario = db.tables.Pertencimento
+                .filter((p: any) => p.id_utilizador === id)
+                .map((p: any) => db.tables.Projeto.find((proj: any) => proj.id_projeto === p.id_projeto))
+                .filter((proj: any) => proj !== undefined); 
+
+            const barraprojetos = formatarProjetosComEstatisticas(projetosDoUsuario, db.tables.Demanda);
+            return res.status(200).json(barraprojetos);
+        }
+    } catch (error) {
+        console.error("Erro ao carregar projetos do usuário:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar projetos." });
+    }
+});
+
+// GET /projetos/:id/demandas -> Retorna todas as demandas vinculadas a um projeto específico
+app.get("/projetos/:id/demandas", (req: Request, res: Response): any => {
+    try {
+        const db = readDB();
+        const idProjeto = parseInt(req.params.id as string);
+
+        const demandasDoProjeto = db.tables.Demanda.filter(
+            (d: any) => d.id_projeto === idProjeto
+        );
+
+        return res.status(200).json(demandasDoProjeto);
+    } catch (error) {
+        console.error("Erro ao buscar demandas do projeto:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar demandas." });
+    }
+});
+
+// GET /utilizadores -> Retorna todos os utilizadores
+app.get("/utilizadores", (req: Request, res: Response): any => {
+    try {
+        const db = readDB();
+        return res.status(200).json(db.tables.Utilizador);
+    } catch (error) {
+        console.error("Erro ao buscar utilizadores:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar utilizadores." });
+    }
+});
