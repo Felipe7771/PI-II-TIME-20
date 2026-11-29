@@ -65,8 +65,9 @@ async function carregarHistorico() {
 
         let historico = dados.historico;
 
-        // Quando vier o Banco de dados, o proprio sql fará a ordenação por data
-        // Enquanto isso, ficará como responsável a parte do Javascript
+        // ordena as alterações de mais recente para a mais antiga
+        // negativo: altera1 vem primeiro
+        // positivo: altera2 vem primeiro
         historico = [...historico].sort((altera1, altera2) => 
             new Date(altera2.data) - new Date(altera1.data)
         );

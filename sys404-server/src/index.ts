@@ -4,7 +4,7 @@
 import "dotenv/config";
 import { initPool, getConn, closePool } from "./db";
 import express, { Request, Response } from "express";
-import data from '../database.json';
+// import data from '../database.json';
 
 
 // import fs from "fs";
@@ -203,9 +203,9 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
 
     const dem_criticas = demandas.filter(dem => dem.prioridade === "critica" && !["cancelado","concluido"].includes(dem.status));
 
-    // ordena de menor para maior a diferença de prazos
-    // (prazoA - hoje) - (prazoB - hoje) = (prazoA - prazoB)
-                            // lista nova           
+        // ordena as demandas de prazo mais recente para a mais antiga
+        // negativo: a vem primeiro
+        // positivo: b vem primeiro
     const criticas_proximas = [...dem_criticas].sort(
         // entre os elementos da lista
         (a:Demanda, b:Demanda): number => {
@@ -213,9 +213,13 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
         }
     );
 
-    const tres_principais_criticas = criticas_proximas.slice(0, 3);
+    const tres_principais_criticas = criticas_proximas.slice(0, 3); // pegar 3
 
+    // apenas demandas não concluidas e não repetidas
     const dem_pendencia = demandas.filter(dem => !["cancelado","concluido"].includes(dem.status) && !tres_principais_criticas.includes(dem));
+        // ordena as demandas de prazo mais recente para a mais antiga
+        // negativo: a vem primeiro
+        // positivo: b vem primeiro
     const demandas_proximas = [...dem_pendencia].sort(
         // entre os elementos da lista
         (a:Demanda, b:Demanda): number => {
@@ -223,7 +227,7 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
         }
     );
 
-    const tres_principais_demandas = demandas_proximas.slice(0, 3);
+    const tres_principais_demandas = demandas_proximas.slice(0, 3); // pegar 3
     
 
     toJson = {...toJson,
@@ -237,7 +241,7 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
         demandasProximas: tres_principais_demandas
     }
 
-    return toJson;
+    return toJson; // retornar dados
 
 }
 
@@ -275,7 +279,7 @@ app.get("/dashboard/:id", async (req: Request, res: Response) => {
             case "membro":
             case "lider":
                 sql_demandas = sql_demandas_DASHBOARD + `, Projeto p, Pertencimento prt 
-                WHERE prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`;
+                WHERE prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`; // pegar demandas do projeto que está vinculado com o usuário
                 break;
             case "administrador":
                 sql_demandas = sql_demandas_DASHBOARD; // adiministrador vê todas as demandas, sem filtro de projeto
@@ -341,7 +345,7 @@ app.get("/dashanalysis", async (req: Request, res: Response) => {
             case "membro":
             case "lider":
                 sql_demandas = sql_demandas_DASHBOARD + `, Projeto p, Pertencimento prt 
-                ` + demandasValidas + `AND prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`;
+                ` + demandasValidas + `AND prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`; // pegar demandas do projeto que está vinculado com o usuário
                 break;
         }
 
@@ -380,7 +384,7 @@ app.get("/dashanalysis", async (req: Request, res: Response) => {
 // Felipe Capelletti Andrea
 // HISTÓRICO
 interface Historico {
-    id_utilizador: number;
+    nome_utilizador: string;
     data_historico: string;
     descricao_historico: string;
 }
@@ -408,16 +412,24 @@ app.get("/historical/:id_demanda", async (req: Request, res: Response) => {
         // ============ PEGANDO O NOME DA DEMANDA E O HISTÓRICO DE ALTERAÇÕES =============
         const nome_demanda = demanda.titulo;
 
-        let sql_historico = `SELECT h.id_utilizador as "id_utilizador", h.data_historico as "data_historico", h.descricao_historico as "descricao_historico"
-        FROM Historico h WHERE h.id_demanda = :id`;
+        // LEFT JOIN: garantir que toda alteração apareça mesmo não tendo nome do utilizador
+        let sql_historico = `SELECT
+        u.nome_uti AS "nome_utilizador",
+        h.data_historico AS "data_historico",
+        h.descricao_historico AS "descricao_historico"
+        FROM Historico h
+        LEFT JOIN Utilizador u
+        ON h.id_utilizador = u.id_utilizador
+        WHERE h.id_demanda = :id`;
         const historicodb = await conn.execute(sql_historico, { id: id_demanda });
 
         const data_historico = historicodb.rows as Historico[];
 
         // filtragem dos dados
+        // para cada alterção, retornar um dicionario de {responsavel, data, alteração}
         const historico = data_historico.map(alteracao => {
             return {
-                responsavel: data.tables.Utilizador.find(user => user.id_utilizador === alteracao.id_utilizador)?.nome_uti,
+                responsavel: alteracao.nome_utilizador ?? 'Usuario Removido',
                 data: new Date(alteracao.data_historico),
                 alteracao: alteracao.descricao_historico
             };
@@ -629,10 +641,12 @@ app.get("/demandas", async (req: Request, res: Response) => {
         d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
         d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto", u.nome_uti as "nome_uti", u.id_utilizador as "id_utilizador"
         FROM Demanda d, Projeto p, Utilizador u WHERE p.id_projeto = d.id_projeto AND p.id_projeto = :id AND d.id_utilizador = u.id_utilizador`;
+        // pegar demandas vinculadas ao projeto selecionado
 
         let sql_final = `${sql_PROJETOS}`;
         let parametros:Parametros = {id: id_projeto, id_foco: id_utilizador};
 
+        // incrementar filtros dado ao SQL se o usuário selecionou um deles
         if (tipo) {
             sql_final += ` AND d.tipo = :tipo`;
             parametros.tipo = tipo;

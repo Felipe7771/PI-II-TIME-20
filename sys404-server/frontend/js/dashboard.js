@@ -10,12 +10,15 @@ const nearSect = document.querySelector("#near-sect");
 const selectTipo = document.querySelector("#filtro_tipo");
 const selectPrioridade = document.querySelector("#filtro_prioridade");
 
+// dashboard
 const conteudo = document.querySelector("#carregado");
+// div de espera
 const carregamento = document.querySelector("#aguardando");
 
 const h1_data_filtro = document.querySelector("#data_filtro");
 const numero_demandas = document.querySelector("#numero_demandas");
 
+// div de erros
 const erro400 = document.querySelector("#erro400");
 const erro401 = document.querySelector("#erro401");
 const erro404 = document.querySelector("#erro404");
@@ -234,6 +237,7 @@ function visualizarVazioDemanda(sectionbase, classNotDemand, text) {
     sectionbase.appendChild(card);
 }
 
+// quando o usuário altera o filtro, altere o valor
 selectTipo.addEventListener('change', filtrarNumeroDemandas)
 selectPrioridade.addEventListener('change', filtrarNumeroDemandas)
 

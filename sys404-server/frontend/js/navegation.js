@@ -106,7 +106,7 @@ function exibirConfiguracoes() {
     if (sidebarCargo !== "membro") {
 
         demands.querySelector('span').innerText = 'Projetos';
-        demands.href = 'adm.html';
+        demands.href = 'projects.html';
 
         create_demands.href = 'create-demand.html';
         create_demands.removeAttribute("hidden");

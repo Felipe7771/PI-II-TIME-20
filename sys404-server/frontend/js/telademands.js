@@ -1,10 +1,11 @@
-/* AUTOR: YAGO MAROTTA DINIZ */
+/* ANTIGO AUTOR: YAGO MAROTTA DINIZ */
+/* NOVO AUTOR: FELIPE CAPELLETTI ANDREA (@Felipe7771) */
 
-let utilizadores = {}; // lista de utilizadores para responsável
-let backup = {}; // registro antes da alteração
-let texto_alteracao = []; // blocos de mensagem de edicao
-let listaFeriados; // lista de dias inválidos
-let demandas; // lista de demandas
+let utilizadores = {};      // lista de utilizadores para responsável
+let backup = {};            // registro antes da alteração
+let texto_alteracao = [];   // blocos de mensagem de edicao
+let listaFeriados;          // lista de dias inválidos
+let demandas;               // lista de demandas
 
 let cargo; // cargo do usuário
 const cargoInferior = 'membro'; // cargo que apenas permite editar status
@@ -18,14 +19,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const filtroStatus = document.getElementById("filtroStatus");
     const filtroTipos = document.getElementById("filtroTipo");
 
+    // div da tabela
     const TABELA = document.getElementById('carregado');
-    const carregando = document.getElementById('aguardando');
 
+    // divs de exibição enquanto está sendo carregado
+    const carregando = document.getElementById('aguardando');
+    // div se tiver erros
     const erro401 = document.querySelector("#erro401");
     const Usererro401 = document.querySelector("#Usererro401");
     const erro500 = document.querySelector("#erro500");
 
+    // titulo da demanda
     const PROJETO = document.querySelector('#nome_projeto');
+    // titulo do modal
     const tituloModal = document.querySelector('#titulo_modal');
 
     // Peguei as partes do modal (a janelinha que abre para criar/editar)
@@ -35,6 +41,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const btnCancelar = document.getElementById("btnCancelar");
     const btnFecharModal = document.getElementById("btnFecharModal");
 
+    // campos do formulário
+    // recriado a cada abertura
     var inputNome = document.getElementById("nomeDemanda");
     var inputTipo = document.getElementById("tipoDemanda");
     var inputResponsavel = document.querySelector('#responsavelDemanda')
@@ -46,8 +54,11 @@ document.addEventListener("DOMContentLoaded", () => {
     // Peguei todos os campos do formulário para ler e preencher os valores
     var inputId = document.getElementById("demandaId");
 
+    // busca o cargo so usuário
+    // se não for membro, pegar os utilizadores para a edição de responsável
+    // renderizar tabela e as datas de Feriados
     async function CarregamentoPrevioParaAlteracao() {
-        // salvar utilizadores e o cargo do usuário
+        // exibir carregamento e escondendo as divs
         carregando.removeAttribute("hidden");
 
         TABELA.setAttribute("hidden","true");
@@ -65,7 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!resposta.ok) {
 
-                carregando.setAttribute("hidden","true");
+                carregando.setAttribute("hidden","true"); // esconder a div de carregamento
 
                 switch (resposta.status) {
                     case 401:
@@ -113,14 +124,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const statusSelecionada = filtroStatus.value;
         const tipoSelecionado = filtroTipos.value;
 
+        // Pegar o id do projeto pela URL
         const parametros = new URLSearchParams(window.location.search);
         const id_projeto = Number(parametros.get("id_projeto"));
 
+        // incremento a API caso o usuário tenha escrito e selecionado campos de filtro
         const apiStatus = statusSelecionada? `&status=${statusSelecionada}`:'';
         const apiTipo = tipoSelecionado? `&tipo=${tipoSelecionado}`:'';
         const apiPrioridade = prioridadeSelecionada? `&prioridade=${prioridadeSelecionada}`:'';
         const apiConteudo = termoPesquisa? `&conteudo=${termoPesquisa}`:'';
 
+        // exibir carregamento e escondendo as divs
         carregando.removeAttribute("hidden");
 
         TABELA.setAttribute("hidden","true");
@@ -139,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (!resposta.ok) {
 
-                carregando.setAttribute("hidden","true");
+                carregando.setAttribute("hidden","true"); // esconder div de carregamento
 
                 switch (resposta.status) {
                     case 401:
@@ -181,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 // SUBSTITUTO - Felipe C. A.
                 // ======================================
                 tr.classList.add("demanda_encaminhar");
-                tr.dataset.id_demanda = item.id_demanda;
+                tr.dataset.id_demanda = item.id_demanda; // adicionar id ao campo da demanda
                 // ======================================
 
                 const textoPrazo = new Date(item.prazo_finalizacao)
@@ -189,8 +203,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 const prazo = new Date(item.prazo_finalizacao);
                 const hoje  = new Date();
 
-                const finalizada = (item.status == 'concluido' || item.status == 'cancelado')
-                const pendencia = prazo < hoje && !finalizada;
+                const finalizada = (item.status == 'concluido' || item.status == 'cancelado') // verificar se a demanda já finalizou. Se não estiver em pendencia, tira o negrito
+                const pendencia = prazo < hoje && !finalizada; // se não foi finalizada e o prazo já passou, marcar em vermelho
 
                 tr.innerHTML = `
                     <td><i><b>${item.titulo.toUpperCase()}</b></i></td> 
@@ -203,13 +217,13 @@ document.addEventListener("DOMContentLoaded", () => {
                         <button class="btn-editar" data-id="${item.id_demanda}" style="padding: 4px 8px; cursor: pointer; border-radius: 4px; border: 1px solid #ccc; background: #fff;">Editar</button>
                     </td>
                 `;
-                corpoTabela.appendChild(tr);
+                corpoTabela.appendChild(tr); // adicionar na tabela
             });
 
             // Adiciono o evento de clique nos botões "Editar" que acabei de criar
             document.querySelectorAll(".btn-editar").forEach(btn => {
                 btn.addEventListener("click", (e) => {
-                    const id = parseInt(e.target.getAttribute("data-id"));
+                    const id = parseInt(e.target.getAttribute("data-id")); // pegar id
                     abrirEdicao(id);
                 });
             });
@@ -279,6 +293,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
+// --------------------------
+// --------------------------
+// BOTOES DE FILTROS
+
     // Atualizo a tabela na hora sempre que digito no campo de busca ou mudo o select 
     /*
     if (campoPesquisa) campoPesquisa.addEventListener("input", renderizarTabela); 
@@ -289,13 +307,15 @@ document.addEventListener("DOMContentLoaded", () => {
     if (form) form.addEventListener("submit", function(event) { event.preventDefault(); renderizarTabela(); });
 
 
-    // Chamo a função para desenhar a tabela assim que a página carrega
-    CarregamentoPrevioParaAlteracao();
+// Chamo a função para desenhar a tabela assim que a página carrega
+CarregamentoPrevioParaAlteracao();
 
 // --------------------------
 // --------------------------
 // ALTERAÇÃO DE DEMANDAS
 
+// templates padrões para a edição de campos
+// ----------------------------
 const Nome_demanda= 
 `<div class="form-group campo-largo">
     <label for="nomeDemanda">Editar Nome da Demanda</label>
@@ -315,6 +335,7 @@ const Tipo_demanda=
                     <span id="erroTipo" class="msg-erro"></span>
                 </div>`;
 
+// preenchido por AdicionarCampoResponsavel()
 const Responsavel_demanda=
 `                <div class="form-group campo-largo">
                     <label for="responsavelDemanda">Editar Responsável</label>
@@ -324,6 +345,7 @@ const Responsavel_demanda=
                     <span id="erroResponsavel" class="msg-erro"></span>
                 </div>`;
 
+// preenchido por AdicionarCampoStatus()
 const Status_demanda=
 `                <div class="form-group">
                     <label for="statusDemanda">Editar Status</label>
@@ -331,6 +353,7 @@ const Status_demanda=
                     </select>
                 </div>`;
 
+// opções de status
 const opcoesStatus = {
     aberto: `<option value="aberto">Em aberto</option>`,
     andamento: `<option value="andamento">Em andamento</option>`,
@@ -364,6 +387,8 @@ const Descricao_demanda=
                     <textarea id="descricaoDemanda" rows="3" maxlength="255"></textarea>
                     <span id="erroDescricao" class="msg-erro"></span>
                 </div>`
+// ----------------------------
+
     // --- AÇÕES DO MODAL (ABRIR E FECHAR) ---
     function abrirModal() {
         limparErros();
@@ -386,7 +411,7 @@ const Descricao_demanda=
 
     // Pego os dados da demanda escolhida e coloco dentro dos inputs do modal para editar
     function abrirEdicao(id) {
-        const demanda = demandas.find(d => d.id_demanda === id);
+        const demanda = demandas.find(d => d.id_demanda === id); // pegar demanda
         if (!demanda) return;
 
         tituloModal.innerText = `"`+demanda.titulo+`"`;
@@ -414,9 +439,12 @@ const Descricao_demanda=
             
             itensForm.insertAdjacentHTML('beforeend',Prazo_demanda);
             inputPrazo = document.getElementById("prazoDemanda");
+
             // impedir que escolha uma data antes de hoje
-            const hoje = new Date().toISOString().split('T')[0]; // converte para formato AAAA-MM-DDTHH:mm:ss.sssZ e tira o horário
-            inputPrazo.min = hoje;
+            const hoje = new Date().toLocaleDateString('sv-SE');
+            const prazoAtual = new Date(demanda.prazo_finalizacao).toLocaleDateString('sv-SE'); // converte para 'AAAA-MM-DD'
+            // Permitir manter o prazo antigo, mesmo que esteja vencido
+            inputPrazo.min = prazoAtual < hoje ? prazoAtual : hoje;
 
             inputPrazo.value = new Date(demanda.prazo_finalizacao).toLocaleDateString('sv-SE'); // converte para 'AAAA-MM-DD'
             
@@ -432,12 +460,18 @@ const Descricao_demanda=
         if (cargo !== cargoInferior) inputPrazo.addEventListener('change', checarDataValida);
     }
 
+    //  STATUS      |          MEMBRO          |       ADM / LIDER
+    // aberto       |   andamento              |    andamento, concluido, cancelado
+    // andamento    |   revisao                |    revisao, concluido, cancelado
+    // revisão      |   nada                   |    andamento, concluido, cancelado
+    // concluido    |   nada                   |    nada
+    // cancelado    |   nada                   |    nada
     function AdicionarCampoStatus(itensForm, demanda) {
         
         itensForm.insertAdjacentHTML('beforeend',Status_demanda);
         inputStatus = document.getElementById("statusDemanda");
 
-        // adicionar pré item:
+        // adicionar status da própria demanda:
         inputStatus.insertAdjacentHTML('beforeend',opcoesStatus[demanda.status]);
 
         switch (demanda.status) {
@@ -486,6 +520,7 @@ const Descricao_demanda=
             if (utilizador.id_utilizador !== demanda.id_utilizador) {
                 console.log("pode");
                 const option = document.createElement('option');
+                // value é o dado que eh exibido, então salvamos o real dado (o id) em um campo especial
                 option.dataset.valor = utilizador.id_utilizador; option.value = utilizador.nome_uti;
                 selectResponsavel.appendChild(option);
             }
@@ -504,7 +539,7 @@ const Descricao_demanda=
         let envio;
         let texto;
         
-        if (!somenteStatus) {
+        if (!somenteStatus) { // para lider e administrador, valida tudo
             let valido = true;
                 
             // Validando se o nome foi preenchido e tem tamanho mínimo
@@ -555,7 +590,7 @@ const Descricao_demanda=
             texto = setarTextoEdicaoAoHistorico();
 
             const opt =
-            [...document.querySelectorAll('#utilizadores option')].find(o => o.value === inputResponsavel.value); // pegar responsável 
+            [...document.querySelectorAll('#utilizadores option')].find(o => o.value === inputResponsavel.value); // pegar responsável
 
             envio = {
                     titulo: inputNome.value.trim(),
@@ -604,6 +639,7 @@ const Descricao_demanda=
         
     });
 
+    // setar texto para o histórico
     function setarTextoEdicaoAoHistorico() {
 
         if (cargo !== cargoInferior) {
