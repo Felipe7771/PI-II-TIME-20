@@ -936,13 +936,13 @@ app.post('/api/demandas/:id/comentarios', async (req: Request, res: Response): P
         const novoId = resMaxId.rows?.[0]?.novoId || 1;
 
         const sqlInsert = `
-            INSERT INTO Comentario (id_comentario, id_utilizador, id_demanda, texto, data_comentario)
-            VALUES (:novoId, :id_utilizador, :id_demanda, :texto, SYSDATE)
+            INSERT INTO Comentario (id_utilizador, id_demanda, texto, data_comentario)
+            VALUES (:id_utilizador, :id_demanda, :texto, SYSDATE)
         `;
 
         await conn.execute(
             sqlInsert,
-            { novoId, id_utilizador, id_demanda, texto },
+            {id_utilizador, id_demanda, texto },
             { autoCommit: true }
         );
 
