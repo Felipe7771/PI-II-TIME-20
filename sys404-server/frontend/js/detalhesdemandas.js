@@ -179,7 +179,8 @@ document.addEventListener("DOMContentLoaded", () => {
         if (mensagemVazia) mensagemVazia.remove();
 
         // Passa o objeto completo (com responsável e data) para desenhar o card
-        renderizarComentarioNaTela(comentarioSalvo);
+        renderizarComentarioNaTela(comentarioSalvo.texto, comentarioSalvo.data, comentarioSalvo.responsavel);
+
 
         inputComentario.value = "";
         limparErros();
