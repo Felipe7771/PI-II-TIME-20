@@ -59,7 +59,7 @@ async function carregarUtilizadoresSelect() {
         const utilizadores = await resposta.json();
 
         if (resposta.ok && Array.isArray(utilizadores)) {
-            selectMembros.innerHTML = '<option value="" disabled selected>Selecione um membro...</option>';
+            selectMembros.innerHTML = '<option value="" selected>Selecione um membro...</option>';
             
             utilizadores.forEach(user => {
                 const option = document.createElement('option');
@@ -228,7 +228,8 @@ document.querySelector('form').addEventListener('submit', async function(event) 
         prioridade: document.querySelector('.opcao4').value,
         prazo_finalizacao: document.querySelector('.data-demanda').value,
         id_projeto: parseInt(document.querySelector('.opcao').value),
-        id_utilizador: parseInt(document.querySelector('.opcao-membros').value) || 1
+        id_utilizador: parseInt(document.querySelector('.opcao-membros').value),
+        id_pessoalogada: usuarioLogado
     };
 
     console.log("Dados enviados para a API:", novaDemanda);
@@ -244,7 +245,9 @@ document.querySelector('form').addEventListener('submit', async function(event) 
 
         const resultado = await respostaApi.json();
 
+
         if (!respostaApi.ok) {
+            console.log(resultado.erro)
             exibirErroApi(resultado.erro || "Erro ao criar demanda no servidor.");
             return;
         }
@@ -255,7 +258,7 @@ document.querySelector('form').addEventListener('submit', async function(event) 
         popup.classList.add('popup-ativo');
 
     } catch (erroConexao) {
-        console.error("Erro de conexão com o servidor:", erroConexao);
+        console.error("Erro de conexão com o servidor:", erroConexao.message);
         exibirErroApi("Não foi possível conectar ao servidor.");
     }
 });

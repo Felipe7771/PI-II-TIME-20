@@ -1,6 +1,15 @@
 "use strict";
 // Este arquivo está compartilhando todas as APIs em um arquivo só para funcionamento global
 // Cada Parte do arquivo ainda continuará autoral, nenhum outro desenvolvedor mexeu e não irá mexer nas APIs dos outros
+var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
+    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
+    return new (P || (P = Promise))(function (resolve, reject) {
+        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
+        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
+        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
+        step((generator = generator.apply(thisArg, _arguments || [])).next());
+    });
+};
 var __rest = (this && this.__rest) || function (s, e) {
     var t = {};
     for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p) && e.indexOf(p) < 0)
@@ -15,16 +24,49 @@ var __rest = (this && this.__rest) || function (s, e) {
 var __importDefault = (this && this.__importDefault) || function (mod) {
     return (mod && mod.__esModule) ? mod : { "default": mod };
 };
+var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
+require("dotenv/config");
+const db_1 = require("./db");
 const express_1 = __importDefault(require("express"));
 const database_json_1 = __importDefault(require("../database.json"));
 const fs_1 = __importDefault(require("fs"));
 const path_1 = __importDefault(require("path"));
 const cors_1 = __importDefault(require("cors"));
 const app = (0, express_1.default)();
-const PORT = 3000;
 app.use(express_1.default.json());
 app.use((0, cors_1.default)());
+iniciarServidor();
+const PORT = Number((_a = process.env.PORT) !== null && _a !== void 0 ? _a : 3000); // ou a porta programada na .env OU padrão 3000
+function iniciarServidor() {
+    return __awaiter(this, void 0, void 0, function* () {
+        try {
+            yield (0, db_1.initPool)();
+            app.listen(PORT, () => {
+                console.log(`Servidor está sendo ativado na porta ${PORT}`);
+            });
+            process.on("SIGINT", encerrarServidor); // trata finalização do servidor (CTRL+C)
+            process.on("SIGTERM", encerrarServidor); // trata finalização do ambiente
+        }
+        catch (erro) {
+            console.error("Falha ao iniciar o servidor: ", erro);
+            process.exit(1);
+        }
+    });
+}
+function encerrarServidor() {
+    return __awaiter(this, void 0, void 0, function* () {
+        try {
+            yield (0, db_1.closePool)();
+            console.log("Servidor encerrado com sucesso.");
+            process.exit(0);
+        }
+        catch (erro) {
+            console.error("Falha ao encerrar o servidor: ", erro);
+            process.exit(1);
+        }
+    });
+}
 // Lista de usuários carregada do database.json
 const usuarios = database_json_1.default.tables.Utilizador;
 // Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
@@ -330,9 +372,9 @@ app.put("/api/projects/:id", (req, res) => {
         res.status(500).json({ error: "Erro ao editar o projeto." });
     }
 });
-app.listen(PORT, () => {
-    console.log(`Servidor está sendo ativado na porta ${PORT}`);
-});
+// app.listen(PORT, () => {
+//     console.log(`Servidor está sendo ativado na porta ${PORT}`);
+// });
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 // --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 
@@ -434,4 +476,201 @@ app.get("/historical/:id_demanda", (req, res) => {
 // CRIAÇÃO DE DEMANDA
 // Vitor Leme Corrêa
 // PROJETOS
+// AUTORES DO ARQUIVO: @Felipe7771 e Vitor Leme
+// ==========================================
+app.use(express_1.default.json());
+const dbPath = path_1.default.join(__dirname, '..', 'database.json');
+const readDB = () => {
+    const fileData = fs_1.default.readFileSync(dbPath, 'utf-8');
+    return JSON.parse(fileData);
+};
+const writeDB = (dbData) => {
+    fs_1.default.writeFileSync(dbPath, JSON.stringify(dbData, null, 2), 'utf-8');
+};
+// Função auxiliar para calcular os contadores das barras de progresso de cada projeto
+const formatarProjetosComEstatisticas = (projetos, demandas) => {
+    return projetos.map((p) => {
+        const demandasDoProjeto = demandas.filter((d) => d.id_projeto === p.id_projeto);
+        return Object.assign(Object.assign({}, p), { demandas: demandasDoProjeto.length, baixo: demandasDoProjeto.filter((d) => d.prioridade === "baixa").length, media: demandasDoProjeto.filter((d) => d.prioridade === "media").length, alta: demandasDoProjeto.filter((d) => d.prioridade === "alta").length, critica: demandasDoProjeto.filter((d) => d.prioridade === "critica").length, aberto: demandasDoProjeto.filter((d) => d.status === "aberto").length, andamento: demandasDoProjeto.filter((d) => d.status === "andamento").length, encerrado: demandasDoProjeto.filter((d) => d.status === "concluido" || d.status === "cancelado").length });
+    });
+};
+// GET /projetos -> Retornar todos os projetos pré-cadastrados
+app.get("/projetos", (req, res) => {
+    try {
+        const db = readDB();
+        res.status(200).json(db.tables.Projeto);
+    }
+    catch (error) {
+        res.status(500).json({ erro: "Erro ao ler o banco de dados de projetos." });
+    }
+});
+// POST /demandas -> Criar nova demanda
+app.post("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a, _b;
+    let conn;
+    try {
+        conn = yield (0, db_1.getConn)();
+        const { titulo, descricao_dem, tipo, prioridade, status, id_projeto, id_utilizador, prazo_finalizacao } = req.body;
+        const id_pessoalogada = Number(req.body.id_pessoalogada);
+        // VALIDAÇÃO 1: Campos obrigatórios
+        if (!titulo || !descricao_dem || !tipo || !prioridade || !id_projeto) {
+            return res.status(400).json({ erro: "Campos obrigatórios ausentes: titulo, descricao_dem, tipo, prioridade ou id_projeto." });
+        }
+        // Normaliza para minúsculo para evitar conflito com o front-end
+        const tipoNormalizado = tipo.toLowerCase();
+        const prioridadeNormalizada = prioridade.toLowerCase();
+        // VALIDAÇÃO 2: Tipos permitidos
+        const tiposPermitidos = ["tarefa", "defeito", "melhoria", "documentacao",];
+        if (!tiposPermitidos.includes(tipoNormalizado)) {
+            return res.status(400).json({ erro: `Tipo inválido. Permitidos: ${tiposPermitidos.join(", ")}` });
+        }
+        // VALIDAÇÃO 3: Prioridades permitidas
+        const prioridadesPermitidas = ["critica", "alta", "media", "baixa"];
+        if (!prioridadesPermitidas.includes(prioridadeNormalizada)) {
+            return res.status(400).json({ erro: `Prioridade inválida. Permitidas: ${prioridadesPermitidas.join(", ")}` });
+        }
+        // Permite somente status de aberto ou andamento
+        const statusNormalizado = status ? status.toLowerCase() : "aberto";
+        const statusPermitidos = ["aberto", "andamento"];
+        if (!statusPermitidos.includes(statusNormalizado)) {
+            return res.status(400).json({ erro: `Status inválido para criação. Permitidos: ${statusPermitidos.join(", ")}` });
+        }
+        if (!id_pessoalogada) {
+            return res.status(400).json({ erro: "Usuario não encontrado" });
+        }
+        const cargodb = yield conn.execute(`SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`, { id: id_pessoalogada });
+        const cargo = (_a = cargodb.rows) === null || _a === void 0 ? void 0 : _a[0];
+        const id_cargo = cargo === null || cargo === void 0 ? void 0 : cargo.cargo;
+        if (!id_cargo || id_cargo === "membro") {
+            return res.status(400).json({ erro: "Cargo invalido" });
+        }
+        // VALIDAÇÃO 4: Formato do prazo finalização
+        if (prazo_finalizacao && !/^\d{4}-\d{2}-\d{2}$/.test(prazo_finalizacao)) {
+            return res.status(400).json({ erro: "Formato de prazo inválido. Use AAAA-MM-DD." });
+        }
+        // GERAÇÃO AUTOMÁTICA NO SERVIDOR
+        const hoje = new Date();
+        const result = yield conn.execute(`INSERT INTO demanda (titulo, descricao_dem, tipo, prioridade, status, prazo_finalizacao, criado_em, atualizado_em, id_projeto, id_utilizador)
+             VALUES (:titulo, :descricao_dem, :tipoNormalizado, :prioridadeNormalizada, :status, TO_DATE(:prazo_finalizacao, 'YYYY-MM-DD'), :hoje, :hoje_atualizado, :id_projeto, :id_utilizador)`, { titulo, descricao_dem, tipoNormalizado, prioridadeNormalizada, status, prazo_finalizacao, hoje, hoje_atualizado: hoje, id_projeto, id_utilizador });
+        if (result.rowsAffected === 0) {
+            return res.status(404).json({ mensagem: "Demanda Não Encontrada" });
+        }
+        const demandadb = yield conn.execute(`SELECT max(id_demanda) as "id_demanda" FROM demanda`);
+        const resultado = (_b = demandadb.rows) === null || _b === void 0 ? void 0 : _b[0];
+        const guardar_id_demanda = resultado === null || resultado === void 0 ? void 0 : resultado.id_demanda;
+        yield conn.execute(`INSERT INTO Historico (id_demanda, id_utilizador, data_historico, descricao_historico) VALUES (:guardar_id_demanda, :id_pessoalogada, :hoje, :texto_alteracao)`, { guardar_id_demanda, id_pessoalogada, hoje, texto_alteracao: "Demanda Criada!" });
+        yield conn.commit(); // garantir que ambas as mudanças ocorram juntas
+        return res.status(201).json({
+            mensagem: "Demanda cadastrada com sucesso!"
+        });
+    }
+    catch (error) {
+        console.error("Erro na rota POST /demandas:", error);
+        return res.status(500).json({ erro: error });
+    }
+    finally {
+        if (conn)
+            yield conn.close();
+    }
+}));
+// POST /projetos -> Criar novo projeto
+app.post("/projetos", (req, res) => {
+    try {
+        const db = readDB();
+        const { titulo_pro, descricao_pro } = req.body;
+        if (!titulo_pro || !descricao_pro) {
+            return res.status(400).json({ erro: "Campos obrigatórios ausentes: titulo_pro e descricao_pro." });
+        }
+        const projetos = db.tables.Projeto;
+        const novoId = projetos.length > 0 ? Math.max(...projetos.map((p) => p.id_projeto)) + 1 : 1;
+        const hoje = new Date().toISOString().split('T')[0];
+        const novoProjeto = {
+            id_projeto: novoId,
+            titulo_pro,
+            descricao_pro,
+            criado_em: hoje,
+            status_pro: "ativo"
+        };
+        db.tables.Projeto.push(novoProjeto);
+        writeDB(db);
+        return res.status(201).json(novoProjeto);
+    }
+    catch (error) {
+        return res.status(500).json({ erro: "Erro interno ao criar projeto." });
+    }
+});
+// PUT /projetos/:id/finalizar -> Mudar status para finalizado
+app.put("/projetos/:id/finalizar", (req, res) => {
+    try {
+        const db = readDB();
+        const id = parseInt(req.params.id);
+        const projeto = db.tables.Projeto.find((p) => p.id_projeto === id);
+        if (!projeto) {
+            return res.status(404).json({ erro: "Projeto não encontrado." });
+        }
+        if (projeto.status_pro === "finalizado") {
+            return res.status(400).json({ erro: "Este projeto já está finalizado." });
+        }
+        projeto.status_pro = "finalizado";
+        writeDB(db);
+        return res.status(200).json({
+            mensagem: "Projeto finalizado com sucesso.",
+            projeto: projeto
+        });
+    }
+    catch (error) {
+        return res.status(500).json({ erro: "Erro interno ao finalizar projeto." });
+    }
+});
+// GET /projetos/:id -> Retorna projetos filtrados por cargo (administrador ou líder/membro)
+app.get("/projetos/:id", (req, res) => {
+    try {
+        const db = readDB(); // Agora lê sempre os dados atualizados do arquivo
+        const id = parseInt(req.params.id);
+        const usuario = db.tables.Utilizador.find((p) => p.id_utilizador === id);
+        if (!usuario) {
+            return res.status(404).json({ erro: "Usuário não encontrado." });
+        }
+        if (usuario.cargo === "administrador") {
+            const barraprojetos = formatarProjetosComEstatisticas(db.tables.Projeto, db.tables.Demanda);
+            return res.status(200).json(barraprojetos);
+        }
+        else {
+            const projetosDoUsuario = db.tables.Pertencimento
+                .filter((p) => p.id_utilizador === id)
+                .map((p) => db.tables.Projeto.find((proj) => proj.id_projeto === p.id_projeto))
+                .filter((proj) => proj !== undefined);
+            const barraprojetos = formatarProjetosComEstatisticas(projetosDoUsuario, db.tables.Demanda);
+            return res.status(200).json(barraprojetos);
+        }
+    }
+    catch (error) {
+        console.error("Erro ao carregar projetos do usuário:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar projetos." });
+    }
+});
+// GET /projetos/:id/demandas -> Retorna todas as demandas vinculadas a um projeto específico
+app.get("/projetos/:id/demandas", (req, res) => {
+    try {
+        const db = readDB();
+        const idProjeto = parseInt(req.params.id);
+        const demandasDoProjeto = db.tables.Demanda.filter((d) => d.id_projeto === idProjeto);
+        return res.status(200).json(demandasDoProjeto);
+    }
+    catch (error) {
+        console.error("Erro ao buscar demandas do projeto:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar demandas." });
+    }
+});
+// GET /utilizadores -> Retorna todos os utilizadores
+app.get("/utilizadores", (req, res) => {
+    try {
+        const db = readDB();
+        return res.status(200).json(db.tables.Utilizador);
+    }
+    catch (error) {
+        console.error("Erro ao buscar utilizadores:", error);
+        return res.status(500).json({ erro: "Erro interno ao buscar utilizadores." });
+    }
+});
 //# sourceMappingURL=index.js.map

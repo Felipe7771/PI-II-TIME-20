@@ -99,10 +99,9 @@ function renderizarProjetos(projetos) {
 
         // 4. Evento de clique no card inteiro para ir para a tela de demandas
         divProjeto.addEventListener('click', () => {
-            // Salva o ID do projeto selecionado no navegador
-            localStorage.setItem("projetoSelecionado", projeto.id_projeto);
+
             // Redireciona para a página de demandas
-            window.location.href = "demands.html";
+            window.location.href = "demands.html?id_projeto=" + projeto.id_projeto;
         });
 
         // Adiciona o card pronto na tela

@@ -656,10 +656,15 @@ app.get("/projetos", (req: Request, res: Response) => {
 });
 
 // POST /demandas -> Criar nova demanda
-app.post("/demandas", (req: Request, res: Response): any => {
+app.post("/demandas", async (req: Request, res: Response) => {
+
+    let conn;
+
     try {
-        const db = readDB();
+        conn = await getConn();
         const { titulo, descricao_dem, tipo, prioridade, status, id_projeto, id_utilizador, prazo_finalizacao } = req.body;
+
+        const id_pessoalogada = Number (req.body.id_pessoalogada) 
 
         // VALIDAÇÃO 1: Campos obrigatórios
         if (!titulo || !descricao_dem || !tipo || !prioridade || !id_projeto) {
@@ -671,63 +676,94 @@ app.post("/demandas", (req: Request, res: Response): any => {
         const prioridadeNormalizada = prioridade.toLowerCase();
 
         // VALIDAÇÃO 2: Tipos permitidos
-        const tiposPermitidos = ["tarefa", "defeito", "melhoria", "documentacao", "documentação"];
+        const tiposPermitidos = ["tarefa", "defeito", "melhoria", "documentacao",];
         if (!tiposPermitidos.includes(tipoNormalizado)) {
             return res.status(400).json({ erro: `Tipo inválido. Permitidos: ${tiposPermitidos.join(", ")}` });
         }
 
         // VALIDAÇÃO 3: Prioridades permitidas
-        const prioridadesPermitidas = ["critica", "crítica", "alta", "media", "média", "baixa"];
+        const prioridadesPermitidas = ["critica", "alta", "media", "baixa"];
         if (!prioridadesPermitidas.includes(prioridadeNormalizada)) {
             return res.status(400).json({ erro: `Prioridade inválida. Permitidas: ${prioridadesPermitidas.join(", ")}` });
         }
 
-        // VALIDAÇÃO 4: Verificar se o projeto existe
-        const projetoExiste = db.tables.Projeto.find((p: any) => p.id_projeto === Number(id_projeto));
-        if (!projetoExiste) {
-            return res.status(400).json({ erro: "O id_projeto informado não existe no banco de dados." });
+        // Permite somente status de aberto ou andamento
+        const statusNormalizado = status ? status.toLowerCase() : "aberto";
+        const statusPermitidos = ["aberto", "andamento"];
+        if (!statusPermitidos.includes(statusNormalizado)) {
+            return res.status(400).json({ erro: `Status inválido para criação. Permitidos: ${statusPermitidos.join(", ")}` });
         }
 
-        // VALIDAÇÃO 5: Verificar se utilizador existe (se for enviado)
-        if (id_utilizador) {
-            const userExiste = db.tables.Utilizador.find((u: any) => u.id_utilizador === Number(id_utilizador));
-            if (!userExiste) {
-                return res.status(400).json({ erro: "O id_utilizador informado não existe no banco de dados." });
-            }
+
+        if (!id_pessoalogada) {
+            return res.status(400).json({ erro: "Usuario não encontrado"});
         }
 
-        // VALIDAÇÃO 6: Formato do prazo finalização
+        const cargodb = await conn.execute(
+            `SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`,
+            { id: id_pessoalogada}
+        );
+        const cargo = cargodb.rows?.[0] as { cargo: string } | undefined;
+
+        const id_cargo = cargo?.cargo
+
+        if (!id_cargo || id_cargo === "membro") {
+            return res.status(400).json({ erro: "Cargo invalido"});
+        }
+
+
+        // VALIDAÇÃO 4: Formato do prazo finalização
         if (prazo_finalizacao && !/^\d{4}-\d{2}-\d{2}$/.test(prazo_finalizacao)) {
             return res.status(400).json({ erro: "Formato de prazo inválido. Use AAAA-MM-DD." });
         }
 
         // GERAÇÃO AUTOMÁTICA NO SERVIDOR
-        const hoje = new Date().toISOString().split('T')[0]; 
-        const demandas = db.tables.Demanda;
-        const novoId = demandas.length > 0 ? Math.max(...demandas.map((d: any) => d.id_demanda)) + 1 : 1;
+        const hoje = new Date(); 
 
-        const novaDemanda = {
-            id_demanda: novoId,
-            titulo,
-            descricao_dem,
-            tipo: tipoNormalizado === "documentação" ? "documentacao" : tipoNormalizado,
-            prioridade: prioridadeNormalizada === "crítica" ? "critica" : (prioridadeNormalizada === "média" ? "media" : prioridadeNormalizada),
-            status: status ? status.toLowerCase() : "aberto",
-            prazo_finalizacao: prazo_finalizacao || null,
-            criado_em: hoje,
-            atualizado_em: hoje,
-            id_projeto: Number(id_projeto),
-            id_utilizador: id_utilizador ? Number(id_utilizador) : null
-        };
 
-        db.tables.Demanda.push(novaDemanda);
-        writeDB(db);
+        const result = await conn.execute(
+            `INSERT INTO demanda (titulo, descricao_dem, tipo, prioridade, status, prazo_finalizacao, criado_em, atualizado_em, id_projeto, id_utilizador)
+             VALUES (:titulo, :descricao_dem, :tipoNormalizado, :prioridadeNormalizada, :status, TO_DATE(:prazo_finalizacao, 'YYYY-MM-DD'), :hoje, :hoje_atualizado, :id_projeto, :id_utilizador)`,
+            { titulo, descricao_dem, tipoNormalizado, prioridadeNormalizada, status, prazo_finalizacao, hoje, hoje_atualizado: hoje, id_projeto, id_utilizador  },
+        );
 
-        return res.status(201).json(novaDemanda);
+        if (result.rowsAffected === 0) {
+            return res.status(404).json({ mensagem: "Demanda Não Encontrada" });
+        }
+
+
+        const demandadb = await conn.execute(
+            `SELECT max(id_demanda) as "id_demanda" FROM demanda`
+        );
+
+        const resultado = demandadb.rows?.[0] as { id_demanda: number } | undefined;
+
+        const guardar_id_demanda = resultado?.id_demanda 
+
+
+        await conn.execute(
+            `INSERT INTO Historico (id_demanda, id_utilizador, data_historico, descricao_historico) VALUES (:guardar_id_demanda, :id_pessoalogada, :hoje, :texto_alteracao)`,
+            { guardar_id_demanda, id_pessoalogada, hoje, texto_alteracao: "Demanda Criada!" }
+        );
+
+        await conn.commit(); // garantir que ambas as mudanças ocorram juntas
+
+
+        return res.status(201).json({
+            mensagem: "Demanda cadastrada com sucesso!"
+        });
+
+
+        
+
+
 
     } catch (error) {
         console.error("Erro na rota POST /demandas:", error);
-        return res.status(500).json({ erro: "Erro interno no servidor." });
+        return res.status(500).json({ erro: error });
+    }
+    finally {
+        if (conn) await conn.close();
     }
 });
 
