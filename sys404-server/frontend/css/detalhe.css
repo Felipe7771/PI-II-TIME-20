@@ -268,7 +268,7 @@ body {
 .comment-item {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     padding: 6px 8px;
     border-radius: 4px;
     transition: background-color 0.15s ease;
@@ -280,27 +280,30 @@ body {
 
 .comment-meta {
     display: flex;
-    align-items: baseline;
-    gap: 6px;
+    flex-direction: column; 
+    gap: 1px;
 }
 
 .comment-author {
-    font-weight: 700;
-    font-size: 0.85rem;
+    font-weight: 800;
+    font-size: 0.9rem;
     color: var(--text2);
+    line-height: 1.25;
 }
 
 .comment-time {
-    font-size: 0.7rem;
-    color: #777777;
-    font-weight: 500;
+    font-style: italic; 
+    font-size: 0.78rem;
+    color: #6e737a; 
+    font-weight: 400;
+    line-height: 1.25;
 }
 
 .comment-text {
-    font-size: 0.85rem;
-    line-height: 1.4;
-    color: #222222;
-    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: #1f2328;
+    margin-top: 2px; 
     word-break: break-word;
 }
 
