@@ -2,40 +2,78 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Sys404</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/style2.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- O nome que aparece na aba do navegador -->
+  <title>Login - Sys404</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Bootstrap icones -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+
+  <!-- CSS  -->
+  <link rel="stylesheet" href="css/style2.css" />
 </head>
+
 <body class="d-flex align-items-center py-4 bg-body-tertiary">
-    <main class="form-container">
-       <header class="login">
-         <h1>Sys404</h1>
-         <p>Sistema de Demandas</p>
-       </header>
-       <div class="ola">
-       <h2>Login</h2>
-       <form id="formLogin" novalidate>
-            <div class="form-floating mb-1">
-                <input type="email" class="form-control" id="email" placeholder="seu-email@gmail.com">
-                <label for="email">E-mail</label>
-            </div>
-            <small id="erroEmail" class="text-danger d-block mb-3"></small>
+  <main class="form-container">
+    <!-- Topo da página: nome e descrição do sistema -->
+    <header class="login">
+      <h1>Sys404</h1>
+      <p>Sistema de Demandas</p>
+    </header>
 
-            <div class="form-floating mb-1">
-                <input type="password" class="form-control" id="senha" placeholder="Senha">
-                <label for="senha">Senha</label>
-            </div>
-          
-            <small id="erroSenha" class="text-danger d-block mb-3"></small>
+    <!-- Conteúdo da página: formulário de login -->
+    <div class="conteudo">
+      <h2>Bem Vindo ao Sys404</h2>
+      <p>Acesse sua conta para continuar</p>
 
-            <button type="submit" class="btn w-100 py-2">Logar</button>
-       </form>
-       </div>
-    </main>
-    <script src="js/login1.js" defer></script>
+      <!-- O novalidate desliga a validação chata do navegador,
+             quem valida aqui é o nosso js/login1.js -->
+      <form id="formLogin" novalidate>
+        <!-- Campo do e-mail, com o ícone ao lado -->
+        <div class="input-group has-validation mb-1">
+          <!-- Adicionar icone de email do bootstrap-->
+          <span class="input-group-text">
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+          </span>
+          <div class="form-floating">
+            <input type="email" class="form-control" id="email" name="email" placeholder="seu-email@gmail.com"
+              autocomplete="email" aria-describedby="erroEmail" required />
+            <label for="email">E-mail</label>
+          </div>
+        </div>
+        <!-- Aqui o JS joga a mensagem de erro do e-mail -->
+        <small id="erroEmail" class="text-danger d-block mb-3" role="alert"></small>
+
+        <!-- Campo da senha, com o ícone de chave do lado -->
+        <div class="input-group has-validation mb-1">
+          <!-- Adicione icone de chave do bootstrap-->
+          <span class="input-group-text">
+            <i class="bi bi-key" aria-hidden="true"></i>
+          </span>
+          <div class="form-floating">
+            <input type="password" class="form-control" id="senha" name="senha" placeholder="Senha"
+              autocomplete="current-password" aria-describedby="erroSenha" required />
+            <label for="senha">Senha</label>
+          </div>
+        </div>
+        <!-- Aqui o JS joga a mensagem de erro da senha -->
+        <small id="erroSenha" class="text-danger d-block mb-3" role="alert"></small>
+
+        <!-- Botão que manda o formulário -->
+        <button type="submit" class="btn w-100 py-2">Logar</button>
+      </form>
+    </div>
+  </main>
+
+  <!-- Script do login. O defer faz ele esperar o HTML carregar antes de rodar -->
+  <script src="js/login1.js" defer></script>
 </body>
+
 </html>
