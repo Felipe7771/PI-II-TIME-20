@@ -189,6 +189,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
+            console.log(demandas)
+
             // Crio as linhas (tr) e colunas (td) para cada demanda
             demandas.forEach(item => {
                 const tr = document.createElement("tr");

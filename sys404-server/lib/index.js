@@ -521,7 +521,11 @@ app.get("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* (
         d.id_demanda as "id_demanda", d.titulo as "titulo", d.descricao_dem as "descricao_dem",
         d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
         d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto", u.nome_uti as "nome_uti", u.id_utilizador as "id_utilizador"
-        FROM Demanda d, Projeto p, Utilizador u WHERE p.id_projeto = d.id_projeto AND p.id_projeto = :id AND d.id_utilizador = u.id_utilizador`;
+        FROM Demanda d
+        INNER JOIN Projeto p
+        ON p.id_projeto = d.id_projeto AND p.id_projeto = :id
+        LEFT JOIN Utilizador u
+        ON d.id_utilizador = u.id_utilizador`;
         // pegar demandas vinculadas ao projeto selecionado
         let sql_final = `${sql_PROJETOS}`;
         let parametros = { id: id_projeto, id_foco: id_utilizador };
