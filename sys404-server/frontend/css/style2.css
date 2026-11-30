@@ -29,7 +29,7 @@ html, body {
     height: 100%;
 }
 
-/* ===== CABEÇALHO DO LOGIN (banner com imagem) ===== */
+/* CABEÇALHO DO LOGIN (banner com imagem) */
 .login {
     background-image: url('../img/sys404login.png'); /* imagem do banner */
     background-size: cover;          /* imagem cobre todo o banner */
@@ -57,7 +57,7 @@ html, body {
 
 /* ===== TÍTULO H2 ===== */
 h2 {
-    color: #e29e66;          /* cor laranja/bege */
+    color: #e29e66;          /* cor laranja*/
     font-size: 34px;         /* tamanho da fonte */
     font-weight: 700;        /* negrito */
     text-align: center;      /* centralizado */
@@ -74,18 +74,13 @@ h2 {
     border-radius: 4px;          /* cantos levemente arredondados */
 }
 
-/* Texto/checkbox de "lembrar de mim" */
-.lembrar {
-    margin-top: 0;           /* sem margem em cima */
-    margin-bottom: 5px;      /* pequeno espaço embaixo */
-}
 
-/* Todos os botões (<button>) ficam bem arredondados */
+/* Botao ficam bem arredondados */
 button {
     border-radius: 21px;
 }
 
-/* Bloco de conteúdo com texto centralizado */
+/* Texto centralizado */
 .conteudo {
     text-align: center;
 }
