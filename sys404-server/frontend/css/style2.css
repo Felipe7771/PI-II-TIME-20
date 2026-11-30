@@ -1,74 +1,91 @@
-/* Erick Takashi Kitamura*/
+/* Erick Takashi Kitamura */
+
+/* Corpo  */
 body {
-  background-image: url('../img/sys404.jpg');
-  background-size: cover;         
-  background-position: center;      
-  background-repeat: no-repeat;    
-  background-attachment: fixed;  
-  min-height: 100vh;              
-  margin: 0;
-  display: flex;
-  justify-content: center; 
-  align-items: center;
+  background-image: url('../img/sys404.jpg'); /* imagem de fundo da página */
+  background-size: cover;          /* a imagem cobre toda a tela, sem deixar espaços */
+  background-position: center;     /* centraliza a imagem */
+  background-repeat: no-repeat;    /* não repete a imagem */
+  background-attachment: fixed;    /* o fundo fica parado quando a página rola */
+  min-height: 100vh;               /* altura mínima */
+  margin: 0;                       /* remove a margem padrão do navegador */
+  display: flex;                   /* ativa o flexbox para centralizar o conteúdo */
+  justify-content: center;         /* centraliza na horizontal */
+  align-items: center;             /* centraliza na vertical */
 }
 
+/* CAIXA BRANCA DO FORMULÁRIO */
 .form-container {
-    width: 100%;
-    max-width: 550px;      
-    background-color: white;
-    border-radius: 12px;
-    padding: 30px;
-   
+    width: 100%;               /* ocupa toda a largura disponível... */
+    max-width: 550px;          /* ...mas nunca passa de 550px */
+    background-color: white;   /* fundo branco */
+    border-radius: 12px;       /* cantos arredondados */
+    padding: 30px;             /* espaço interno entre a borda e o conteúdo */
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3); /* adiciona sombra no container */
 }
 
-html, body{
+/* Garante que a página ocupe 100% da altura da tela */
+html, body {
     height: 100%;
 }
 
+/* ===== CABEÇALHO DO LOGIN (banner com imagem) ===== */
 .login {
-    background-image: url('../img/sys404login.png');
-    background-size: cover;
-    background-position: center;
-    padding: 45px 20px 30px;
-    text-align: center;
-    color: #ffffff;
-    border-radius: 18px;
+    background-image: url('../img/sys404login.png'); /* imagem do banner */
+    background-size: cover;          /* imagem cobre todo o banner */
+    background-position: center;     /* centraliza a imagem */
+    padding: 45px 20px 30px;         /* espaço interno: topo 45px, laterais 20px, baixo 30px */
+    text-align: center;              /* texto centralizado */
+    color: #ffffff;                  /* texto branco */
+    border-radius: 18px;             /* cantos arredondados */
 }
 
+/* Título principal dentro do banner */
 .login h1 {
-    font-size: 3.2rem;
-    font-weight: 700;
-    margin: 0;
-    letter-spacing: -1px;
+    font-size: 3.2rem;       /* tamanho grande do título */
+    font-weight: 700;        /* negrito */
+    margin: 0;               /* sem margem externa */
+    letter-spacing: -1px;    /* aproxima levemente as letras */
 }
 
+/* Texto abaixo do título no banner */
 .login p {
-    font-size: 1.1rem;
-    margin: 5px 0 0;
-    opacity: 0.9;
+    font-size: 1.1rem;       /* tamanho do subtítulo */
+    margin: 5px 0 0;         /* 5px de espaço em cima, nenhum nas outras direções */
+    opacity: 0.9;            /* leve transparência (90%) */
 }
-h2{
-    color: #e29e66;       
-    font-size: 34px;       
-    font-weight: 700;      
-    text-align: left;     
-    margin-top: 0;        
-    margin-bottom: 20px;  
+
+/* ===== TÍTULO H2 ===== */
+h2 {
+    color: #e29e66;          /* cor laranja/bege */
+    font-size: 34px;         /* tamanho da fonte */
+    font-weight: 700;        /* negrito */
+    text-align: center;      /* centralizado */
+    margin-top: 0;           /* sem margem em cima */
+    margin-bottom: 20px;     /* espaço embaixo antes do próximo elemento */
 }
+
+/* ===== BOTÕES ===== */
 .btn {
-    background-color: #ff2a2a;
-    color: #ffffff;                           
-    font-weight: 700;
-    font-size: 1rem;
-    border-radius: 4px;         
+    background-color: #ff2a2a;   /* fundo vermelho */
+    color: #ffffff;              /* texto branco */
+    font-weight: 700;            /* negrito */
+    font-size: 1rem;             /* tamanho padrão da fonte */
+    border-radius: 4px;          /* cantos levemente arredondados */
 }
+
+/* Texto/checkbox de "lembrar de mim" */
 .lembrar {
-    margin-top: 0;
-    margin-bottom: 5px;
+    margin-top: 0;           /* sem margem em cima */
+    margin-bottom: 5px;      /* pequeno espaço embaixo */
 }
-button{
+
+/* Todos os botões (<button>) ficam bem arredondados */
+button {
     border-radius: 21px;
 }
-.ola{
-    padding: 15px;
+
+/* Bloco de conteúdo com texto centralizado */
+.conteudo {
+    text-align: center;
 }
