@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const demanda = await resposta.json();
             projeto = demanda.id_projeto;
-            voltarDemanda.href = `demands.html?id_projeto=${projeto}`
+            if voltarDemanda.href = `demands.html?id_projeto=${projeto}`
 
             if (tituloDemanda) tituloDemanda.textContent = demanda.titulo;
             if (descricaoDemanda) descricaoDemanda.textContent = demanda.descricao_dem;
@@ -73,11 +73,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // --- VALIDAÇÃO E REGISTRO DE HISTÓRICO (POST) ---
     const camposComErro = [inputComentario];
+    function obterContainerErro(campo) {
+    return campo.closest(".comments-box") || campo.parentElement;
+}
 
     function mostrarErro(campo, mensagem) {
         if (!campo) return;
         campo.classList.add("is-invalid");
-
+        
+        const wrapper = obterContainerErro(campo);
         let elementoErro = campo.parentElement.querySelector(".invalid-feedback");
         if (!elementoErro) {
             elementoErro = document.createElement("span");
@@ -86,23 +90,21 @@ document.addEventListener("DOMContentLoaded", () => {
             elementoErro.style.fontSize = "0.75rem";
             elementoErro.style.marginTop = "4px";
             elementoErro.style.display = "block";
-            campo.parentElement.appendChild(elementoErro);
+            wrapper.appendChild(elementoErro);
         }
         elementoErro.innerText = mensagem;
     }
 
     function limparErros() {
         camposComErro.forEach((campo) => {
-            if (campo) {
-                campo.classList.remove("is-invalid");
-                const elementoErro = campo.parentElement.querySelector(".invalid-feedback");
-                if (elementoErro) {
-                    elementoErro.innerText = "";
-                }
-            }
-        });
-    }
-
+            const wrapper = obterContainerErro(campo);
+const elementoErro = wrapper.querySelector(".invalid-feedback");
+if (elementoErro) {
+    elementoErro.innerText = "";
+}
+        }
+             }
+    
     function validarFormulario() {
         limparErros();
         let formularioValido = true;
@@ -123,24 +125,51 @@ document.addEventListener("DOMContentLoaded", () => {
 
         return formularioValido;
     }
-
-    function renderizarComentarioNaTela(texto, data, responsavel) {
-        const novoComentario = document.createElement("p");
-        novoComentario.style.fontSize = "0.85rem";
-        novoComentario.style.color = "#222222";
-        novoComentario.style.marginBottom = "8px";
-        novoComentario.style.padding = "6px 10px";
-        novoComentario.style.backgroundColor = "rgba(255, 255, 255, 0.6)";
-        novoComentario.style.borderRadius = "4px";
-        novoComentario.style.border = "1px solid rgba(0,0,0,0.1)";
-        novoComentario.textContent = texto + data + responsavel;
-
-        if (containerLista) {
-            containerLista.appendChild(novoComentario);
-            containerLista.scrollTop = containerLista.scrollHeight;
-        }
+    
+function formatarDataCurta(dataRaw) {
+    if (!dataRaw) {
+        const hoje = new Date();
+        const d = String(hoje.getDate()).padStart(2, "0");
+        const m = String(hoje.getMonth() + 1).padStart(2, "0");
+        const a = String(hoje.getFullYear()).slice(-2);
+        return `${d}/${m}/${a}`;
     }
 
+    const data = new Date(dataRaw);
+    if (Number.isNaN(data.getTime())) return String(dataRaw);
+
+    const dia = String(data.getUTCDate()).padStart(2, "0");
+    const mes = String(data.getUTCMonth() + 1).padStart(2, "0");
+    const ano = String(data.getUTCFullYear()).slice(-2);
+    return `${dia}/${mes}/${ano}`;
+}
+    
+    
+    function renderizarComentarioNaTela(texto, data, responsavel) {
+    if (!containerLista) return;
+
+    const item = document.createElement("div");
+    item.className = "comment-item";
+
+    const spanAutor = document.createElement("span");
+    spanAutor.className = "comment-author";
+    spanAutor.textContent = responsavel || "Utilizador";
+
+    const spanData = document.createElement("span");
+    spanData.className = "comment-time";
+    spanData.textContent = formatarDataCurta(data);
+
+    const pTexto = document.createElement("p");
+    pTexto.className = "comment-text";
+    pTexto.textContent = texto;
+
+    item.appendChild(spanAutor);
+    item.appendChild(spanData);
+    item.appendChild(pTexto);
+
+    containerLista.appendChild(item);
+    containerLista.scrollTop = containerLista.scrollHeight;
+}
     async function processarEnvio(e = null) {
     if (e) e.preventDefault();
 
@@ -176,11 +205,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const comentarioSalvo = await resposta.json();
 
-        const mensagemVazia = containerLista ? containerLista.querySelector(".empty-message") : null;
+        const mensagemVazia = containerLista ? containerLista.querySelector() : null;
         if (mensagemVazia) mensagemVazia.remove();
 
         // Passa o objeto completo (com responsável e data) para desenhar o card
-        renderizarComentarioNaTela(comentarioSalvo.texto, comentarioSalvo.data, comentarioSalvo.responsavel);
+        renderizarComentarioNaTela(
+    comentarioSalvo.texto || texto,
+    comentarioSalvo.data || new Date().toISOString(),
+    comentarioSalvo.responsavel || "Utilizador"
+);
 
 
         inputComentario.value = "";
