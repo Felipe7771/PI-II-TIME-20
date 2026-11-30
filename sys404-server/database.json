@@ -1006,6 +1006,19 @@
         "atualizado_em": "2026-05-14",
         "id_projeto": 6,
         "id_utilizador": 7
+      },
+      {
+        "id_demanda": 56,
+        "titulo": "Atualizar ambiente de trabalho",
+        "descricao_dem": "Atualizar ambiente",
+        "tipo": "tarefa",
+        "prioridade": "media",
+        "status": "aberto",
+        "prazo_finalizacao": "2026-12-01",
+        "criado_em": "2026-11-26",
+        "atualizado_em": "2026-11-26",
+        "id_projeto": 3,
+        "id_utilizador": 4
       }
     ],
     "Historico": [

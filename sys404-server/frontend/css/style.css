@@ -1,3 +1,5 @@
+/* Vitor Leme Corrêa 26013898*/
+
 * {
     box-sizing: border-box;
 }
@@ -180,6 +182,19 @@ textarea {
     font-family: "League Spartan", sans-serif;
     font-weight: 800;
     font-size: 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#botao:hover {
+    background-color: #cc151a;
+    transform: scale(1.02); 
+}
+
+/* Efeito de "foco" quando o usuário clica em um campo para preencher */
+input:focus, select:focus, textarea:focus {
+    outline: 2px solid #ff2222; /* Cria uma borda vermelha externa */
+    outline-offset: 2px; /* Dá um respiro entre o campo e a borda */
 }
 
 .erro-borda {
@@ -247,4 +262,47 @@ textarea {
 
 #btn-prosseguir:hover {
     background-color: #cc151a;
+}
+
+.opcao4 option[value="baixa"] { background-color: #ffffff; color: #000000; }
+.opcao4 option[value="media"] { background-color: #ffae00; color: #ffffff; }
+.opcao4 option[value="alta"] { background-color: #ff6200; color: #ffffff; }
+.opcao4 option[value="critica"] { background-color: #ff2222; color: #ffffff; }
+.opcao4 option[value=""] { background-color: #e7191f; color: #ffffff; } /* Cor padrão */
+
+/* O JS vai aplicar essas classes no select principal quando o usuário clicar */
+.bg-baixa { 
+    background-color: #ffffff !important; 
+    color: #000000 !important; 
+    border: 1px solid #ccc !important; /* Adiciona uma bordinha cinza para não sumir no fundo branco */
+}
+.bg-media { 
+    background-color: #ffae00 !important; 
+    color: #ffffff !important; 
+}
+.bg-alta { 
+    background-color: #ff6200 !important; 
+    color: #ffffff !important; 
+}
+.bg-critica { 
+    background-color: #ff2222 !important; 
+    color: #ffffff !important; 
+}
+
+select.opcao-membros {
+    width: 35% !important;           
+    min-width: 220px;                
+    height: 40px !important;         
+    border-radius: 20px !important;  
+    border: 1px solid #ccc;
+    background-color: #fff !important;
+    color: #333 !important;          
+    padding: 0 15px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+select.opcao-membros option {
+    background-color: #ffffff !important;
+    color: #333333 !important;
 }
