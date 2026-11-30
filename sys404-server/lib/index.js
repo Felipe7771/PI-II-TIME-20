@@ -67,8 +67,6 @@ function encerrarServidor() {
         }
     });
 }
-// Lista de usuários carregada do database.json
-const usuarios = database_json_1.default.tables.Utilizador;
 // Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
 // e converte "ativo" (0/1) para boolean, mantendo o mesmo formato de antes para o front.
 function semSenha(usuario) {
@@ -711,9 +709,11 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
         res.status(500).json({ error: "Erro ao editar o projeto." });
     }
 });
+
 // app.listen(PORT, () => {
 //     console.log(`Servidor está sendo ativado na porta ${PORT}`);
 // });
+*/
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 // import { Request, Response } from "express";
@@ -801,10 +801,10 @@ app.post('/api/demandas/:id/comentarios', (req, res) => __awaiter(void 0, void 0
         const resMaxId = yield conn.execute(`SELECT NVL(MAX(id_comentario), 0) + 1 AS "novoId" FROM Comentario`);
         const novoId = ((_b = (_a = resMaxId.rows) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.novoId) || 1;
         const sqlInsert = `
-            INSERT INTO Comentario (id_comentario, id_utilizador, id_demanda, texto, data_comentario)
-            VALUES (:novoId, :id_utilizador, :id_demanda, :texto, SYSDATE)
+            INSERT INTO Comentario (id_utilizador, id_demanda, texto, data_comentario)
+            VALUES (:id_utilizador, :id_demanda, :texto, SYSDATE)
         `;
-        yield conn.execute(sqlInsert, { novoId, id_utilizador, id_demanda, texto }, { autoCommit: true });
+        yield conn.execute(sqlInsert, { id_utilizador, id_demanda, texto }, { autoCommit: true });
         // Busca o nome do utilizador para devolver o card completo para o front-end
         const resUser = yield conn.execute(`SELECT nome_uti AS "nome_uti" FROM Utilizador WHERE id_utilizador = :id_utilizador`, { id_utilizador });
         const responsavel = ((_d = (_c = resUser.rows) === null || _c === void 0 ? void 0 : _c[0]) === null || _d === void 0 ? void 0 : _d.nome_uti) || "Desconhecido";
@@ -833,14 +833,6 @@ app.post('/api/demandas/:id/comentarios', (req, res) => __awaiter(void 0, void 0
 // AUTORES DO ARQUIVO: @Felipe7771 e Vitor Leme
 // ==========================================
 app.use(express_1.default.json());
-const dbPath = path_1.default.join(__dirname, '..', 'database.json');
-const readDB = () => {
-    const fileData = fs_1.default.readFileSync(dbPath, 'utf-8');
-    return JSON.parse(fileData);
-};
-const writeDB = (dbData) => {
-    fs_1.default.writeFileSync(dbPath, JSON.stringify(dbData, null, 2), 'utf-8');
-};
 // Função auxiliar para calcular os contadores das barras de progresso de cada projeto
 const formatarProjetosComEstatisticas = (projetos, demandas) => {
     return projetos.map((p) => {
@@ -849,15 +841,17 @@ const formatarProjetosComEstatisticas = (projetos, demandas) => {
     });
 };
 // GET /projetos -> Retornar todos os projetos pré-cadastrados
-app.get("/projetos", (req, res) => {
+app.get("/projetos", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    let conn;
     try {
-        const db = readDB();
-        res.status(200).json(db.tables.Projeto);
+        conn = yield (0, db_1.getConn)();
+        const projetodb = yield conn.execute(`SELECT id_projeto as "id_projeto", titulo_pro as "titulo_pro", descricao_pro as "descricao_pro", criado_em as "criado_em" FROM projeto`);
+        res.status(200).json(projetodb.rows);
     }
     catch (error) {
         res.status(500).json({ erro: "Erro ao ler o banco de dados de projetos." });
     }
-});
+}));
 // POST /demandas -> Criar nova demanda
 app.post("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     var _a, _b;
@@ -927,74 +921,35 @@ app.post("/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* 
             yield conn.close();
     }
 }));
-// POST /projetos -> Criar novo projeto
-app.post("/projetos", (req, res) => {
-    try {
-        const db = readDB();
-        const { titulo_pro, descricao_pro } = req.body;
-        if (!titulo_pro || !descricao_pro) {
-            return res.status(400).json({ erro: "Campos obrigatórios ausentes: titulo_pro e descricao_pro." });
-        }
-        const projetos = db.tables.Projeto;
-        const novoId = projetos.length > 0 ? Math.max(...projetos.map((p) => p.id_projeto)) + 1 : 1;
-        const hoje = new Date().toISOString().split('T')[0];
-        const novoProjeto = {
-            id_projeto: novoId,
-            titulo_pro,
-            descricao_pro,
-            criado_em: hoje,
-            status_pro: "ativo"
-        };
-        db.tables.Projeto.push(novoProjeto);
-        writeDB(db);
-        return res.status(201).json(novoProjeto);
-    }
-    catch (error) {
-        return res.status(500).json({ erro: "Erro interno ao criar projeto." });
-    }
-});
-// PUT /projetos/:id/finalizar -> Mudar status para finalizado
-app.put("/projetos/:id/finalizar", (req, res) => {
-    try {
-        const db = readDB();
-        const id = parseInt(req.params.id);
-        const projeto = db.tables.Projeto.find((p) => p.id_projeto === id);
-        if (!projeto) {
-            return res.status(404).json({ erro: "Projeto não encontrado." });
-        }
-        if (projeto.status_pro === "finalizado") {
-            return res.status(400).json({ erro: "Este projeto já está finalizado." });
-        }
-        projeto.status_pro = "finalizado";
-        writeDB(db);
-        return res.status(200).json({
-            mensagem: "Projeto finalizado com sucesso.",
-            projeto: projeto
-        });
-    }
-    catch (error) {
-        return res.status(500).json({ erro: "Erro interno ao finalizar projeto." });
-    }
-});
 // GET /projetos/:id -> Retorna projetos filtrados por cargo (administrador ou líder/membro)
-app.get("/projetos/:id", (req, res) => {
+app.get("/projetos/:id", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
+    var _a;
     try {
-        const db = readDB(); // Agora lê sempre os dados atualizados do arquivo
         const id = parseInt(req.params.id);
-        const usuario = db.tables.Utilizador.find((p) => p.id_utilizador === id);
-        if (!usuario) {
+        let conn;
+        conn = yield (0, db_1.getConn)();
+        const cargodb = yield conn.execute(`SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`, { id });
+        const user = (_a = cargodb.rows) === null || _a === void 0 ? void 0 : _a[0];
+        const cargo = user === null || user === void 0 ? void 0 : user.cargo;
+        if (!cargo) {
             return res.status(404).json({ erro: "Usuário não encontrado." });
         }
-        if (usuario.cargo === "administrador") {
-            const barraprojetos = formatarProjetosComEstatisticas(db.tables.Projeto, db.tables.Demanda);
+        conn = yield (0, db_1.getConn)();
+        const demandasdb = yield conn.execute(`SELECT d.id_demanda as "id_demanda", d.titulo as "titulo", d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto"FROM Demanda d`);
+        const namedemandas = demandasdb.rows;
+        if (cargo === "administrador") {
+            conn = yield (0, db_1.getConn)();
+            const projetodb = yield conn.execute(`SELECT id_projeto as "id_projeto", titulo_pro as "titulo_pro", descricao_pro as "descricao_pro", criado_em as "criado_em" FROM projeto`);
+            const nameprojetos = projetodb.rows;
+            const barraprojetos = formatarProjetosComEstatisticas(nameprojetos, namedemandas);
             return res.status(200).json(barraprojetos);
         }
         else {
-            const projetosDoUsuario = db.tables.Pertencimento
-                .filter((p) => p.id_utilizador === id)
-                .map((p) => db.tables.Projeto.find((proj) => proj.id_projeto === p.id_projeto))
-                .filter((proj) => proj !== undefined);
-            const barraprojetos = formatarProjetosComEstatisticas(projetosDoUsuario, db.tables.Demanda);
+            conn = yield (0, db_1.getConn)();
+            const projetodb = yield conn.execute(`SELECT p.id_projeto as "id_projeto", p.titulo_pro as "titulo_pro", p.descricao_pro as "descricao_pro", p.criado_em as "criado_em" FROM projeto p, Pertencimento prt 
+                WHERE prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto`, { id });
+            const projetosDoUsuario = projetodb.rows;
+            const barraprojetos = formatarProjetosComEstatisticas(projetosDoUsuario, namedemandas);
             return res.status(200).json(barraprojetos);
         }
     }
@@ -1002,29 +957,35 @@ app.get("/projetos/:id", (req, res) => {
         console.error("Erro ao carregar projetos do usuário:", error);
         return res.status(500).json({ erro: "Erro interno ao buscar projetos." });
     }
-});
+}));
 // GET /projetos/:id/demandas -> Retorna todas as demandas vinculadas a um projeto específico
-app.get("/projetos/:id/demandas", (req, res) => {
+app.get("/projetos/:id/demandas", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const db = readDB();
+        let conn;
+        conn = yield (0, db_1.getConn)();
+        const demandasdb = yield conn.execute(`SELECT d.id_demanda as "id_demanda", d.titulo as "titulo", d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto"FROM Demanda d`);
+        const namedemandas = demandasdb.rows;
         const idProjeto = parseInt(req.params.id);
-        const demandasDoProjeto = db.tables.Demanda.filter((d) => d.id_projeto === idProjeto);
+        const demandasDoProjeto = namedemandas.filter((d) => d.id_projeto === idProjeto);
         return res.status(200).json(demandasDoProjeto);
     }
     catch (error) {
         console.error("Erro ao buscar demandas do projeto:", error);
         return res.status(500).json({ erro: "Erro interno ao buscar demandas." });
     }
-});
+}));
 // GET /utilizadores -> Retorna todos os utilizadores
-app.get("/utilizadores", (req, res) => {
+app.get("/utilizadores", (req, res) => __awaiter(void 0, void 0, void 0, function* () {
     try {
-        const db = readDB();
-        return res.status(200).json(db.tables.Utilizador);
+        let conn;
+        conn = yield (0, db_1.getConn)();
+        const utilizadordb = yield conn.execute(`SELECT nome_uti as "nome_uti", id_utilizador as "id_utilizador" FROM utilizador WHERE ativo = 1`);
+        const nameutilizador = utilizadordb.rows;
+        return res.status(200).json(nameutilizador);
     }
     catch (error) {
         console.error("Erro ao buscar utilizadores:", error);
         return res.status(500).json({ erro: "Erro interno ao buscar utilizadores." });
     }
-});
+}));
 //# sourceMappingURL=index.js.map

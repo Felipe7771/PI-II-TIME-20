@@ -981,21 +981,11 @@ app.post('/api/demandas/:id/comentarios', async (req: Request, res: Response): P
 
 app.use(express.json());
 
-const dbPath = path.join(__dirname, '..', 'database.json');
-
-const readDB = () => {
-    const fileData = fs.readFileSync(dbPath, 'utf-8');
-    return JSON.parse(fileData);
-};
-
-const writeDB = (dbData: any) => {
-    fs.writeFileSync(dbPath, JSON.stringify(dbData, null, 2), 'utf-8');
-};
 
 // Função auxiliar para calcular os contadores das barras de progresso de cada projeto
-const formatarProjetosComEstatisticas = (projetos: any[], demandas: any[]) => {
+const formatarProjetosComEstatisticas = (projetos: any[] , demandas: Demanda[] ) => {
     return projetos.map((p: any) => {
-        const demandasDoProjeto = demandas.filter((d: any) => d.id_projeto === p.id_projeto);
+        const demandasDoProjeto = demandas.filter((d) => d.id_projeto === p.id_projeto);
         return {
             ...p,
             demandas: demandasDoProjeto.length,
@@ -1011,10 +1001,17 @@ const formatarProjetosComEstatisticas = (projetos: any[], demandas: any[]) => {
 };
 
 // GET /projetos -> Retornar todos os projetos pré-cadastrados
-app.get("/projetos", (req: Request, res: Response) => {
+
+app.get("/projetos", async (req: Request, res: Response) => {
+
+    let conn 
     try {
-        const db = readDB();
-        res.status(200).json(db.tables.Projeto);
+        conn = await getConn()
+        const projetodb = await conn.execute(
+            `SELECT id_projeto as "id_projeto", titulo_pro as "titulo_pro", descricao_pro as "descricao_pro", criado_em as "criado_em" FROM projeto`
+        );
+
+        res.status(200).json(projetodb.rows);
     } catch (error) {
         res.status(500).json({ erro: "Erro ao ler o banco de dados de projetos." });
     }
@@ -1132,86 +1129,64 @@ app.post("/demandas", async (req: Request, res: Response) => {
     }
 });
 
-// POST /projetos -> Criar novo projeto
-app.post("/projetos", (req: Request, res: Response): any => {
-    try {
-        const db = readDB();
-        const { titulo_pro, descricao_pro } = req.body;
 
-        if (!titulo_pro || !descricao_pro) {
-            return res.status(400).json({ erro: "Campos obrigatórios ausentes: titulo_pro e descricao_pro." });
-        }
-
-        const projetos = db.tables.Projeto;
-        const novoId = projetos.length > 0 ? Math.max(...projetos.map((p: any) => p.id_projeto)) + 1 : 1;
-        const hoje = new Date().toISOString().split('T')[0];
-
-        const novoProjeto = {
-            id_projeto: novoId,
-            titulo_pro,
-            descricao_pro,
-            criado_em: hoje,
-            status_pro: "ativo"
-        };
-
-        db.tables.Projeto.push(novoProjeto);
-        writeDB(db);
-
-        return res.status(201).json(novoProjeto);
-    } catch (error) {
-        return res.status(500).json({ erro: "Erro interno ao criar projeto." });
-    }
-});
-
-// PUT /projetos/:id/finalizar -> Mudar status para finalizado
-app.put("/projetos/:id/finalizar", (req: Request, res: Response): any => {
-    try {
-        const db = readDB();
-        const id = parseInt(req.params.id as string);
-
-        const projeto = db.tables.Projeto.find((p: any) => p.id_projeto === id);
-        
-        if (!projeto) {
-            return res.status(404).json({ erro: "Projeto não encontrado." });
-        }
-
-        if (projeto.status_pro === "finalizado") {
-            return res.status(400).json({ erro: "Este projeto já está finalizado." });
-        }
-
-        projeto.status_pro = "finalizado";
-        writeDB(db);
-
-        return res.status(200).json({ 
-            mensagem: "Projeto finalizado com sucesso.",
-            projeto: projeto 
-        });
-    } catch (error) {
-        return res.status(500).json({ erro: "Erro interno ao finalizar projeto." });
-    }
-});
 
 // GET /projetos/:id -> Retorna projetos filtrados por cargo (administrador ou líder/membro)
-app.get("/projetos/:id", (req: Request, res: Response): any => {
+app.get("/projetos/:id", async (req: Request, res: Response) => {
     try {
-        const db = readDB(); // Agora lê sempre os dados atualizados do arquivo
-        const id = parseInt(req.params.id as string);
-        const usuario = db.tables.Utilizador.find((p: any) => p.id_utilizador === id);
 
-        if (!usuario) {
+            const id = parseInt(req.params.id as string);
+
+            let conn
+
+            conn = await getConn()
+            const cargodb = await conn.execute(
+            `SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`,
+            {id}
+        );
+        
+        const user = cargodb.rows?.[0] as { cargo: string } | undefined;
+        const cargo = user?.cargo;
+
+        if (!cargo) {
             return res.status(404).json({ erro: "Usuário não encontrado." });
         }
 
-        if (usuario.cargo === "administrador") {
-            const barraprojetos = formatarProjetosComEstatisticas(db.tables.Projeto, db.tables.Demanda);
+    conn = await getConn()
+        const demandasdb = await conn.execute(
+        `SELECT d.id_demanda as "id_demanda", d.titulo as "titulo", d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto"FROM Demanda d`
+    );
+
+    const namedemandas = demandasdb.rows as Demanda[];
+
+
+        if (cargo === "administrador") {
+
+        conn = await getConn()
+            const projetodb = await conn.execute(
+            `SELECT id_projeto as "id_projeto", titulo_pro as "titulo_pro", descricao_pro as "descricao_pro", criado_em as "criado_em" FROM projeto`
+        );
+
+        const nameprojetos = projetodb.rows as any[];
+
+
+
+            const barraprojetos = formatarProjetosComEstatisticas(nameprojetos, namedemandas);
             return res.status(200).json(barraprojetos);
         } else { 
-            const projetosDoUsuario = db.tables.Pertencimento
-                .filter((p: any) => p.id_utilizador === id)
-                .map((p: any) => db.tables.Projeto.find((proj: any) => proj.id_projeto === p.id_projeto))
-                .filter((proj: any) => proj !== undefined); 
+                conn = await getConn()
+                const projetodb = await conn.execute(
+                `SELECT p.id_projeto as "id_projeto", p.titulo_pro as "titulo_pro", p.descricao_pro as "descricao_pro", p.criado_em as "criado_em" FROM projeto p, Pertencimento prt 
+                WHERE prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto`,{id}
+                
+        );
 
-            const barraprojetos = formatarProjetosComEstatisticas(projetosDoUsuario, db.tables.Demanda);
+        const projetosDoUsuario = projetodb.rows as any[];
+
+
+             
+
+            const barraprojetos = formatarProjetosComEstatisticas(projetosDoUsuario, namedemandas);
             return res.status(200).json(barraprojetos);
         }
     } catch (error) {
@@ -1221,12 +1196,21 @@ app.get("/projetos/:id", (req: Request, res: Response): any => {
 });
 
 // GET /projetos/:id/demandas -> Retorna todas as demandas vinculadas a um projeto específico
-app.get("/projetos/:id/demandas", (req: Request, res: Response): any => {
+app.get("/projetos/:id/demandas", async (req: Request, res: Response) => {
     try {
-        const db = readDB();
+        let conn
+        conn = await getConn()
+        const demandasdb = await conn.execute(
+        `SELECT d.id_demanda as "id_demanda", d.titulo as "titulo", d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto"FROM Demanda d`
+    );
+
+    const namedemandas = demandasdb.rows as Demanda[];
+
+
+
         const idProjeto = parseInt(req.params.id as string);
 
-        const demandasDoProjeto = db.tables.Demanda.filter(
+        const demandasDoProjeto = namedemandas.filter(
             (d: any) => d.id_projeto === idProjeto
         );
 
@@ -1238,10 +1222,18 @@ app.get("/projetos/:id/demandas", (req: Request, res: Response): any => {
 });
 
 // GET /utilizadores -> Retorna todos os utilizadores
-app.get("/utilizadores", (req: Request, res: Response): any => {
+app.get("/utilizadores", async (req: Request, res: Response) => {
     try {
-        const db = readDB();
-        return res.status(200).json(db.tables.Utilizador);
+        
+         let conn
+        conn = await getConn()
+        const utilizadordb = await conn.execute(
+        `SELECT nome_uti as "nome_uti", id_utilizador as "id_utilizador" FROM utilizador WHERE ativo = 1`
+    );
+
+    const nameutilizador = utilizadordb.rows as Utilizador_Pacote[];
+
+        return res.status(200).json(nameutilizador);
     } catch (error) {
         console.error("Erro ao buscar utilizadores:", error);
         return res.status(500).json({ erro: "Erro interno ao buscar utilizadores." });

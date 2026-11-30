@@ -45,6 +45,9 @@ async function carregarProjetosSelect() {
                 selectProjeto.appendChild(option);
             });
         }
+        else {
+            exibirErroNaTela(projetos.mensagem)
+        }
     } catch (erro) {
         console.error("Erro ao carregar projetos para o select:", erro);
     }
