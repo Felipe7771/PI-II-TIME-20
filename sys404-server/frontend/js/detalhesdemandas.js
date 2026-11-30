@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const demanda = await resposta.json();
             projeto = demanda.id_projeto;
-            if voltarDemanda.href = `demands.html?id_projeto=${projeto}`
+             voltarDemanda.href = `demands.html?id_projeto=${projeto}`
 
             if (tituloDemanda) tituloDemanda.textContent = demanda.titulo;
             if (descricaoDemanda) descricaoDemanda.textContent = demanda.descricao_dem;
@@ -97,14 +97,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function limparErros() {
         camposComErro.forEach((campo) => {
-            const wrapper = obterContainerErro(campo);
-const elementoErro = wrapper.querySelector(".invalid-feedback");
-if (elementoErro) {
-    elementoErro.innerText = "";
-}
-        }
-             }
-    
+            if (campo) {
+                campo.classList.remove("is-invalid");
+                const elementoErro = campo.parentElement.querySelector(".invalid-feedback");
+                if (elementoErro) {
+                    elementoErro.innerText = "";
+                }
+            }
+        });
+    }
     function validarFormulario() {
         limparErros();
         let formularioValido = true;
