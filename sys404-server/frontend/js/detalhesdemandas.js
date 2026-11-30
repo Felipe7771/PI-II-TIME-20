@@ -137,6 +137,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (containerLista) {
             containerLista.appendChild(novoComentario);
+            containerLista.scrollTop = containerLista.scrollHeight;
         }
     }
 
