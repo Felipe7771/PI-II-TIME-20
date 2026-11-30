@@ -10,12 +10,15 @@ const nearSect = document.querySelector("#near-sect");
 const selectTipo = document.querySelector("#filtro_tipo");
 const selectPrioridade = document.querySelector("#filtro_prioridade");
 
+// dashboard
 const conteudo = document.querySelector("#carregado");
+// div de espera
 const carregamento = document.querySelector("#aguardando");
 
 const h1_data_filtro = document.querySelector("#data_filtro");
 const numero_demandas = document.querySelector("#numero_demandas");
 
+// div de erros
 const erro400 = document.querySelector("#erro400");
 const erro401 = document.querySelector("#erro401");
 const erro404 = document.querySelector("#erro404");
@@ -153,8 +156,8 @@ function visualizarDemanda(divbase, demanda) {
     });
 
     const header = document.createElement("div");
-    header.classList.add("card-header",demanda.prioridade);
-    header.textContent = demanda.prioridade.toUpperCase();
+    if (demanda.prioridade) header.classList.add("card-header",demanda.prioridade);
+    header.textContent = demanda.prioridade?.toUpperCase();
 
     const cardDemand = document.createElement("div");
     cardDemand.classList.add("card-demand");
@@ -175,14 +178,14 @@ function visualizarDemanda(divbase, demanda) {
     icon.classList.add("bi", iclass);
 
     const type = document.createElement("span");
-    const texto_tipo = demanda.tipo.toUpperCase()
+    const texto_tipo = demanda.tipo?.toUpperCase()
     type.textContent = texto_tipo === "DOCUMENTACAO" ? "DOCUMENTO": texto_tipo;
 
     const cardInfo = document.createElement("div");
     cardInfo.classList.add("card-info-demand");
 
     const title = document.createElement("h1");
-    title.textContent = demanda.titulo.toUpperCase();
+    title.textContent = demanda.titulo?.toUpperCase();
 
     // Calculando pendencia
     const prazo = new Date(demanda.prazo_finalizacao);
@@ -193,7 +196,7 @@ function visualizarDemanda(divbase, demanda) {
     console.log(demanda.id_demanda, prazo, hoje, pendencia)
 
     const status = document.createElement("span");
-    status.innerHTML = `${demanda.status.toUpperCase()} <b>• PARA: <i>${new Date(demanda.prazo_finalizacao).toLocaleDateString('pt-BR')}</i></b>`;
+    status.innerHTML = `${demanda.status?.toUpperCase()} <b>• PARA: <i>${new Date(demanda.prazo_finalizacao).toLocaleDateString('pt-BR')}</i></b>`;
 
     if (pendencia) {
         const texto_prazo = status.querySelector(`b`);
@@ -234,6 +237,7 @@ function visualizarVazioDemanda(sectionbase, classNotDemand, text) {
     sectionbase.appendChild(card);
 }
 
+// quando o usuário altera o filtro, altere o valor
 selectTipo.addEventListener('change', filtrarNumeroDemandas)
 selectPrioridade.addEventListener('change', filtrarNumeroDemandas)
 

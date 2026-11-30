@@ -12,6 +12,7 @@ const carregamento = document.querySelector("#aguardando");
 
 const h1_data_filtro = document.querySelector("#data_filtro");
 const numero_demandas = document.querySelector("#numero_demandas");
+const botao_voltar = document.querySelector("#voltar");
 
 const erro401 = document.querySelector("#erro401");
 const erro404 = document.querySelector("#erro404");
@@ -64,8 +65,9 @@ async function carregarHistorico() {
 
         let historico = dados.historico;
 
-        // Quando vier o Banco de dados, o proprio sql fará a ordenação por data
-        // Enquanto isso, ficará como responsável a parte do Javascript
+        // ordena as alterações de mais recente para a mais antiga
+        // negativo: altera1 vem primeiro
+        // positivo: altera2 vem primeiro
         historico = [...historico].sort((altera1, altera2) => 
             new Date(altera2.data) - new Date(altera1.data)
         );
@@ -76,6 +78,8 @@ async function carregarHistorico() {
 
         carregamento.style.display = "none";
         conteudo.style.display = "block";
+
+        botao_voltar.href = `details-demand.html?id_demanda=${id_demanda}`;
 
     } catch (erro) {
         carregamento.style.display = "none"

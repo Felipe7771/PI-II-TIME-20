@@ -1,3 +1,4 @@
+/*Autor: Gabriel Gambaroni*/
 :root {
     --title1: #ff2222;
     --text1: #ffffff;
@@ -17,286 +18,319 @@
 }
 
 * {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: var(--font-default-text);
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: var(--font-default-text);
 }
 
 html, body {
-  height: 100vh;
-  width: 100vw;
-  overflow: hidden;
+    min-height: 100vh;
+    width: 100vw;
+    overflow-x: hidden;
 }
 
 body {
-  background-image: url('https://media.discordapp.net/attachments/1541758326038204416/1545480272898949190/sys404_background1.jpg?ex=6a9c4c2a&is=6a9afaaa&hm=3696546ec562f174507beebfd99e3b8b1b037f7512df660232f5a605e7ba088e&=&format=webp&width=1280&height=741');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: var(--text2);
+    background-image: url('https://media.discordapp.net/attachments/1541758326038204416/1545480272898949190/sys404_background1.jpg?ex=6a9c4c2a&is=6a9afaaa&hm=3696546ec562f174507beebfd99e3b8b1b037f7512df660232f5a605e7ba088e&=&format=webp&width=1280&height=741');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: var(--text2);
+    display: flex;
+}
+
+.content-screen {
+    flex: 1;
+    min-width: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
 }
 
 .page-container {
-  width: 100%;
-  height: 100vh;
-  display: flex;
-  /* flex-direction: column; */
-  padding: 10px;
+    width: 100%;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 15px;
 }
 
 .page-container h1 {
-  font-family: var(--font-title);
-  font-size: 1.8rem;
-  font-weight: 800;
-  color: var(--text2);
-  margin-bottom: 2px;
+    font-family: var(--font-title);
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: var(--text2);
+    margin-bottom: 2px;
 }
 
 .page-container h5 {
-  font-size: 0.85rem;
-  margin-bottom: 8px;
-  color: #333333;
+    font-size: 0.85rem;
+    margin-bottom: 8px;
+    color: #333333;
 }
 
 .app-layout {
-  display: flex;
-  background-color: var(--card);
-  border: 2px solid var(--title1);
-  box-shadow: var(--card-shadow);
-  /* width: 100%; */
-  height: 100%;
-  /* flex: 1; */
-  overflow: hidden;
-}
-
-.sidebar {
-  width: auto;
-  min-width: 48px;
-  background-color: var(--card);
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px 10px;
-  border-right: var(--border);
-  flex-shrink: 0;
-}
-
-.nav-icons {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  align-items: center;
-  width: 100%;
-}
-
-.user-icon {
-  width: 100%;
-  text-align: center;
-  padding-top: 15px;
-  border-top: var(--border);
-}
-
-.icon {
-  font-size: 1.4rem;
-  text-decoration: none;
+    display: flex;
+    background-color: var(--card);
+    border: 2px solid var(--title1);
+    box-shadow: var(--card-shadow);
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
 }
 
 .main-content {
-  flex: 1;
-  background-color: #f7f7f7;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
+    flex: 1;
+    min-width: 0;
+    background-color: #f7f7f7;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
 }
 
 .ticket-header {
-  background-color: var(--title1);
-  color: var(--text1);
-  padding: 15px 20px;
-  position: relative;
+    background-color: var(--title1);
+    color: var(--text1);
+    padding: 15px 20px;
+    position: relative;
 }
 
 .ticket-header .header-top a {
-  color: var(--text1);
-  text-decoration: underline;
-  font-size: 0.8rem;
-  font-weight: bold;
+    color: var(--text1);
+    text-decoration: underline;
+    font-size: 0.8rem;
+    font-weight: bold;
 }
 
 .ticket-header .header-dates {
-  position: absolute;
-  top: 15px;
-  right: 20px;
-  font-size: 0.7rem;
-  text-align: right;
-  text-transform: uppercase;
-  font-weight: bold;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 0.7rem;
+    text-align: right;
+    text-transform: uppercase;
+    font-weight: bold;
 }
 
 .ticket-header .header-dates strong {
-  font-size: 1.2rem;
-  font-weight: 800;
-  display: inline-block;
-  margin-left: 4px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    display: inline-block;
+    margin-left: 4px;
 }
 
 .ticket-header .header-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
 }
 
 .ticket-header .header-title h2 {
-  font-family: var(--font-title);
-  font-size: 2rem;
-  color: var(--text1);
-  font-weight: 800;
-  margin: 0;
+    font-family: var(--font-title);
+    font-size: 2rem;
+    color: var(--text1);
+    font-weight: 800;
+    margin: 0;
 }
 
 .ticket-icon {
-  font-size: 1.8rem;
+    font-size: 1.8rem;
 }
 
 .ticket-body {
-  display: flex;
-  gap: 12px;
-  flex: 1;
-  padding: 12px;
+    display: flex;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
 }
 
 .details-column {
-  flex: 2.5;
-  background-color: var(--card);
-  padding: 20px;
-  border: var(--border);
-  display: flex;
-  flex-direction: column;
+    flex: 2.5;
+    background-color: var(--card);
+    padding: 20px;
+    border: var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
 }
 
 .demand-info h3 {
-  font-family: var(--font-title);
-  font-size: 1.3rem;
-  color: var(--text2);
-  display: inline-block;
-  margin-right: 15px;
-  font-weight: 800;
-  text-transform: uppercase;
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    color: var(--text2);
+    display: inline-block;
+    margin-right: 15px;
+    font-weight: 800;
+    text-transform: uppercase;
 }
 
 .priority-level {
-  color: var(--alta);
-  font-weight: 800;
-  font-size: 0.95rem;
-  text-transform: uppercase;
+    color: var(--alta);
+    font-weight: 800;
+    font-size: 0.95rem;
+    text-transform: uppercase;
 }
 
 .status-tag {
-  color: var(--media);
-  font-weight: bold;
-  font-size: 0.85rem;
-  margin: 8px 0;
-  text-transform: uppercase;
+    color: var(--media);
+    font-weight: bold;
+    font-size: 0.85rem;
+    margin: 8px 0;
+    text-transform: uppercase;
 }
 
 .responsible {
-  color: var(--title1);
-  font-size: 0.85rem;
-  font-weight: bold;
-  padding-bottom: 8px;
-  border-bottom: 2px solid var(--media);
+    color: var(--title1);
+    font-size: 0.85rem;
+    font-weight: bold;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--media);
 }
 
 .responsible strong {
-  text-transform: uppercase;
+    text-transform: uppercase;
 }
 
 .demand-description {
-  margin-top: 15px;
-  flex: 1;
+    margin-top: 15px;
+    flex: 1;
 }
 
 .demand-description h4 {
-  font-family: var(--font-title);
-  font-size: 1rem;
-  font-weight: bold;
-  margin-bottom: 8px;
+    font-family: var(--font-title);
+    font-size: 1rem;
+    font-weight: bold;
+    margin-bottom: 8px;
 }
 
 .demand-description p {
-  color: #555555;
-  font-size: 0.85rem;
-  line-height: 1.4;
+    color: #555555;
+    font-size: 0.85rem;
+    line-height: 1.4;
 }
 
 .comments-column {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
 }
 
 .btn-history {
-  background-color: #ffffff;
-  color: #333333;
-  border: var(--border);
-  padding: 8px 12px;
-  font-family: var(--font-title);
-  font-weight: 800;
-  font-size: 0.85rem;
-  cursor: pointer;
-  text-transform: uppercase;
-  align-self: flex-start;
+    background-color: #ffffff;
+    color: #333333;
+    border: var(--border);
+    padding: 8px 12px;
+    font-family: var(--font-title);
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    text-transform: uppercase;
+    align-self: flex-start;
 }
 
 .comments-box {
-  background-color: transparent;
-  padding: 0;
-  border: none;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+    background-color: var(--card);
+    padding: 16px;
+    border: var(--border);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 260px;
 }
 
 .comments-box h3 {
-  font-family: var(--font-title);
-  font-size: 1.3rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  color: #222222;
+    font-family: var(--font-title);
+    font-size: 1.3rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #222222;
+}
+
+.comments-list {
+    flex: 1;
+    max-height: 320px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 4px;
+}
+
+.comment-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    transition: background-color 0.15s ease;
+}
+
+.comment-item:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}
+
+.comment-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.comment-author {
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text2);
+}
+
+.comment-time {
+    font-size: 0.7rem;
+    color: #777777;
+    font-weight: 500;
+}
+
+.comment-text {
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: #222222;
+    margin: 0;
+    word-break: break-word;
 }
 
 .empty-message {
-  color: #888888;
-  font-size: 0.8rem;
-  font-weight: bold;
+    color: #888888;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin: auto 0;
+    text-align: center;
 }
 
 .comment-input-group {
-  display: flex;
-  background-color: var(--card);
-  border: var(--border);
+    display: flex;
+    background-color: var(--card);
+    border: var(--border);
 }
 
 .comment-input-group input {
-  flex: 1;
-  border: none;
-  padding: 8px;
-  font-size: 0.8rem;
-  outline: none;
+    flex: 1;
+    border: none;
+    padding: 10px 12px;
+    font-size: 0.85rem;
+    outline: none;
 }
 
 .btn-send {
-  background-color: #333333;
-  color: var(--text1);
-  border: none;
-  padding: 0 10px;
-  font-size: 0.85rem;
-  cursor: pointer;
+    background-color: #333333;
+    color: var(--text1);
+    border: none;
+    padding: 0 14px;
+    font-size: 0.85rem;
+    cursor: pointer;
 }
-

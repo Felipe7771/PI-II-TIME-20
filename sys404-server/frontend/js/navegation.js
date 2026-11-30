@@ -86,7 +86,11 @@ async function buscarDados() {
 
     } catch (erro) {
         console.log(`navigation: (FALHA NO SERVIDOR): ${erro.message}`);
-        sair();
+
+        texto_nome.innerText = "USUARIO";
+        sidebar_cargo.innerText = "SEM CARGO";
+        
+        if (!usuarioLogado) sair();
     }
 }
 
@@ -102,7 +106,7 @@ function exibirConfiguracoes() {
     if (sidebarCargo !== "membro") {
 
         demands.querySelector('span').innerText = 'Projetos';
-        demands.href = 'adm.html';
+        demands.href = 'projects.html';
 
         create_demands.href = 'create-demand.html';
         create_demands.removeAttribute("hidden");

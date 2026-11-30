@@ -74,11 +74,11 @@ header {
     background-color: var(--card);
     height: 15vh;
     max-width: 100%;
-    padding: 15px;
+    padding: 50px 20px;
 
     display: flex;
     flex-direction: row;
-    align-items: flex-start;
+    align-items: center;
 
     box-shadow: var(--card-shadow);
 

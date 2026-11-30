@@ -4,10 +4,11 @@
 import "dotenv/config";
 import { initPool, getConn, closePool } from "./db";
 import express, { Request, Response } from "express";
-import data from '../database.json';
+// import data from '../database.json';
 
-import fs from "fs";
-import path from "path";
+
+// import fs from "fs";
+// import path from "path";
 import cors from "cors";
 
 
@@ -48,69 +49,111 @@ async function encerrarServidor() {
 }
 
 // Erick Kitamura
-// LOGIN (rotas no arquivo src/login.ts)
-// Formato de um usuário na tabela Utilizador do database.json
+// LOGIN
+// Formato de um usuário na tabela Utilizador do banco Oracle
+// (no Oracle, "ativo" é NUMBER: 0 = inativo, 1 = ativo)
 interface Usuario {
     id_utilizador: number;
     nome_uti: string;
     email: string;
     senha_uti: string;
-    cargo: string; 
-    ativo: boolean;  
+    cargo: string;
+    ativo: number;
 }
 
-// Lista de usuários carregada do database.json
-const usuarios: Usuario[] = data.tables.Utilizador;
-
 // Tira a senha antes de mandar o usuário para o front-end (nunca enviar senha!)
+// e converte "ativo" (0/1) para boolean, mantendo o mesmo formato de antes para o front.
 function semSenha(usuario: Usuario) {
     const { senha_uti, ...dados } = usuario;
-    return { ...dados, perfil: usuario.cargo };
+    return { ...dados, ativo: usuario.ativo === 1, perfil: usuario.cargo };
 }
 
 // POST /login
-// Recebe { email, senha } e devolve os dados do usuário (sem senha).
-// O front (login1.js) salva nome_uti e cargo no localStorage.
-app.post("/login", (req: Request, res: Response) => {
-    const { email, senha } = req.body ?? {};
+// Recebe { email, senha }, busca o usuário direto no Oracle e devolve os dados (sem senha).
+// O front (login1.js) salva id_utilizador no localStorage.
+app.post("/login", async (req: Request, res: Response): Promise<void> => {
+    let conn;
+    try {
+        const email = String(req.body?.email ?? "").trim().toLowerCase();
+        const senha = String(req.body?.senha ?? "");
 
-    // 1) Campos vazios -> 400 (requisição inválida)
-    if (!email || !senha) {
-        res.status(400).json({
-            mensagem: "E-mail e senha são obrigatórios."
+        // 1) Campos vazios -> 400
+        if (!email || !senha) {
+            res.status(400).json({ mensagem: "E-mail e senha são obrigatórios." });
+            return;
+        }
+
+        conn = await getConn();
+
+        // 2) Busca o usuário pelo e-mail
+        // (Oracle devolve os campos em MAIÚSCULO, por isso o AS "nome_minusculo")
+        const sql = `
+            SELECT
+                u.id_utilizador AS "id_utilizador",
+                u.nome_uti      AS "nome_uti",
+                u.email         AS "email",
+                u.senha_uti     AS "senha_uti",
+                u.cargo         AS "cargo",
+                u.ativo         AS "ativo"
+            FROM Utilizador u
+            WHERE LOWER(u.email) = :email
+        `;
+
+        const result = await conn.execute<any>(sql, { email });
+        const usuario = result.rows?.[0];
+
+        // 3) E-mail inexistente ou senha errada -> 401 (mesma mensagem, não revela qual falhou)
+        if (!usuario || usuario.senha_uti !== senha) {
+            res.status(401).json({ mensagem: "E-mail ou senha inválidos." });
+            return;
+        }
+
+        // 4) Usuário inativo (ativo = 0) -> 403
+        if (usuario.ativo !== 1) {
+            res.status(403).json({ mensagem: "Usuário inativo. Fale com o administrador." });
+            return;
+        }
+
+        // 5) Deu certo -> 200 (nunca devolver a senha)
+        res.status(200).json({
+            id_utilizador: usuario.id_utilizador,
+            nome_uti: usuario.nome_uti,
+            email: usuario.email,
+            cargo: usuario.cargo,
+            perfil: usuario.cargo,
+            ativo: true
         });
-        return;
+    } catch (erro) {
+        console.error("Erro ao realizar login:", erro);
+        res.status(500).json({ mensagem: "Erro ao realizar login." });
+    } finally {
+        if (conn) await conn.close();
     }
-
-    // 2) Procura alguém com esse e-mail E essa senha
-    const usuario = usuarios.find(
-        (u) => u.email === email && u.senha_uti === senha
-    );
-
-    // 3) Não achou -> 401 (não autorizado)
-    if (!usuario) {
-        res.status(401).json({
-            mensagem: "E-mail ou senha inválidos."
-        });
-        return;
-    }
-
-    // 4) Achou, mas está desativado -> 403 (proibido)
-    if (!usuario.ativo) {
-        res.status(403).json({
-            mensagem: "Usuário inativo. Fale com o administrador."
-        });
-        return;
-    }
-
-    // 5) Deu tudo certo -> 200 com os dados do usuário
-    res.status(200).json(semSenha(usuario));
 });
 
 // GET /usuarios
 // Lista todos os usuários (sem senha)
-app.get("/usuarios", (_req: Request, res: Response) => {
-    res.status(200).json(usuarios.map(semSenha));
+app.get("/usuarios", async (_req: Request, res: Response) => {
+    let conn;
+    try {
+        conn = await getConn();
+
+        const result = await conn.execute<Usuario>(
+            `SELECT id_utilizador AS "id_utilizador", nome_uti AS "nome_uti",
+                    email AS "email", senha_uti AS "senha_uti",
+                    cargo AS "cargo", ativo AS "ativo"
+               FROM utilizador
+              ORDER BY id_utilizador`
+        );
+
+        return res.status(200).json((result.rows ?? []).map(semSenha));
+
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({ mensagem: "Erro ao listar usuários!" });
+    } finally {
+        if (conn) await conn.close();
+    }
 });
 
 
@@ -136,6 +179,13 @@ interface Demanda {
     id_utilizador: number
 }
 
+const sql_demandas_DASHBOARD = 
+`SELECT 
+d.id_demanda as "id_demanda", d.titulo as "titulo", 
+d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
+d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto"
+FROM Demanda d`; // base de exibição para ambos cargos, mas com filtros diferentes
+
 function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
     // 1. Pegar o número de demandas em aberto
     // 2. Pegar o número de demandas por status
@@ -153,9 +203,9 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
 
     const dem_criticas = demandas.filter(dem => dem.prioridade === "critica" && !["cancelado","concluido"].includes(dem.status));
 
-    // ordena de menor para maior a diferença de prazos
-    // (prazoA - hoje) - (prazoB - hoje) = (prazoA - prazoB)
-                            // lista nova           
+        // ordena as demandas de prazo mais recente para a mais antiga
+        // negativo: a vem primeiro
+        // positivo: b vem primeiro
     const criticas_proximas = [...dem_criticas].sort(
         // entre os elementos da lista
         (a:Demanda, b:Demanda): number => {
@@ -163,9 +213,13 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
         }
     );
 
-    const tres_principais_criticas = criticas_proximas.slice(0, 3);
+    const tres_principais_criticas = criticas_proximas.slice(0, 3); // pegar 3
 
+    // apenas demandas não concluidas e não repetidas
     const dem_pendencia = demandas.filter(dem => !["cancelado","concluido"].includes(dem.status) && !tres_principais_criticas.includes(dem));
+        // ordena as demandas de prazo mais recente para a mais antiga
+        // negativo: a vem primeiro
+        // positivo: b vem primeiro
     const demandas_proximas = [...dem_pendencia].sort(
         // entre os elementos da lista
         (a:Demanda, b:Demanda): number => {
@@ -173,7 +227,7 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
         }
     );
 
-    const tres_principais_demandas = demandas_proximas.slice(0, 3);
+    const tres_principais_demandas = demandas_proximas.slice(0, 3); // pegar 3
     
 
     toJson = {...toJson,
@@ -187,11 +241,11 @@ function pegar_DadosPadraoDashboard(demandas:Demanda[]) {
         demandasProximas: tres_principais_demandas
     }
 
-    return toJson;
+    return toJson; // retornar dados
 
 }
 
-app.get("/dashboard/:id", (req: Request, res: Response) => {
+app.get("/dashboard/:id", async (req: Request, res: Response) => {
 
     // Lógica:
     // pegar id do usuário atual e verificar o cargo
@@ -202,41 +256,57 @@ app.get("/dashboard/:id", (req: Request, res: Response) => {
     const id = Number(req.params.id);
     if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
 
-    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
-    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O USUÁRIO EXISTE E PEGANDO O CARGO ===============
+        conn = await getConn();
+        let sql = `SELECT cargo as "cargo" FROM Utilizador WHERE id_utilizador = :id`;
+        const userdb = await conn.execute(sql, { id });
 
-    const cargo = user.cargo;
+        const user = userdb.rows?.[0] as { cargo: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+        const cargo = user.cargo;
+        
+        if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
-    let toJson = {}
+        // ================ PEGANDO DADOS DE DEMANDAS PARA O DASHBOARD ================
+        let toJson = {};
+        let demandas;
+        let sql_demandas = "";
 
-    switch (cargo) {
-        case "membro":
-            const proj = data.tables.Pertencimento.find(registro => registro.id_utilizador === id);
-            const demandas = data.tables.Demanda.filter(registro => registro.id_projeto === proj?.id_projeto);
+        switch (cargo) {
+            case "membro":
+            case "lider":
+                sql_demandas = sql_demandas_DASHBOARD + `, Projeto p, Pertencimento prt 
+                WHERE prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`; // pegar demandas do projeto que está vinculado com o usuário
+                break;
+            case "administrador":
+                sql_demandas = sql_demandas_DASHBOARD; // adiministrador vê todas as demandas, sem filtro de projeto
+        }
 
-            toJson = pegar_DadosPadraoDashboard(demandas);
-            return res.status(200).json(toJson);
+        let projsdb;
+        if (cargo === "administrador") {
+            projsdb = await conn.execute(sql_demandas);
+        } else {
+            
+            projsdb = await conn.execute(sql_demandas, { id });
+        }
+        demandas = projsdb.rows as Demanda[];
 
-        case "lider":
-            const projs = data.tables.Pertencimento.filter(registro => registro.id_utilizador === id);
-            const id_projs = projs.map(proj => proj?.id_projeto);
-            const demandas_lider = data.tables.Demanda.filter(registro => id_projs.includes(registro.id_projeto));
-
-            toJson = pegar_DadosPadraoDashboard(demandas_lider);
-            return res.status(200).json(toJson);
-
-        case "administrador":
-            toJson = pegar_DadosPadraoDashboard(data.tables.Demanda);
-            return res.status(200).json(toJson);
+        toJson = pegar_DadosPadraoDashboard(demandas);
+        return res.status(200).json(toJson);
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
     }
-
-    return res.status(200).json(toJson);
+    finally {
+        if (conn) await conn.close();
+    }
 });
 
 // 3 horas
-app.get("/dashanalysis", (req: Request, res: Response) => {
+app.get("/dashanalysis", async (req: Request, res: Response) => {
     const {tipo, prioridade} = req.query;
     const id = Number(req.query.id);
 
@@ -247,48 +317,79 @@ app.get("/dashanalysis", (req: Request, res: Response) => {
 
     if (!tipoFiltro && !prioridadeFiltro) { res.status(400).json({mensagem: "Filtros inválidos."}); }
 
-    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
-    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O USUÁRIO EXISTE E PEGANDO O CARGO ===============
+        conn = await getConn();
+        let sql = `SELECT cargo as "cargo" FROM Utilizador WHERE id_utilizador = :id`;
+        const userdb = await conn.execute(sql, { id });
 
-    const cargo = user.cargo;
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+        const user = userdb.rows?.[0] as { cargo: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
-    let demandas = data.tables.Demanda;
+        const cargo = user.cargo;
+        
+        if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
-    // Administrador já inclui todos as Demandas, não eh necessário estar no switch para filtrar
-    switch (cargo) {
-        case "membro":
-            const proj = data.tables.Pertencimento.find(registro => registro.id_utilizador === id);
-            demandas = demandas.filter(registro => registro.id_projeto === proj?.id_projeto);
-            break;
+        // ============= PEGANDO NUMERO DE DEMANDAS COM FILTROS =============
+        let demandas;
+        let sql_demandas = "";
 
-        case "lider":
-            const projs = data.tables.Pertencimento.filter(registro => registro.id_utilizador === id);
-            const id_projs = projs.map(proj => proj?.id_projeto);
-            demandas = demandas.filter(registro => id_projs.includes(registro.id_projeto));
-            break;
+        // não contar demandas canceladas ou concluídas (encerradas)
+        const demandasValidas = ` WHERE d.status NOT IN ('cancelado', 'concluido') `;
+
+        switch (cargo) {
+            case "administrador":
+                sql_demandas = sql_demandas_DASHBOARD + demandasValidas; // adiministrador vê todas as demandas, sem filtro de projeto
+                break;
+            case "membro":
+            case "lider":
+                sql_demandas = sql_demandas_DASHBOARD + `, Projeto p, Pertencimento prt 
+                ` + demandasValidas + `AND prt.id_utilizador = :id AND prt.id_projeto = p.id_projeto AND p.id_projeto = d.id_projeto`; // pegar demandas do projeto que está vinculado com o usuário
+                break;
+        }
+
+
+        let projsdb;
+        if (cargo === "administrador") {
+            projsdb = await conn.execute(sql_demandas);
+        } else {
+            
+            projsdb = await conn.execute(sql_demandas, { id });
+        }
+        demandas = projsdb.rows as Demanda[];
+
+        let demandasFiltradas = [...demandas];
+        let num_demandas;
+
+        if (tipo) {
+            demandasFiltradas = demandasFiltradas.filter(dem => dem.tipo === tipoFiltro);
+        }
+        if (prioridade) {
+            demandasFiltradas = demandasFiltradas.filter(dem => dem.prioridade === prioridadeFiltro);
+        }
+
+        num_demandas = demandasFiltradas.length;
+
+        return res.status(200).json({numeroDemandas: num_demandas});
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
     }
-
-    const dem_pendentes = demandas.filter(dem => !["cancelado","concluido"].includes(dem.status));
-    let demandasFiltradas = [...dem_pendentes];
-    let num_demandas;
-
-    if (tipo) {
-        demandasFiltradas = demandasFiltradas.filter(dem => dem.tipo === tipoFiltro);
+    finally {
+        if (conn) await conn.close();
     }
-    if (prioridade) {
-        demandasFiltradas = demandasFiltradas.filter(dem => dem.prioridade === prioridadeFiltro);
-    }
-
-    num_demandas = demandasFiltradas.length;
-
-    return res.status(200).json({numeroDemandas: num_demandas});
 })
 
 // Felipe Capelletti Andrea
 // HISTÓRICO
+interface Historico {
+    nome_utilizador: string;
+    data_historico: string;
+    descricao_historico: string;
+}
 
-app.get("/historical/:id_demanda", (req: Request, res: Response) => {
+app.get("/historical/:id_demanda", async (req: Request, res: Response) => {
 
     // Lógica:
     // pegar nome da demanda
@@ -296,72 +397,321 @@ app.get("/historical/:id_demanda", (req: Request, res: Response) => {
 
     const id_demanda = Number(req.params.id_demanda);
     if (!id_demanda) { return res.status(404).json({mensagem: "Ausencia de ID da demanda"});}
-    
-    const demanda = data.tables.Demanda.find(registro => registro.id_demanda === id_demanda);
-    if (!demanda) { return res.status(401).json({mensagem: "Demanda inexistente"});}
 
-    const nome_demanda = demanda.titulo;
+    let conn;
+    try {
+        // ============ VERIFICANDO SE A DEMANDA REALMENTE EXISTE =============
+        conn = await getConn();
+        let sql = `SELECT titulo as "titulo" FROM Demanda WHERE id_demanda = :id`;
+        const demandadb = await conn.execute(sql, { id: id_demanda });
 
-    const data_historico = data.tables.Historico.filter(registro => registro.id_demanda === id_demanda);
+        const demanda = demandadb.rows?.[0] as { titulo: string } | undefined; // define resultado como um objeto com a propriedade titulo, ou undefined se não houver resultado
+        if (!demanda) { return res.status(401).json({mensagem: "Demanda inexistente"});}
 
-    // filtragem dos dados
-    const historico = data_historico.map(alteracao => {
-        return {
-            responsavel: data.tables.Utilizador.find(user => user.id_utilizador === alteracao.id_utilizador)?.nome_uti,
-            data: new Date(alteracao.data_historico),
-            alteracao: alteracao.descricao_historico
-        };
-    });
 
-    return res.status(200).json({nome_demanda, historico});
+        // ============ PEGANDO O NOME DA DEMANDA E O HISTÓRICO DE ALTERAÇÕES =============
+        const nome_demanda = demanda.titulo;
+
+        // LEFT JOIN: garantir que toda alteração apareça mesmo não tendo nome do utilizador
+        let sql_historico = `SELECT
+        u.nome_uti AS "nome_utilizador",
+        h.data_historico AS "data_historico",
+        h.descricao_historico AS "descricao_historico"
+        FROM Historico h
+        LEFT JOIN Utilizador u
+        ON h.id_utilizador = u.id_utilizador
+        WHERE h.id_demanda = :id`;
+        const historicodb = await conn.execute(sql_historico, { id: id_demanda });
+
+        const data_historico = historicodb.rows as Historico[];
+
+        // filtragem dos dados
+        // para cada alterção, retornar um dicionario de {responsavel, data, alteração}
+        const historico = data_historico.map(alteracao => {
+            return {
+                responsavel: alteracao.nome_utilizador ?? 'Usuario Removido',
+                data: new Date(alteracao.data_historico),
+                alteracao: alteracao.descricao_historico
+            };
+        });
+
+        return res.status(200).json({nome_demanda, historico});
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
+
 });
 
 // Felipe Capelletti Andrea
 // NAVEGADOR
-app.get("/sidebar/:id", (req: Request, res: Response) => {
+app.get("/sidebar/:id", async (req: Request, res: Response) => {
 
     const id = Number(req.params.id);
     if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
 
-    const user = data.tables.Utilizador.find(registro => registro.id_utilizador === id);
-    if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O USUÁRIO EXISTE E PEGANDO O CARGO ===============
+        conn = await getConn();
+        let sql = `SELECT cargo as "cargo", nome_uti as "nome_uti" FROM Utilizador WHERE id_utilizador = :id`;
+        const userdb = await conn.execute(sql, { id });
 
-    const cargo = user.cargo;
+        const user = userdb.rows?.[0] as { cargo: string, nome_uti: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!user) { return res.status(404).json({mensagem: "Utilizador inexistente"});}
 
-    if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
+        const cargo = user.cargo;
+        
+        if (!CargosValidos.includes(cargo as Cargo)) {return res.status(400).json({mensagem: "Cargo inválido"});}
 
-    // para membro, identificar qual projeto está
-    // para demais, será vazio por inutilidade
-    let id_projeto;
-    if (cargo === "membro") id_projeto = data.tables.Pertencimento.find(registro => registro.id_utilizador === id)?.id_projeto;
+        // ============= PEGANDO NUMERO DE DEMANDAS COM FILTROS =============
+        // para membro, identificar qual projeto está
+        // para demais, será vazio por inutilidade
+        let id_projeto;
+        if (cargo === "membro") {
 
-    return res.status(200).json({id, nome: user.nome_uti, cargo, id_projeto});
+            let sql = `SELECT id_projeto as "id_projeto" FROM Pertencimento WHERE id_utilizador = :id`;
+            const pertencimentodb = await conn.execute(sql, { id });
+            const line = pertencimentodb.rows?.[0] as { id_projeto: string } | undefined;
+
+            id_projeto = line?.id_projeto;
+        }
+
+        return res.status(200).json({id, nome: user.nome_uti, cargo, id_projeto});
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
+
+});
+
+// SUBSTITUTO DE Yago por Ausencia
+// DEMANDAS -- @Felipe7771
+interface Parametros {
+    id: Number,
+    [key: string]: any; // Permite adicionar demais parametros ao dicionario sem conflito de tipos
+}
+
+interface Utilizador_Pacote {
+    id_utilizador: Number,
+    nome_uti: string
+}
+
+app.get("/demandas/alteracao/:id", async (req: Request, res: Response) => {
+
+    const id = Number(req.params.id);
+    if (!id) { return res.status(401).json({mensagem: "Ausencia de ID"});}
+
+    let conn;
+    try {
+        conn = await getConn();
+        let sql = `SELECT nome_uti as "nome_uti", id_utilizador as "id_utilizador" FROM utilizador WHERE ativo = 1`;
+        const utilizadordb = await conn.execute(sql);
+
+        const utilizadores = utilizadordb.rows as Utilizador_Pacote[];
+
+        sql = `SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`;
+        const userdb = await conn.execute(sql, {id});
+
+        const user = userdb.rows?.[0] as { cargo: string } | undefined;
+        const cargo = user?.cargo;
+
+        if (!cargo) return res.status(403).json({ mensagem: "Usuário inválido" });
+
+        return res.status(200).json({cargo, utilizadores})
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
+});
+
+app.put("/demandas/alteracao/:id_demanda", async (req: Request, res: Response) => {
+    const id_demanda = Number(req.params.id_demanda);
+    const { 
+        titulo, 
+        tipo, 
+        descricao_dem,
+        prioridade,
+        status, 
+        prazo_finalizacao,
+        responsavel,
+        id_utilizador,
+        texto_alteracao,
+        } = req.body;
+
+    let conn;
+    try {
+        conn = await getConn();
+        const agora = new Date();
+
+        const cargodb = await conn.execute(
+            `SELECT cargo as "cargo" FROM utilizador WHERE id_utilizador = :id AND ativo = 1`,
+            { id: id_utilizador}
+        );
+        const user = cargodb.rows?.[0] as { cargo: string } | undefined;
+        const cargo = user?.cargo;
+
+        if (!cargo) return res.status(403).json({ mensagem: "Usuário inválido" });
+
+        let result;
+
+        if (cargo === 'membro') {
+
+            result = await conn.execute(
+                `UPDATE demanda
+                SET status = :status,
+                    atualizado_em = :agora
+                WHERE id_demanda = :id_demanda`,
+                { status, agora, id_demanda },
+            );        
+        } else {
+
+            result = await conn.execute(
+                `UPDATE demanda
+                SET titulo = :titulo,
+                    tipo = :tipo,
+                    descricao_dem = :descricao_dem,
+                    prioridade = :prioridade,
+                    status = :status,
+                    prazo_finalizacao = TO_DATE(:prazo_finalizacao, 'YYYY-MM-DD'),
+                    atualizado_em = :agora,
+                    id_utilizador = :responsavel
+                WHERE id_demanda = :id_demanda`,
+                { titulo, tipo, descricao_dem, prioridade, status, prazo_finalizacao, agora, responsavel, id_demanda },
+            );
+        }
+
+        if (result.rowsAffected === 0) {
+            return res.status(404).json({ mensagem: "Demanda Não Encontrada" });
+        }
+
+        await conn.execute(
+            `INSERT INTO Historico (id_demanda, id_utilizador, data_historico, descricao_historico) VALUES (:id_demanda, :id_utilizador, :agora, :texto_alteracao)`,
+            { id_demanda, id_utilizador, agora, texto_alteracao }
+        );
+
+        await conn.commit(); // garantir que ambas as mudanças ocorram juntas
+
+        return res.status(200).json({mensagem: "Alteração feita com sucesso"});
+
+    } catch (erro) {
+        console.error(erro);
+        return res.status(500).json({ mensagem: `Erro ao atualizar ${erro}` });
+    } finally {
+        if (conn) await conn.close();
+    }
+});
+
+
+
+app.get("/demandas", async (req: Request, res: Response) => {
+
+    const {tipo, status, prioridade, conteudo} = req.query;
+    const id_projeto = Number(req.query.id_projeto);
+    const id_utilizador = Number(req.query.id_usuario);
+
+    if (!id_projeto) { return res.status(401).json({mensagem: "Ausencia de ID"});}
+    if (!id_utilizador) { return res.status(403).json({mensagem: "Ausencia de ID"});}
+
+    let conn;
+    try {
+        // =============== VERIFICANDO SE O PROJETO EXISTE ===============
+        conn = await getConn();
+        let sql = `SELECT titulo_pro as "titulo_pro" FROM projeto WHERE id_projeto = :id`;
+        const projetodb = await conn.execute(sql, { id: id_projeto });
+
+        const projeto = projetodb.rows?.[0] as { titulo_pro: string } | undefined; // define resultado como um objeto com a propriedade cargo, ou undefined se não houver resultado
+        if (!projeto) { return res.status(404).json({mensagem: "Projeto inexistente"});}
+
+        const nome_projeto = projeto.titulo_pro;
+
+        // ================ PEGANDO DADOS DE DEMANDAS PARA O DASHBOARD ================
+        const sql_PROJETOS = 
+        `SELECT 
+        d.id_demanda as "id_demanda", d.titulo as "titulo", d.descricao_dem as "descricao_dem",
+        d.tipo as "tipo", d.prioridade as "prioridade", d.status as "status", 
+        d.prazo_finalizacao as "prazo_finalizacao", d.id_projeto as "id_projeto", u.nome_uti as "nome_uti", u.id_utilizador as "id_utilizador"
+        FROM Demanda d, Projeto p, Utilizador u WHERE p.id_projeto = d.id_projeto AND p.id_projeto = :id AND d.id_utilizador = u.id_utilizador`;
+        // pegar demandas vinculadas ao projeto selecionado
+
+        let sql_final = `${sql_PROJETOS}`;
+        let parametros:Parametros = {id: id_projeto, id_foco: id_utilizador};
+
+        // incrementar filtros dado ao SQL se o usuário selecionou um deles
+        if (tipo) {
+            sql_final += ` AND d.tipo = :tipo`;
+            parametros.tipo = tipo;
+        }
+        if (status) {
+            sql_final += ` AND d.status = :status`;
+            parametros.status = status;
+        }
+        if (prioridade) {
+            sql_final += ` AND d.prioridade = :prioridade`;
+            parametros.prioridade = prioridade;
+        }
+        if (conteudo) {
+            sql_final += ` AND (UPPER(d.titulo) LIKE :conteudo OR UPPER(d.descricao_dem) LIKE :conteudo)`;
+            parametros.conteudo = `%${String(conteudo).toUpperCase()}%`;
+        }
+
+        // colocar como em evidencia as demandas marcada como usuário em foco (atividades não concluidas)
+        // ordenamento crescente: 0: foco, 1: restante, 2: concluidas e canceladas
+        sql_final += 
+        ` ORDER BY
+        CASE 
+        WHEN d.id_utilizador = :id_foco AND d.status NOT IN ('concluido','cancelado') THEN 0
+        WHEN d.status NOT IN ('concluido','cancelado') THEN 1 ELSE 2
+        END,`
+        // ordenar por prazo de entrega
+        sql_final += ` d.prazo_finalizacao ASC`; 
+        const demandasdb = await conn.execute(sql_final, parametros);
+        const demandas = demandasdb.rows as Demanda[];
+
+        return res.status(200).json({nome_projeto, demandas})
+
+        
+    } catch (error) {
+        return res.status(500).json({mensagem: `Erro interno do servidor: ${error}`});
+    }
+    finally {
+        if (conn) await conn.close();
+    }
 });
 
 // Yago Marotta Diniz
 // DEMANDAS
 
-const DB_PATH = path.join(__dirname, "../database.json");
+// const DB_PATH = path.join(__dirname, "../database.json");
 
-interface Projeto {
-    id_projeto: number;
-    nome?: string;
-    tipo?: string;
-    responsavel?: string;
-    status?: string;
-    prazo?: string;
-    prioridade?: string;
-    [key: string]: any;
-}
+// interface Projeto {
+//     id_projeto: number;
+//     nome?: string;
+//     tipo?: string;
+//     responsavel?: string;
+//     status?: string;
+//     prazo?: string;
+//     prioridade?: string;
+//     [key: string]: any;
+// }
 
-interface Database {
-    database: string;
-    tables: {
-        Projeto: Projeto[];
-        [key: string]: any;
-    };
-}
-
+// interface Database {
+//     database: string;
+//     tables: {
+//         Projeto: Projeto[];
+//         [key: string]: any;
+//     };
+// }
+/*
 function readDatabase(): Database {
     try {
         const data = fs.readFileSync(DB_PATH, "utf8");
@@ -371,11 +721,11 @@ function readDatabase(): Database {
         return { database: "sys404", tables: { Projeto: [] } };
     }
 }
-
-function writeDatabase(data: Database): void {
-    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
-}
-
+*/
+// function writeDatabase(data: Database): void {
+//     fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), "utf8");
+// }
+/*
 app.get("/", (req: Request, res: Response): void => {
     res.send("API Sys404 a funcionar!");
 });
@@ -490,120 +840,135 @@ app.put("/api/projects/:id", (req: Request, res: Response): void => {
 // app.listen(PORT, () => {
 //     console.log(`Servidor está sendo ativado na porta ${PORT}`);
 // });
-
+*/
 // Gabriel Thomaz Gambaroni
 // DETALHES DA DEMANDA, COMENTÁRIOS E HISTÓRICO
 
-// --- 1. BUSCAR DETALHES DA DEMANDA POR ID --- 
-app.get('/api/demandas/:id', (req: Request, res: Response): void => {
+// import { Request, Response } from "express";
+// import { getConn } from "./db"; 
+
+// --- 1. BUSCAR DETALHES DA DEMANDA POR ID ---
+app.get('/api/demandas/:id', async (req: Request, res: Response): Promise<void> => {
+    let conn;
     try {
         const id = Number(req.params.id);
-        const demandas = data.tables.Demanda || [];
-        
-        const demanda = demandas.find(d => d.id_demanda === id);
+        conn = await getConn();
+
+        const sql = `
+            SELECT 
+                d.id_demanda AS "id_demanda",
+                d.id_projeto AS "id_projeto",
+                d.id_utilizador AS "id_utilizador",
+                d.titulo AS "titulo",
+                d.descricao_dem AS "descricao_dem",
+                d.status AS "status",
+                d.tipo AS "tipo",
+                d.prioridade AS "prioridade",
+                d.atualizado_em AS "atualizado_em",
+                d.prazo_finalizacao AS "prazo_finalizacao",
+                NVL(u.nome_uti, 'Não tem Responsavel') AS "responsavel"
+            FROM Demanda d
+            LEFT JOIN Utilizador u ON d.id_utilizador = u.id_utilizador
+            WHERE d.id_demanda = :id
+        `;
+
+        const result = await conn.execute<any>(sql, { id });
+        const demanda = result.rows?.[0];
 
         if (!demanda) {
             res.status(404).json({ erro: "Demanda não encontrada." });
             return;
         }
-       const nome_responsavel = {...demanda, responsavel: data.tables.Utilizador.find(user => user.id_utilizador === demanda.id_utilizador)?.nome_uti || "Não tem Responsavel"}
 
-        res.json(nome_responsavel);
+        res.json(demanda);
     } catch (error) {
+        console.error("Erro ao buscar detalhes da demanda:", error);
         res.status(500).json({ error: "Erro ao buscar detalhes da demanda." });
+    } finally {
+        if (conn) await conn.close();
     }
 });
 
 // --- 2. ROTAS PARA COMENTÁRIOS DA DEMANDA (Tela de Detalhes) ---
 
 // Listar comentários
-app.get('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
+app.get('/api/demandas/:id/comentarios', async (req: Request, res: Response): Promise<void> => {
+    let conn;
     try {
         const id = Number(req.params.id);
-        const comentarios = data.tables.Comentario || [];
-        const comentariosDemanda = comentarios.filter(c => c.id_demanda === id);
+        conn = await getConn();
 
-        const historico_comentarios = comentariosDemanda.map(comentario => {
-        return {
-                texto: comentario.texto,
-                data: new Date(comentario.data_comentario),
-                responsavel: data.tables.Utilizador.find(user => user.id_utilizador === comentario.id_utilizador)?.nome_uti || "Desconhecido"
-            };
-        });
+        const sql = `
+            SELECT 
+                c.texto AS "texto",
+                c.data_comentario AS "data",
+                NVL(u.nome_uti, 'Desconhecido') AS "responsavel"
+            FROM Comentario c
+            LEFT JOIN Utilizador u ON c.id_utilizador = u.id_utilizador
+            WHERE c.id_demanda = :id
+            ORDER BY c.id_comentario ASC
+        `;
 
-
-        
-        res.status(200).json(historico_comentarios);
+        const result = await conn.execute<any>(sql, { id });
+        res.status(200).json(result.rows || []);
     } catch (error) {
+        console.error("Erro ao buscar comentários:", error);
         res.status(500).json({ error: "Erro ao buscar os comentários." });
+    } finally {
+        if (conn) await conn.close();
     }
 });
 
 // Adicionar comentário
-app.post('/api/demandas/:id/comentarios', (req: Request, res: Response): void => {
+app.post('/api/demandas/:id/comentarios', async (req: Request, res: Response): Promise<void> => {
+    let conn;
     try {
-        const id = Number(req.params.id);
+        const id_demanda = Number(req.params.id);
+        const id_utilizador = Number(req.body.id_utilizador) || 1;
+        const texto = req.body.texto || req.body.descricao_historico || "";
 
-        if (!data.tables.Comentario) {
-            data.tables.Comentario = [];
-        }
+        conn = await getConn();
 
-        const comentarios = data.tables.Comentario;
-        const novoId = comentarios.length > 0
-            ? Math.max(...comentarios.map(c => c.id_comentario || 0)) + 1
-            : 1;
+        // Calcula o próximo ID caso a tabela não use IDENTITY/TRIGGER no Oracle
+        const resMaxId = await conn.execute<any>(
+            `SELECT NVL(MAX(id_comentario), 0) + 1 AS "novoId" FROM Comentario`
+        );
+        const novoId = resMaxId.rows?.[0]?.novoId || 1;
 
-        const novoComentario = {
-            id_utilizador: Number(req.body.id_utilizador),
+        const sqlInsert = `
+            INSERT INTO Comentario (id_utilizador, id_demanda, texto, data_comentario)
+            VALUES (:id_utilizador, :id_demanda, :texto, SYSDATE)
+        `;
+
+        await conn.execute(
+            sqlInsert,
+            {id_utilizador, id_demanda, texto },
+            { autoCommit: true }
+        );
+
+        // Busca o nome do utilizador para devolver o card completo para o front-end
+        const resUser = await conn.execute<any>(
+            `SELECT nome_uti AS "nome_uti" FROM Utilizador WHERE id_utilizador = :id_utilizador`,
+            { id_utilizador }
+        );
+        const responsavel = resUser.rows?.[0]?.nome_uti || "Desconhecido";
+
+        res.status(201).json({
             id_comentario: novoId,
-            id_demanda: id,
-            texto: req.body.texto || req.body.descricao_historico || "",
-            data_comentario: new Date().toISOString().split('T')[0]
-        };
-
-        comentarios.push(novoComentario);
-        data.tables.Comentario = comentarios; 
-        writeDatabase(data);
-
-        res.status(201).json(novoComentario);
-    } catch (error) {
-        res.status(500).json({ error: "Erro ao guardar o comentário." });
-    }
-});
-
-// --- 3. ROTA PARA O HISTÓRICO DE AUDITORIA (Página historical.html) ---
-
-app.get("/historical/:id_demanda", (req: Request, res: Response): void => {
-    try {
-        const id_demanda = Number(req.params.id_demanda);
-        if (!id_demanda) { 
-            res.status(404).json({ mensagem: "Ausência de ID da demanda" });
-            return;
-        }
-        
-        const demanda = (data.tables.Demanda || []).find(registro => registro.id_demanda === id_demanda);
-        if (!demanda) { 
-            res.status(401).json({ mensagem: "Demanda inexistente" });
-            return;
-        }
-
-        const nome_demanda = demanda.titulo;
-        const data_historico = (data.tables.Historico || []).filter(registro => registro.id_demanda === id_demanda);
-
-        const historico = data_historico.map(alteracao => {
-            const user = (data.tables.Utilizador || []).find(u => u.id_utilizador === alteracao.id_utilizador);
-            return {
-                responsavel: user ? user.nome_uti : "Desconhecido",
-                data: new Date(alteracao.data_historico),
-                alteracao: alteracao.descricao_historico
-            };
+            id_utilizador,
+            id_demanda,
+            texto,
+            data: new Date().toISOString().split('T')[0],
+            responsavel
         });
-
-        res.status(200).json({ nome_demanda, historico });
     } catch (error) {
-        res.status(500).json({ error: "Erro ao buscar o histórico da demanda." });
+        console.error("Erro ao guardar comentário:", error);
+        res.status(500).json({ error: "Erro ao guardar o comentário." });
+    } finally {
+        if (conn) await conn.close();
     }
 });
+
 
 // Vitor Leme Corrêa
 // CRIAÇÃO DE DEMANDA
