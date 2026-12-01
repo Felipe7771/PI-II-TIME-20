@@ -206,7 +206,7 @@ function formatarDataCurta(dataRaw) {
 
         const comentarioSalvo = await resposta.json();
 
-        const mensagemVazia = containerLista ? containerLista.querySelector() : null;
+        const mensagemVazia = containerLista ? containerLista.querySelector('p') : null;
         if (mensagemVazia) mensagemVazia.remove();
 
         // Passa o objeto completo (com responsável e data) para desenhar o card

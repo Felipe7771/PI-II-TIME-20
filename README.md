@@ -19,6 +19,10 @@ Integrantes:
 
 ## COMO CONFIGURAR O SISTEMA PARA RODAR?
 
+### `Disclaimer: Para que o sistema possa se conectar ao banco, é necessário que o dispositivo em uso está vinculado via VPN ou pelo proprio serviço da PUC Campinas`
+
+<br>
+
 1. ### Baixe a pasta zip do código inteiro com todos os aquivos em `Code-> Download ZIP` do repositório no GitHub; 
 ![Pelo GitHub, vá em Code e em Download ZIP para baixar o sistema](sys404-server/frontend/img/step1_howrun.png)
 
